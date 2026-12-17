@@ -1,144 +1,160 @@
 <script lang="ts">
-  import type { TaskRef } from "../core/document";
-  import { tagsOf, type Task } from "../core/task";
-  import Checkbox from "./Checkbox.svelte";
+  import { dnd } from "../app/dnd.svelte";
+  import { dateInfo, shortTime, type UiTask } from "../app/model";
+  import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
-  import TaskEditor from "./TaskEditor.svelte";
-  import { shortDate } from "./format";
-  import { swipe } from "./gestures";
-  import { app } from "./store.svelte";
 
-  let {
-    ref,
-    showArea = false,
-    showWhen = true,
-    selected = false,
-    editing = false,
-    onselect,
-    onopen,
-    onclose,
-    ondelete,
-    swipeDisabled = false,
-  }: {
-    ref: TaskRef;
-    showArea?: boolean;
-    showWhen?: boolean;
-    selected?: boolean;
-    editing?: boolean;
-    onselect: () => void;
-    onopen: () => void;
-    onclose: () => void;
-    ondelete: () => void;
-    swipeDisabled?: boolean;
-  } = $props();
+  /**
+   * Zadanie na liście (card = karta na tablicy). Kliknięcie: szczegóły, dwuklik: edycja tytułu w miejscu,
+   * kółko: wykonane, przeciąganie: zmiana miejsca. Na telefonie przesunięcie w prawo = wykonane, w lewo = usuń.
+   */
+  let { t, card = false, phone = false, showList = false }: { t: UiTask; card?: boolean; phone?: boolean; showList?: boolean } = $props();
 
-  // Odhaczone zadanie zostaje chwilę widoczne (przekreślenie), dopiero potem znika z listy.
-  let completing = $state(false);
-  const COMPLETE_DELAY_MS = 550;
+  let editing = $state(false);
+  let draft = $state("");
+  let input = $state<HTMLInputElement | null>(null);
+  let swipe = $state(0);
+  let revealed = $state(false);
+  let lastClick = 0;
+  let sx = 0;
+  let sy = 0;
+  let swiping = $state(false);
 
-  function toggle() {
-    if (ref.task.done || completing) return void app.toggle(ref);
-    completing = true;
-    setTimeout(() => void app.toggle(ref).finally(() => (completing = false)), COMPLETE_DELAY_MS);
+  const info = $derived(t.date ? dateInfo(t.date, store.day) : null);
+  const list = $derived(showList ? store.listOf(t.path) : undefined);
+  const selected = $derived(store.selected === t.id);
+  const meta = $derived([info?.label, shortTime(t.time), t.tags.join(" "), list?.name].filter(Boolean).join(" · "));
+
+  function startEdit() {
+    draft = t.title;
+    editing = true;
+    queueMicrotask(() => {
+      input?.focus();
+      input?.select();
+    });
   }
-
-  const task = $derived<Task>(ref.task);
-  const done = $derived(task.done || completing);
-  const tags = $derived(tagsOf(task));
-  const title = $derived((tags.reduce((t, tag) => t.replace(tag, ""), task.text).replace(/\s+/g, " ").trim() || task.text) || "Bez nazwy");
-  const overdue = $derived(!!task.due && task.due < app.day);
-  const dueSoon = $derived(!!task.due && task.due <= app.day);
-  const depth = $derived(Math.min(3, Math.floor(task.indent.replace(/\t/g, "  ").length / 2)));
-
-  /** Dzieli treść na tekst i bezpieczne linki http(s). */
-  function parts(text: string): { text: string; href?: string }[] {
-    const out: { text: string; href?: string }[] = [];
-    let last = 0;
-    for (const m of text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s)]+/g)) {
-      if (m.index > last) out.push({ text: text.slice(last, m.index) });
-      out.push(m[1] ? { text: m[1], href: m[2] } : { text: m[0].replace(/^https?:\/\/(www\.)?/, ""), href: m[0] });
-      last = m.index + m[0].length;
+  async function finish(save: boolean) {
+    if (!editing) return;
+    editing = false;
+    const v = draft.trim();
+    if (save && v && v !== t.title) await store.update(t.id, { title: v });
+  }
+  function click() {
+    if (dnd.justDropped || swiping) return;
+    if (revealed) return void (revealed = false);
+    const now = Date.now();
+    if (now - lastClick < 450 && store.selected === t.id) {
+      lastClick = 0;
+      return startEdit();
     }
-    if (last < text.length) out.push({ text: text.slice(last) });
-    return out;
+    lastClick = now;
+    store.selected = t.id;
+    store.composer = null;
+  }
+  function down(e: PointerEvent) {
+    sx = e.clientX;
+    sy = e.clientY;
+    swiping = false;
+    if (!phone || card) dnd.down(t.id, e);
+  }
+  function move(e: PointerEvent) {
+    if (!phone || card) return;
+    const dx = e.clientX - sx;
+    if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) swiping = true;
+    if (swiping) swipe = Math.max(-110, Math.min(110, dx + (revealed ? -88 : 0)));
+  }
+  async function up() {
+    if (!swiping) return;
+    const dx = swipe;
+    swipe = 0;
+    setTimeout(() => (swiping = false), 0);
+    if (dx > 60) await store.toggle(t.id);
+    else revealed = dx < -50;
   }
 </script>
 
-{#if editing}
-  <TaskEditor {ref} {onclose} />
-{:else}
-  <div class="swipe" data-task style:--depth={depth} use:swipe={{ onRight: toggle, onLeft: ondelete, disabled: swipeDisabled }}>
-    <div class="action right" aria-hidden="true"><Icon name="check" size={20} /><span>{done ? "Przywróć" : "Wykonane"}</span></div>
-    <div class="action left" aria-hidden="true"><span>Usuń</span><Icon name="trash" size={20} /></div>
-    <div
-      class="row"
-      class:selected
-      class:done
-      data-swipe-content
-      role="button"
-      tabindex="-1"
-      onclick={onselect}
-      ondblclick={onopen}
-      onkeydown={(e) => e.key === "Enter" && onopen()}
-    >
-      <Checkbox checked={done} label={`Oznacz: ${title}`} onchange={toggle} />
-      <span class="title">
-        {#if task.priority === "🔺" || task.priority === "⏫"}<span class="prio" aria-label="Wysoki priorytet">!</span>{/if}
-        <span class="text">{#each parts(title) as p, i (i)}{#if p.href}<a href={p.href} target="_blank" rel="noopener noreferrer" onclick={(e) => e.stopPropagation()}>{p.text}</a>{:else}{p.text}{/if}{/each}</span>
-      </span>
-      <span class="meta">
-        {#each tags as tag (tag)}<span class="tag">{tag.slice(1)}</span>{/each}
-        {#if task.recurrence}<Icon name="repeat" size={14} color="var(--label-3)" />{/if}
-        {#if task.reminder && !done}<span class="chip"><Icon name="bell" size={13} />{task.reminder}</span>{/if}
-        {#if showWhen && task.scheduled && !done}<span class="chip">{shortDate(task.scheduled, app.day)}</span>{/if}
-        {#if task.due && !done}
-          <span class="chip due" class:soon={dueSoon} class:overdue><Icon name="flag" size={13} />{shortDate(task.due, app.day)}</span>
-        {/if}
-        {#if task.done && task.doneDate}<span class="chip">{shortDate(task.doneDate, app.day)}</span>{/if}
-        {#if showArea}<span class="area">{app.titles.get(ref.path)}</span>{/if}
-      </span>
-    </div>
-  </div>
+{#if dnd.slotBefore(t.id)}
+  <div class="slot" data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"></div>
 {/if}
+<div class="wrap" class:card class:phone>
+  {#if phone && !card}
+    <div class="under" aria-hidden={!revealed && swipe === 0}>
+      <span class="done-bg" style:opacity={swipe > 0 ? 1 : 0}><Icon name="check" size={20} width={2.6} /></span>
+      <button class="del" data-nodrag onclick={() => { revealed = false; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
+    </div>
+  {/if}
+  <div
+    class="task"
+    class:row={!card}
+    class:sel={selected}
+    data-tid={t.id}
+    data-dragged={dnd.drag?.id === t.id}
+    role="button"
+    tabindex="-1"
+    style:transform={phone && !card ? `translateX(${swipe || (revealed ? -88 : 0)}px)` : undefined}
+    style:transition={swiping ? "none" : undefined}
+    onpointerdown={down}
+    onpointermove={move}
+    onpointerup={up}
+    onpointercancel={() => { swipe = 0; swiping = false; }}
+    onclick={click}
+    onkeydown={() => {}}
+  >
+    <button class="check" class:done={t.done} aria-label={t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
+      {#if t.done}<svg width={phone ? 19 : 16} height={phone ? 19 : 16} viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
+    </button>
+    <div class="text">
+      {#if editing}
+        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
+      {:else}
+        <span class="title" class:done={t.done} ondblclick={(e) => { e.stopPropagation(); startEdit(); }} role="presentation">{t.title}</span>
+      {/if}
+      {#if card || phone}
+        {#if t.notes && !card}<span class="notes ellipsis">{t.notes}</span>{/if}
+        {#if meta}<span class="meta" class:late={info?.overdue && !t.done} class:today={info?.isToday && !t.done}>{meta}</span>{/if}
+      {:else if t.notes}
+        <span class="notes ellipsis">{t.notes}</span>
+      {/if}
+    </div>
+    {#if !card && !phone}
+      <span class="right">
+        {#if t.tags.length}<span class="tag">{t.tags.join(" ")}</span>{/if}
+        {#if list}<span class="faint">{list.name}</span>{/if}
+        {#if info}<span class="date" class:late={info.overdue && !t.done} class:today={info.isToday && !t.done}><Icon name="cal" size={13} width={2} />{info.label}</span>{/if}
+        {#if t.time}<span class="date"><Icon name="clock" size={13} width={2} />{shortTime(t.time)}</span>{/if}
+        {#if t.recurring}<Icon name="repeat" size={13} width={2} />{/if}
+      </span>
+    {/if}
+  </div>
+</div>
 
 <style>
-  .swipe { position: relative; overflow: hidden; margin: 0 -10px; border-radius: 8px; touch-action: pan-y; }
-  .action {
-    position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; padding: 0 20px;
-    color: white; font-weight: 600; font-size: 0.9em; opacity: 0; transition: opacity 0.15s;
-  }
-  .action :global(.icon) { transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
-  .action.right { background: var(--green); justify-content: flex-start; }
-  .action.left { background: var(--red); justify-content: flex-end; }
-  :global(.swipe[data-swipe="right"]) .action.right,
-  :global(.swipe[data-swipe="left"]) .action.left { opacity: 1; }
-  :global(.swipe[data-armed="true"]) .action :global(.icon) { transform: scale(1.25); }
-
-  .row {
-    position: relative; display: flex; align-items: center; gap: 10px; min-height: var(--row-h);
-    padding: 4px 10px 4px calc(10px + var(--depth, 0) * 22px);
-    background: var(--bg); border-radius: 8px; user-select: none; -webkit-user-select: none;
-  }
-  .row.selected { background: color-mix(in srgb, var(--blue) 12%, var(--bg)); }
-  .title { flex: 1; min-width: 0; display: flex; align-items: center; }
-  /* Do dwóch linii treści; przekreślenie pojawia się płynnie (działa też dla wielu linii). */
-  .text {
-    overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
-    overflow-wrap: anywhere; text-decoration: line-through; text-decoration-color: transparent; text-decoration-thickness: 1.2px;
-    transition: color 0.35s var(--ease), text-decoration-color 0.35s var(--ease);
-  }
-  .done .text { color: var(--label-3); text-decoration-color: currentColor; }
-  .text a { color: var(--blue); text-decoration: none; }
-  .prio { color: var(--red); font-weight: 700; margin-right: 4px; flex: none; }
-  .meta { display: flex; align-items: center; gap: 6px; flex: none; color: var(--label-2); font-size: 0.8em; }
-  .chip { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
-  .due.soon { color: var(--orange); }
-  .due.overdue { color: var(--red); }
-  .tag { padding: 1px 7px; border-radius: 99px; background: var(--fill); color: var(--label-2); }
-  .area { color: var(--label-3); max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @media (pointer: coarse) {
-    .swipe { margin: 0; border-radius: 0; }
-    .row { padding-top: 7px; padding-bottom: 7px; border-radius: 0; box-shadow: inset 0 -0.5px 0 var(--separator); }
-    .tag, .area { display: none; }
-  }
+  .wrap { position: relative; }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
+  .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .title { line-height: 20px; overflow-wrap: anywhere; }
+  .title.done { color: #aeaeb2; text-decoration: line-through; }
+  .notes { font-size: 12px; color: var(--faint); }
+  .meta { font-size: 12px; color: var(--faint); }
+  .right { flex: 0 1 auto; min-width: 0; display: flex; gap: 8px; align-items: center; height: 20px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .tag { padding: 1px 8px; border-radius: 99px; background: var(--fill); color: var(--text-2); }
+  .faint { color: var(--faint); }
+  .date { display: inline-flex; align-items: center; gap: 3px; }
+  .late { color: var(--red); }
+  .today { color: var(--orange); }
+  .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
+  .check { margin-top: 0; }
+  /* Karta tablicy */
+  .card .task { margin: 0; padding: 10px 12px; gap: 8px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); cursor: grab; touch-action: none; }
+  .card .task.sel { outline: 2px solid var(--blue); background: #fff; }
+  /* Telefon */
+  .phone .task { margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: #fff; font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
+  .phone .title { line-height: 24px; }
+  .phone .notes, .phone .meta { font-size: 14px; }
+  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; }
+  .phone .task.sel { background: #fff; }
+  .phone .check { margin-top: 0; }
+  .under { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
+  .done-bg { display: grid; place-items: center; width: 88px; background: var(--green); color: #fff; transition: opacity 0.15s; }
+  .del { width: 88px; background: #ff3b30; color: #fff; font-weight: 600; font-size: 15px; }
 </style>

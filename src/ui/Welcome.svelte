@@ -1,0 +1,73 @@
+<script lang="ts">
+  import { store } from "../app/store.svelte";
+  import Icon from "./Icon.svelte";
+
+  /** Start bez vaulta – jak w Obsidianie: wybierz folder z notatkami, potem folder z listami. */
+  let step = $state<"vault" | "folder">("vault");
+  let folders = $state<string[]>([]);
+  let busy = $state(false);
+  const name = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowy vault");
+
+  async function pick() {
+    busy = true;
+    try {
+      if (await store.chooseVault()) {
+        folders = (await store.vault?.folders().catch(() => [])) ?? [];
+        step = "folder";
+      }
+    } finally {
+      busy = false;
+    }
+  }
+  async function done(folder: string) {
+    await store.setFolder(folder);
+    store.welcomeDone = true;
+  }
+</script>
+
+<div class="welcome">
+  <div class="box">
+    <img src="./icon-192.png" alt="" width="72" height="72" />
+    {#if step === "vault"}
+      <h1>Todo</h1>
+      <p class="muted">Listy zadań w zwykłych plikach Markdown. Wskaż folder z notatkami – na przykład vault Obsidiana w iCloud Drive. Aplikacja zapisuje zadania prosto w nim.</p>
+      {#if store.support !== "none"}
+        <button class="btn primary big" disabled={busy} onclick={pick}><Icon name="folder" size={18} />Otwórz folder vaulta…</button>
+        {#if store.settings.recent.length}
+          <div class="recent card">
+            <span class="caps">Ostatnio otwierane</span>
+            {#each store.settings.recent as r, i (i)}
+              <button class="item" onclick={async () => { if (await store.reopen(r)) store.welcomeDone = true; }}>{name(r)}<Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+            {/each}
+          </div>
+        {/if}
+      {:else}
+        <p class="warn">Ta przeglądarka nie pozwala stronom otwierać folderów na dysku. Użyj aplikacji na Maca lub Windows, przeglądarki Chrome albo Edge, albo aplikacji na iPhone'a.</p>
+      {/if}
+      <button class="btn big" onclick={async () => { await store.openDemo(); store.welcomeDone = true; }}>Wypróbuj na przykładowym vaulcie</button>
+    {:else}
+      <h1>Folder z listami</h1>
+      <p class="muted">Vault <strong>{store.vault?.name}</strong>. W którym jego folderze trzymać listy zadań? Każdy plik .md tam to jedna lista.</p>
+      <div class="recent card">
+        {#each [...new Set(["todo", ...folders])] as f (f)}
+          <button class="item" onclick={() => done(f)}><span><strong>{f}</strong> <small class="muted">{folders.includes(f) ? "istniejący folder" : "utworzę nowy"}</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+        {/each}
+        <button class="item" onclick={() => done("")}><span><strong>Cały vault</strong> <small class="muted">każdy plik .md to lista</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+      </div>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .welcome { min-height: 100%; display: grid; place-items: center; padding: 24px; background: var(--bg-2); }
+  .box { width: 420px; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+  img { align-self: center; border-radius: 18px; }
+  h1 { margin: 0; font-size: 28px; }
+  p { margin: 0; line-height: 1.45; }
+  .big { min-height: 44px; font-size: 15px; }
+  .warn { padding: 12px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 13px; text-align: left; }
+  .recent { display: flex; flex-direction: column; text-align: left; overflow: hidden; }
+  .recent .caps { padding: 10px 14px 4px; }
+  .item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-top: 0.5px solid var(--sep); text-align: left; }
+  .item:hover { background: #f5f5f7; }
+</style>

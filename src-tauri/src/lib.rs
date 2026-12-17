@@ -4,15 +4,14 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_os::init())
-        .plugin(tauri_plugin_http::init());
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_dialog::init());
 
-    // Desktop: skrót globalny i folder na dysku (dostęp tylko do folderu wybranego w oknie dialogowym,
-    // zapamiętany między uruchomieniami).
+    // Desktop: skrót globalny i zapamiętany dostęp do folderu vaulta wybranego w oknie dialogowym
+    // (aplikacja nie ma dostępu do innych folderów).
     #[cfg(desktop)]
     let builder = builder
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_fs::init())
-        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_persisted_scope::init());
 
     builder

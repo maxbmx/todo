@@ -33,8 +33,6 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-          VITE_GITHUB_CLIENT_ID: ${{ vars.TODO_GITHUB_CLIENT_ID }}
-          VITE_OAUTH_PROXY: ${{ vars.TODO_OAUTH_PROXY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

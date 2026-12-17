@@ -1,6 +1,9 @@
 <script lang="ts">
-  import { icons, type IconName } from "./icons";
-  let { name, size = 20, color = "currentColor" }: { name: IconName; size?: number; color?: string } = $props();
+  import { ICON, type IconName } from "./icons";
+
+  let { name, size = 16, stroke = "currentColor", fill = "none", width = 1.8 }: { name: IconName; size?: number; stroke?: string; fill?: string; width?: number } = $props();
 </script>
 
-<span class="icon" style:width="{size}px" style:height="{size}px" style:color={color}>{@html icons[name]}</span>
+<svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} stroke-width={width} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={ICON[name]} />
+</svg>

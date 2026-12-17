@@ -258,7 +258,15 @@ export function renameTitle(content: string, title: string): string {
   return withLines(content, (lines) => {
     const index = lines.findIndex((l) => /^#\s/.test(l));
     if (index >= 0) lines[index] = `# ${clean}`;
-    else lines.unshift(`# ${clean}`, "");
+    else {
+      // Po nagłówku YAML (frontmatter), jeśli jest.
+      let at = 0;
+      if (lines[0] === "---") {
+        const close = lines.indexOf("---", 1);
+        if (close > 0) at = close + 1;
+      }
+      lines.splice(at, 0, `# ${clean}`, "");
+    }
   });
 }
 

@@ -1,124 +1,157 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { addDays } from "../core/dates";
+  import { dnd } from "../app/dnd.svelte";
+  import { groupsFor } from "../app/groups";
+  import { SMART } from "../app/model";
+  import { store } from "../app/store.svelte";
   import { isDesktop } from "../platform/os";
-  import { registerQuickEntryShortcut } from "../platform/shortcut";
-  import Icon from "./Icon.svelte";
-  import ListView from "./ListView.svelte";
-  import QuickEntry from "./QuickEntry.svelte";
-  import SettingsSheet from "./SettingsSheet.svelte";
-  import ConnectDeviceSheet from "./setup/ConnectDeviceSheet.svelte";
-  import SetupWizard from "./setup/SetupWizard.svelte";
-  import { extractSealed } from "../platform/transfer";
+  import Composer from "./Composer.svelte";
+  import Detail from "./Detail.svelte";
+  import ListDialog from "./ListDialog.svelte";
+  import MainView from "./MainView.svelte";
+  import Overlays from "./Overlays.svelte";
+  import PhoneHome from "./PhoneHome.svelte";
+  import Settings from "./Settings.svelte";
   import Sidebar from "./Sidebar.svelte";
-  import ShortcutsSheet from "./ShortcutsSheet.svelte";
-  import Toast from "./Toast.svelte";
-  import { app, type View } from "./store.svelte";
+  import Welcome from "./Welcome.svelte";
 
-  let adding = $state<string | null>(null); // sekcja docelowa albo null
-  let settingsOpen = $state(false);
-  let wizardOpen = $state(false);
-  let connectOpen = $state(false);
-  // Link połączenia z innego urządzenia (#connect=…) otwiera kreator w trybie importu.
-  const sealedFromLink = typeof location !== "undefined" ? (extractSealed(location.hash) ?? "") : "";
-  let shortcutsOpen = $state(false);
-  let narrow = $state(false);
-  let touch = $state(false);
-  let showHome = $state(true); // tylko na wąskim ekranie: ekran list vs. lista
-
-  const VIEW_KEYS: Record<string, View["kind"]> = { "1": "inbox", "2": "today", "3": "upcoming", "4": "anytime", "5": "logbook" };
-
-  function open(v: View) {
-    app.view = v;
-    showHome = false;
-    adding = null;
-  }
-
-  function onKeydown(e: KeyboardEvent) {
-    const cmd = e.metaKey || e.ctrlKey;
-    if (cmd && VIEW_KEYS[e.key]) { e.preventDefault(); open({ kind: VIEW_KEYS[e.key]! }); }
-    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
-    if (cmd && !e.shiftKey && e.key.toLowerCase() === "z" && !typing && app.undo) { e.preventDefault(); void app.runUndo(); }
-    if (!cmd && !typing && e.key === "?" && !shortcutsOpen) { e.preventDefault(); shortcutsOpen = true; return; }
-    if (!cmd && !typing && e.key === "/") { e.preventDefault(); if (narrow) open({ kind: "search" }); else document.getElementById("search-field")?.focus(); return; }
-    if (cmd && e.key === ",") { e.preventDefault(); settingsOpen = true; }
-    if (cmd && e.key.toLowerCase() === "f") {
-      e.preventDefault();
-      if (narrow) open({ kind: "search" });
-      else document.getElementById("search-field")?.focus();
-    }
-  }
+  let narrow = $state(typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches);
+  const phone = $derived(narrow || store.platform === "ios" || store.platform === "android");
 
   onMount(() => {
-    const mqNarrow = matchMedia("(max-width: 700px)");
-    const mqTouch = matchMedia("(pointer: coarse)");
-    const update = () => { narrow = mqNarrow.matches; touch = mqTouch.matches; };
-    update();
-    mqNarrow.addEventListener("change", update);
-    mqTouch.addEventListener("change", update);
-    app.init().then(async () => {
+    const mq = window.matchMedia("(max-width: 700px)");
+    const on = () => (narrow = mq.matches);
+    mq.addEventListener("change", on);
+    void store.init().then(async () => {
+      if (isDesktop(store.platform)) {
+        const { registerQuickEntryShortcut } = await import("../platform/shortcut");
+        await registerQuickEntryShortcut(() => store.startCompose({ list: store.inboxPath, date: "" })).catch(() => undefined);
+      }
       (window as unknown as { __appStarted?: boolean }).__appStarted = true;
-      if (app.status.state === "unconfigured" || sealedFromLink) wizardOpen = true;
-      if (isDesktop(app.platform)) await registerQuickEntryShortcut(() => { showHome = false; adding = ""; });
-    }).catch((err: unknown) => {
-      (window as unknown as { __showError?: (m: string) => void }).__showError?.(String((err as Error)?.stack ?? err));
     });
+    return () => mq.removeEventListener("change", on);
   });
+
+  const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
+
+  function onKey(e: KeyboardEvent) {
+    if (!store.vault || !store.welcomeDone) return;
+    const el = e.target as HTMLElement;
+    const typing = el.closest("input, textarea, [contenteditable]");
+    if (mod(e) && (e.key === "z" || e.key === "Z") && !typing) {
+      e.preventDefault();
+      return void (e.shiftKey ? store.redo() : store.undo());
+    }
+    if (mod(e) && (e.key === "y" || e.key === "Y") && !typing) {
+      e.preventDefault();
+      return void store.redo();
+    }
+    if (mod(e) && e.key === ",") {
+      e.preventDefault();
+      return void (store.settingsOpen = true);
+    }
+    if (mod(e) && (e.key === "f" || e.key === "F")) {
+      e.preventDefault();
+      return focusSearch();
+    }
+    if (mod(e) && /^[1-5]$/.test(e.key)) {
+      e.preventDefault();
+      return store.go(SMART[Number(e.key) - 1]!.id);
+    }
+    if (typing) {
+      if (e.key === "Escape") (el as HTMLElement).blur();
+      return;
+    }
+    if (store.listDialog || store.settingsOpen || store.confirm) {
+      if (e.key === "Escape") store.listDialog = store.confirm = null, (store.settingsOpen = false);
+      return;
+    }
+    const k = e.key;
+    if (k === "Escape") {
+      if (dnd.drag) return dnd.cancel();
+      store.composer = null;
+      store.selected = null;
+      store.shortcutsOpen = false;
+      return;
+    }
+    if (k === "?") return void (store.shortcutsOpen = true);
+    if (k === "/") {
+      e.preventDefault();
+      return focusSearch();
+    }
+    if ((k === "n" || k === "N") && !mod(e) && store.view !== "done" && store.view !== "search") {
+      e.preventDefault();
+      return store.startCompose();
+    }
+    const board = store.isList && store.currentList()?.view === "board";
+    const flat = groupsFor(store, board).flatMap((g) => g.items.map((t) => t.id));
+    if ((k === "ArrowDown" || k === "ArrowUp") && flat.length) {
+      e.preventDefault();
+      const i = flat.indexOf(store.selected ?? "");
+      const n = i < 0 ? (k === "ArrowDown" ? 0 : flat.length - 1) : Math.max(0, Math.min(flat.length - 1, i + (k === "ArrowDown" ? 1 : -1)));
+      store.selected = flat[n] ?? null;
+      store.composer = null;
+      return;
+    }
+    const id = store.selected;
+    if (!id) return;
+    if (k === " " || (mod(e) && (k === "k" || k === "K"))) {
+      e.preventDefault();
+      return void store.toggle(id);
+    }
+    if (k === "Delete" || k === "Backspace") {
+      e.preventDefault();
+      return void (store.confirm = { kind: "task", id });
+    }
+    if (k === "Enter") {
+      e.preventDefault();
+      return document.querySelector<HTMLTextAreaElement>(".aside .ttl, .sheet .ttl")?.focus();
+    }
+    if (k === "t") return void store.update(id, { date: store.day });
+    if (k === "T") return void store.update(id, { date: addDays(store.day, 1) });
+    if (k === "0") return void store.update(id, { date: "" });
+  }
+  function focusSearch() {
+    if (phone) {
+      store.view = "search";
+      store.phoneScreen = "list";
+      return;
+    }
+    document.querySelector<HTMLInputElement>(".side .search input")?.focus();
+  }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.cancel()} />
 
-{#if app.ready}
-  {#if !narrow}<div class="drag" data-tauri-drag-region></div>{/if}
-  <div class="layout" class:narrow>
-    {#if !narrow || showHome}
-      <aside><Sidebar onopen={open} onsettings={() => (app.status.state === "unconfigured" ? (wizardOpen = true) : (settingsOpen = true))} onshortcuts={() => (shortcutsOpen = true)} home={narrow} /></aside>
-    {/if}
-    {#if !narrow || !showHome}
-      <main>
-        <ListView bind:adding touch={touch || narrow} onback={narrow ? () => (showHome = true) : undefined} />
-      </main>
-    {/if}
+{#if !store.ready}
+  <div class="boot"></div>
+{:else if !store.vault || !store.welcomeDone}
+  <Welcome />
+{:else if phone}
+  <div class="phone app">
+    {#if store.phoneScreen === "home"}<PhoneHome />{:else}<MainView phone />{/if}
+    {#if store.composer}<Composer phone />{/if}
+    {#if store.selected}<Detail phone />{/if}
   </div>
+{:else}
+  <div class="desk app">
+    <Sidebar />
+    <MainView />
+    <Detail />
+  </div>
+{/if}
 
-  {#if touch || narrow}
-    <!-- Pływający przycisk dodawania – w zasięgu kciuka. -->
-    <button class="fab" aria-label="Nowe zadanie" onclick={() => (adding = "")}><Icon name="plus" size={28} /></button>
-    {#if adding !== null}
-      <div class="backdrop" role="presentation" onclick={() => (adding = null)}></div>
-      <div class="bottom"><QuickEntry sheet section={adding} onclose={() => (adding = null)} /></div>
-    {/if}
-  {/if}
-
-  <Toast />
-
-  {#if shortcutsOpen}<ShortcutsSheet onclose={() => (shortcutsOpen = false)} />{/if}
-
-  {#if settingsOpen}
-    <SettingsSheet
-      onclose={() => (settingsOpen = false)}
-      onchangesource={() => ((settingsOpen = false), (wizardOpen = true))}
-      onconnectdevice={() => ((settingsOpen = false), (connectOpen = true))}
-    />
-  {/if}
-  {#if wizardOpen}<SetupWizard initialSealed={sealedFromLink} onclose={() => (wizardOpen = false)} />{/if}
-  {#if connectOpen}<ConnectDeviceSheet onclose={() => (connectOpen = false)} />{/if}
+{#if store.vault && store.welcomeDone}
+  {#if store.listDialog}<ListDialog {phone} />{/if}
+  {#if store.settingsOpen}<Settings {phone} />{/if}
+  <Overlays />
+  {#if store.error}<div class="err" role="alert">{store.error}</div>{/if}
 {/if}
 
 <style>
-  /* Pasek tytułu na macOS (okno bez tytułu, przyciski w treści) – miejsce do przeciągania okna. */
-  .drag { position: fixed; top: 0; left: 0; right: 0; height: 32px; z-index: 5; }
-  .layout { display: grid; grid-template-columns: 250px 1fr; height: 100%; }
-  .layout.narrow { grid-template-columns: 1fr; }
-  aside { min-height: 0; }
-  main { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  .fab {
-    position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 10;
-    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
-    background: var(--blue); color: white; box-shadow: 0 4px 14px rgba(0, 122, 255, 0.4);
-    transition: transform 0.15s var(--ease);
-  }
-  .fab:active { transform: scale(0.92); }
-  .backdrop { position: fixed; inset: 0; z-index: 11; background: rgba(0, 0, 0, 0.25); }
-  .bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 12; animation: up 0.28s var(--ease); }
-  @keyframes up { from { transform: translateY(100%); } }
+  .boot { height: 100%; background: var(--bg); }
+  .desk { display: flex; height: 100%; min-height: 0; }
+  .phone { min-height: 100%; background: #fff; }
+  .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: 10px; background: #fff0f0; color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
 </style>

@@ -1,0 +1,61 @@
+import type { SavedVault, Vault, VaultFile } from "./types";
+
+const SAMPLE: Record<string, string> = {
+  "todo/inbox.md": "# Inbox\n\n- [ ] Sprawdzić narzędzia do zadań\n- [ ] Porządek w promptach #ai\n  Przejrzeć folder z promptami i usunąć duplikaty\n",
+  "todo/praca.md": '---\ncolor: "#007aff"\nicon: list\n---\n# Praca\n\n- [ ] Strategia na 2027\n\n## Sprzedaż\n\n- [ ] Oferta dla klienta – MVP 📅 {{mon}}\n  Wersja z dwoma wariantami cenowymi\n- [ ] Umowa – poprawki 📅 {{yesterday}}\n\n## W toku\n\n- [ ] Telefon do zespołu ⏰ 09:00 📅 {{today}}\n- [ ] Raport tygodniowy 📅 {{tomorrow}}\n  Co tydzień w piątek\n- [x] Nowa umowa wysłana ✅ {{yesterday}}\n',
+  "todo/dom.md": '---\ncolor: "#ff9500"\nicon: 🏠\n---\n# Dom\n\n- [ ] Wybrać płytki do łazienki #budowa ⏰ 18:00 📅 {{tomorrow}}\n- [ ] Ankieta dla architektki 📅 {{later}}\n',
+};
+
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Vault w pamięci: tryb pokazowy i testy. Nic nie zapisuje na dysku. */
+export class DemoVault implements Vault {
+  readonly kind = "demo" as const;
+  readonly name = "Przykładowy vault";
+  readonly location = "Tryb pokazowy – zmiany znikną po zamknięciu";
+  private files = new Map<string, { content: string; mtime: number }>();
+
+  constructor(seed: Record<string, string> = SAMPLE, now = new Date()) {
+    const day = (n: number) => iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + n));
+    const monday = (8 - now.getDay()) % 7 || 7;
+    const vars: Record<string, string> = { today: day(0), yesterday: day(-1), tomorrow: day(1), mon: day(monday), later: day(6) };
+    for (const [path, content] of Object.entries(seed)) {
+      this.files.set(path, { content: content.replace(/\{\{(\w+)\}\}/g, (_, k: string) => vars[k] ?? k), mtime: 1 });
+    }
+  }
+
+  async list(folder: string): Promise<VaultFile[]> {
+    const prefix = folder ? `${folder}/` : "";
+    return [...this.files.entries()]
+      .filter(([p]) => p.startsWith(prefix) && !p.slice(prefix.length).includes("/"))
+      .map(([path, f]) => ({ path, mtime: f.mtime }));
+  }
+  async folders(): Promise<string[]> {
+    return [...new Set([...this.files.keys()].filter((p) => p.includes("/")).map((p) => p.split("/")[0] ?? ""))].sort();
+  }
+  async read(path: string): Promise<string> {
+    const f = this.files.get(path);
+    if (!f) throw new Error(`Brak pliku ${path}`);
+    return f.content;
+  }
+  async write(path: string, content: string): Promise<void> {
+    this.files.set(path, { content, mtime: Date.now() });
+  }
+  async mkdir(): Promise<void> {}
+  async remove(path: string): Promise<void> {
+    this.files.delete(path);
+  }
+  /** Do testów: zmiana pliku "z zewnątrz". */
+  external(path: string, content: string): void {
+    this.files.set(path, { content, mtime: Date.now() + 1 });
+    this.listeners.forEach((l) => l());
+  }
+  private listeners = new Set<() => void>();
+  watch(_folder: string, onChange: () => void): () => void {
+    this.listeners.add(onChange);
+    return () => this.listeners.delete(onChange);
+  }
+  saved(): SavedVault {
+    return { kind: "demo" };
+  }
+}

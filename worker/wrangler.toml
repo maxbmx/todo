@@ -1,8 +1,0 @@
-name = "todo-oauth-proxy"
-main = "oauth-proxy.js"
-compatibility_date = "2026-12-01"
-
-[vars]
-# Uzupełnij po utworzeniu aplikacji GitHub App (patrz README, sekcja „Logowanie przez GitHub”).
-CLIENT_ID = ""
-ALLOWED_ORIGIN = "https://maxbmx.github.io"
