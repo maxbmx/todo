@@ -38,7 +38,7 @@
   const statusLabel = $derived.by(() => {
     const s = app.status;
     const pending = app.pending();
-    if (s.state === "unconfigured") return "Połącz z GitHubem";
+    if (s.state === "unconfigured") return "Niepołączone";
     if (s.state === "syncing") return "Synchronizacja…";
     if (s.state === "offline") return pending ? `Offline · ${pending} do wysłania` : "Offline";
     if (s.state === "error") return s.message ?? "Błąd synchronizacji";

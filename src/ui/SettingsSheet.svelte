@@ -11,28 +11,68 @@
   const isLocal = $derived(draft.provider === "local");
   const providers = $derived(PROVIDERS.filter((p) => p !== "local" || app.canUseLocalFolder));
 
-  const TOKEN_HELP: Record<ProviderKind, string> = {
-    github: "Token fine-grained: tylko to repozytorium, uprawnienie Contents: Read and write.",
-    gitlab: "Personal/Project Access Token z zakresem api (lub read_repository + write_repository).",
-    gitea: "Token aplikacji z uprawnieniem repository: Read and Write.",
-    bitbucket: "Token API (z e-mailem w polu Użytkownik) lub token dostępu repozytorium (bez użytkownika), uprawnienie repository:write.",
-    local: "",
+  const EXAMPLES: Record<ProviderKind, { url: string; owner: string; ownerValue: string; repo: string; repoValue: string }> = {
+    github: { url: "github.com/jan-kowalski/notatki", owner: "jan-kowalski", ownerValue: "jan-kowalski", repo: "notatki", repoValue: "notatki" },
+    gitlab: { url: "gitlab.com/firma/notatki", owner: "firma", ownerValue: "firma", repo: "notatki", repoValue: "notatki" },
+    gitea: { url: "codeberg.org/jan/notatki", owner: "jan", ownerValue: "jan", repo: "notatki", repoValue: "notatki" },
+    bitbucket: { url: "bitbucket.org/firma/notatki", owner: "firma", ownerValue: "firma", repo: "notatki", repoValue: "notatki" },
+    local: { url: "", owner: "", ownerValue: "", repo: "", repoValue: "" },
   };
+
+  const TOKEN_STEPS: Record<ProviderKind, string[]> = {
+    github: [
+      "Otwórz stronę tworzenia tokenu (link niżej) i zaloguj się do GitHuba.",
+      "Token name: np. „Todo”. Expiration: np. 1 rok.",
+      "Repository access: Only select repositories → wybierz repozytorium z zadaniami.",
+      "Permissions → Repository permissions → Contents: Read and write.",
+      "Kliknij Generate token, skopiuj go (zaczyna się od github_pat_) i wklej w pole Token.",
+    ],
+    gitlab: [
+      "Otwórz w GitLabie: Avatar → Edit profile → Access tokens (link niżej).",
+      "Add new token: nazwa „Todo”, data wygaśnięcia, zakres (scope): api.",
+      "Kliknij Create, skopiuj token (zaczyna się od glpat-) i wklej w pole Token.",
+    ],
+    gitea: [
+      "Otwórz: Ustawienia → Aplikacje → Wygeneruj nowy token (link niżej).",
+      "Nazwa „Todo”, uprawnienia: repository – Read and Write.",
+      "Wygeneruj, skopiuj token i wklej w pole Token.",
+    ],
+    bitbucket: [
+      "Najprościej: w repozytorium Repository settings → Access tokens → Create.",
+      "Nazwa „Todo”, uprawnienie Repositories: Write.",
+      "Skopiuj token i wklej w pole Token; pole E-mail zostaw puste.",
+    ],
+    local: [],
+  };
+
+  function tokenUrl(): string {
+    const server = (draft.server || DEFAULT_SERVERS[draft.provider] || "").replace(/\/+$/, "");
+    switch (draft.provider) {
+      case "github": return "https://github.com/settings/personal-access-tokens/new";
+      case "gitlab": return `${server}/-/user_settings/personal_access_tokens`;
+      case "gitea": return `${server}/user/settings/applications`;
+      case "bitbucket": return draft.owner && draft.repo ? `https://bitbucket.org/${draft.owner}/${draft.repo}/admin/access-tokens` : "https://bitbucket.org";
+      default: return "#";
+    }
+  }
 
   /** Przyjmuje też wklejony adres repozytorium, np. "https://gitlab.com/grupa/projekt". */
   function fromPastedUrl(value: string) {
-    const m = /^(?:https?:\/\/)?([^/\s]+)\/(.+?)(?:\.git)?\/?$/.exec(value.trim());
-    if (!m || !m[1]?.includes(".")) return;
-    const host = m[1].toLowerCase();
+    const m = /^(?:https?:\/\/)?(?:([^/\s]+\.[^/\s]+)\/)?([^\s]+?)(?:\.git)?\/?$/.exec(value.trim());
+    if (!m) return;
+    const host = m[1]?.toLowerCase();
     const parts = (m[2] ?? "").split("/").filter(Boolean);
     if (parts.length < 2) return;
     if (host === "github.com") draft.provider = "github";
     else if (host === "bitbucket.org") draft.provider = "bitbucket";
-    else if (host.includes("gitlab")) draft.provider = "gitlab";
-    else if (host === "codeberg.org" || host.includes("gitea") || host.includes("forgejo")) draft.provider = "gitea";
-    if (draft.provider === "gitlab" || draft.provider === "gitea") draft.server = `https://${host}`;
-    draft.repo = parts.pop() ?? "";
-    draft.owner = parts.join("/"); // GitLab: podgrupy
+    else if (host?.includes("gitlab")) draft.provider = "gitlab";
+    else if (host && (host === "codeberg.org" || host.includes("gitea") || host.includes("forgejo"))) draft.provider = "gitea";
+    if (host && (draft.provider === "gitlab" || draft.provider === "gitea")) draft.server = `https://${host}`;
+    // Adres z przeglądarki może mieć dalszą część (np. /tree/main/todo) – bierzemy właściciela i nazwę.
+    const cut = parts.findIndex((p) => p === "-" || p === "tree" || p === "blob" || p === "src");
+    const clean = cut > 0 ? parts.slice(0, cut) : parts;
+    draft.repo = clean.pop() ?? "";
+    draft.owner = clean.join("/"); // GitLab: podgrupy
   }
 
   function chooseProvider(p: ProviderKind) {
@@ -87,38 +127,66 @@
   {/if}
 
   <p class="section">Źródło plików</p>
+  <p class="intro">Aplikacja czyta i zapisuje zadania w plikach Markdown w Twoim repozytorium (lub folderze). Najprościej: wklej adres repozytorium, a pola uzupełnią się same.</p>
   <div class="group">
     <label>
-      <span>Usługa</span>
+      <span class="name">Usługa<small>Gdzie leżą pliki z zadaniami</small></span>
       <select value={draft.provider} onchange={(e) => chooseProvider((e.currentTarget as HTMLSelectElement).value as ProviderKind)}>
         {#each providers as p (p)}<option value={p}>{PROVIDER_LABELS[p]}</option>{/each}
       </select>
     </label>
     {#if isLocal}
       <div class="row">
-        <span>Folder</span>
+        <span class="name">Folder<small>Np. vault Obsidiana w iCloud lub Dropbox</small></span>
         <button class="pick" onclick={pickFolder}>{draft.localPath ? draft.localPath.split(/[\\/]/).pop() : "Wybierz…"}</button>
       </div>
     {:else}
+      <label>
+        <span class="name">Adres repozytorium<small>Skopiuj z przeglądarki, np. {EXAMPLES[draft.provider].url}</small></span>
+        <input placeholder="wklej adres" autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="url" oninput={(e) => fromPastedUrl((e.currentTarget as HTMLInputElement).value)} />
+      </label>
       {#if needsServer}
-        <label><span>Serwer</span><input bind:value={draft.server} placeholder={DEFAULT_SERVERS[draft.provider]} autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="url" /></label>
+        <label><span class="name">Serwer<small>Adres strony, na której masz konto</small></span><input bind:value={draft.server} placeholder={DEFAULT_SERVERS[draft.provider]} autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="url" /></label>
       {/if}
-      <label><span>{draft.provider === "bitbucket" ? "Workspace" : draft.provider === "gitlab" ? "Grupa" : "Właściciel"}</span><input bind:value={draft.owner} placeholder="np. jan-kowalski" autocapitalize="off" autocomplete="off" spellcheck="false" /></label>
-      <label><span>Repozytorium</span><input bind:value={draft.repo} placeholder="nazwa lub adres" autocapitalize="off" autocomplete="off" spellcheck="false" onchange={(e) => fromPastedUrl((e.currentTarget as HTMLInputElement).value)} /></label>
-      <label><span>Gałąź</span><input bind:value={draft.branch} autocapitalize="off" spellcheck="false" /></label>
+      <label>
+        <span class="name">{draft.provider === "bitbucket" ? "Workspace" : draft.provider === "gitlab" ? "Grupa / użytkownik" : "Właściciel"}<small>Pierwsza część adresu, np. {EXAMPLES[draft.provider].owner}</small></span>
+        <input bind:value={draft.owner} placeholder={EXAMPLES[draft.provider].ownerValue} autocapitalize="off" autocomplete="off" spellcheck="false" />
+      </label>
+      <label>
+        <span class="name">Repozytorium<small>Druga część adresu, np. {EXAMPLES[draft.provider].repo}</small></span>
+        <input bind:value={draft.repo} placeholder={EXAMPLES[draft.provider].repoValue} autocapitalize="off" autocomplete="off" spellcheck="false" />
+      </label>
+      <label>
+        <span class="name">Gałąź<small>Zwykle main – zostaw, jeśli nie wiesz</small></span>
+        <input bind:value={draft.branch} placeholder="main" autocapitalize="off" spellcheck="false" />
+      </label>
     {/if}
-    <label><span>Folder z zadaniami</span><input bind:value={draft.folder} placeholder="np. todo" autocapitalize="off" spellcheck="false" /></label>
+    <label>
+      <span class="name">Folder z zadaniami<small>Folder z plikami list, np. todo (inbox.md, praca.md…). Pusty = główny katalog</small></span>
+      <input bind:value={draft.folder} placeholder="todo" autocapitalize="off" spellcheck="false" />
+    </label>
     {#if draft.provider === "bitbucket"}
-      <label><span>Użytkownik</span><input bind:value={draft.username} placeholder="e-mail (opcjonalnie)" autocapitalize="off" autocomplete="off" spellcheck="false" /></label>
+      <label><span class="name">E-mail<small>Tylko dla tokenu API konta Atlassian</small></span><input bind:value={draft.username} placeholder="opcjonalnie" autocapitalize="off" autocomplete="off" spellcheck="false" /></label>
     {/if}
     {#if !isLocal}
-      <label><span>Token</span><input type="password" bind:value={draft.token} placeholder="wklej token" autocomplete="off" /></label>
+      <label>
+        <span class="name">Token<small>Klucz dostępu – instrukcja poniżej</small></span>
+        <input type="password" bind:value={draft.token} placeholder="wklej token" autocomplete="off" />
+      </label>
     {/if}
   </div>
-  {#if isLocal}
-    <p class="note">Np. vault Obsidiana w iCloud lub Dropbox. Aplikacja ma dostęp tylko do wybranego folderu.</p>
+
+  {#if !isLocal}
+    <details class="howto" open={!app.settings.token}>
+      <summary>Jak zdobyć token ({PROVIDER_LABELS[draft.provider]})</summary>
+      <ol>
+        {#each TOKEN_STEPS[draft.provider] as step, i (i)}<li>{step}</li>{/each}
+      </ol>
+      <a href={tokenUrl()} target="_blank" rel="noopener noreferrer">Otwórz stronę tworzenia tokenu ↗</a>
+      <p>Token zostaje tylko na tym urządzeniu i jest wysyłany wyłącznie do wybranej usługi. Daj mu dostęp tylko do jednego repozytorium.</p>
+    </details>
   {:else}
-    <p class="note">{TOKEN_HELP[draft.provider]} W polu Repozytorium możesz wkleić pełny adres. Token zostaje tylko na tym urządzeniu.</p>
+    <p class="note">Aplikacja ma dostęp tylko do wybranego folderu.</p>
   {/if}
 
   <p class="section">Powiadomienia</p>
@@ -149,7 +217,18 @@
   label, .row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 14px; border-bottom: 0.5px solid var(--separator); }
   label:last-child, .row:last-child { border-bottom: 0; }
   label span, .row span { flex: none; white-space: nowrap; }
-  label input, label select { flex: 1; min-width: 0; border: 0; outline: 0; background: none; text-align: right; color: var(--label-2); }
+  .name { display: flex; flex-direction: column; gap: 1px; padding: 8px 0; white-space: normal !important; flex: 1 1 auto !important; max-width: 62%; }
+  .name small { font-size: 0.74em; color: var(--label-2); line-height: 1.3; }
+  .intro { margin: 0 14px 8px; font-size: 0.82em; color: var(--label-2); line-height: 1.45; }
+  .howto { margin: 10px 4px 0; padding: 10px 14px; border-radius: 10px; background: var(--bg-elevated); font-size: 0.85em; }
+  .howto summary { cursor: pointer; font-weight: 600; color: var(--blue); min-height: 28px; display: flex; align-items: center; }
+  .howto ol { margin: 8px 0; padding-left: 20px; line-height: 1.5; }
+  .howto li { margin-bottom: 4px; }
+  .howto a { color: var(--blue); font-weight: 600; text-decoration: none; }
+  .howto p { margin: 8px 0 0; color: var(--label-2); font-size: 0.92em; }
+  label input, label select { flex: 1; min-width: 0; border: 0; outline: 0; background: none; text-align: right; color: var(--label); }
+  /* Przykład w pustym polu wyraźnie jaśniejszy niż wpisana wartość. */
+  label input::placeholder { color: var(--label-3); opacity: 1; }
   label select { text-align-last: right; }
   label input[type="time"] { min-height: 30px; }
   .pick { margin-left: auto; color: var(--blue); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

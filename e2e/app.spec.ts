@@ -61,8 +61,9 @@ test("pierwsze uruchomienie: okno ustawień, wklejony adres repozytorium, zadani
   await start(page, fake, false);
 
   await expect(page.getByRole("dialog", { name: "Ustawienia" })).toBeVisible();
-  await page.getByPlaceholder("np. jan-kowalski").fill("jan");
-  await page.getByPlaceholder("nazwa lub adres").fill("https://github.com/jan/notatki");
+  await page.getByPlaceholder("wklej adres").fill("https://github.com/jan/notatki/tree/main/todo");
+  await expect(page.getByPlaceholder("jan-kowalski")).toHaveValue("jan");
+  await expect(page.getByPlaceholder("notatki")).toHaveValue("notatki");
   await page.getByPlaceholder("wklej token").fill("test-token");
   await page.getByRole("button", { name: "Zapisz" }).click();
 
@@ -75,8 +76,8 @@ test("zły token: czytelny komunikat w ustawieniach", async ({ page }) => {
   const fake = new FakeGitHub();
   fake.status401 = true;
   await start(page, fake, false);
-  await page.getByPlaceholder("np. jan-kowalski").fill("jan");
-  await page.getByPlaceholder("nazwa lub adres").fill("notatki");
+  await page.getByPlaceholder("jan-kowalski").fill("jan");
+  await page.getByPlaceholder("notatki").fill("notatki");
   await page.getByPlaceholder("wklej token").fill("zly");
   await page.getByRole("button", { name: "Zapisz" }).click();
   await expect(page.getByRole("alert")).toContainText("Token jest nieprawidłowy");
@@ -85,8 +86,8 @@ test("zły token: czytelny komunikat w ustawieniach", async ({ page }) => {
 test("nieistniejące repozytorium: komunikat zamiast pustej listy", async ({ page }) => {
   const fake = new FakeGitHub();
   await start(page, fake, false);
-  await page.getByPlaceholder("np. jan-kowalski").fill("jan");
-  await page.getByPlaceholder("nazwa lub adres").fill("nie-ma-takiego");
+  await page.getByPlaceholder("jan-kowalski").fill("jan");
+  await page.getByPlaceholder("notatki").fill("nie-ma-takiego");
   await page.getByPlaceholder("wklej token").fill("test-token");
   await page.getByRole("button", { name: "Zapisz" }).click();
   await expect(page.getByRole("alert")).toContainText("Nie znaleziono repozytorium");
