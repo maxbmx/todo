@@ -97,7 +97,7 @@ let step = 0;
 async function check(page: Page, label: string, problems: string[], projectName: string) {
   await page.waitForTimeout(350); // animacje okien
   step++;
-  await page.screenshot({ path: `test-results/mobile/${projectName}/${String(step).padStart(2, "0")}-${label}.png` });
+  await page.screenshot({ path: `test-results/mobile/${projectName}/${String(step).padStart(2, "0")}-${label}.jpg`, type: "jpeg", quality: 60, scale: "css" });
   for (const p of await audit(page)) problems.push(`[${label}] ${p}`);
 }
 
