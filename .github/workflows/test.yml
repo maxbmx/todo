@@ -27,6 +27,15 @@ jobs:
       - run: npx playwright test --reporter=github,list
         env:
           CI: "1"
+      # Zrzuty ekranów Safari na iPhonie w logu (małe JPEG w base64) – do przeglądu wyglądu.
+      - name: Zrzuty ekranów telefonu (log)
+        if: always() && github.event_name == 'workflow_dispatch'
+        run: |
+          shopt -s nullglob
+          for f in test-results/mobile/iphone-safari/*.png; do
+            convert "$f" -resize 50% -quality 60 /tmp/s.jpg
+            echo "SCREEN $(basename "$f" .png) $(base64 -w0 /tmp/s.jpg)"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

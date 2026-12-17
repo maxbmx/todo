@@ -64,6 +64,10 @@ async function audit(page: Page): Promise<Problem[]> {
     }
     // Nachodzące na siebie przyciski (rodzeństwo w drzewie, nie zagnieżdżone).
     const hit = all.filter((e) => e.matches("button, a[href], input, textarea, select, [role=button]"));
+    const floating = (el: Element) => {
+      for (let p: Element | null = el; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === "fixed") return true;
+      return false;
+    };
     const topLayer = (el: Element) => {
       const r = el.getBoundingClientRect();
       const cx = Math.min(Math.max(r.left + r.width / 2, 0), vw - 1);
@@ -76,6 +80,7 @@ async function audit(page: Page): Promise<Problem[]> {
         const a = hit[i], b = hit[j];
         if (a.contains(b) || b.contains(a)) continue;
         if (!!a.closest('[role=menu]') !== !!b.closest('[role=menu]')) continue; // menu leży nad treścią
+        if (floating(a) !== floating(b)) continue; // treść przewija się pod pływającym przyciskiem/paskiem, jak w iOS
         const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
         const h = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
