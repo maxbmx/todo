@@ -38,6 +38,8 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VITE_PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          VITE_GITHUB_CLIENT_ID: ${{ vars.TODO_GITHUB_CLIENT_ID }}
         with:
           tagName: v__VERSION__
           releaseName: Todo v__VERSION__

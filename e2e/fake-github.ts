@@ -25,9 +25,21 @@ export class FakeGitHub {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET,PUT,OPTIONS" };
     if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     if (this.status401) return route.fulfill({ status: 401, headers: cors, json: { message: "Bad credentials" } });
+    if (url.pathname === "/user/installations") return route.fulfill({ status: 404, headers: cors, json: { message: "Not Found" } });
+    if (url.pathname === "/user/repos") {
+      return route.fulfill({ status: 200, headers: cors, json: [
+        { name: "inne-repo", owner: { login: this.owner }, default_branch: "main", private: false },
+        { name: this.repo, owner: { login: this.owner }, default_branch: "main", private: true },
+      ] });
+    }
     const repoPrefix = `/repos/${this.owner}/${this.repo}`;
     if (!url.pathname.startsWith(repoPrefix)) return route.fulfill({ status: 404, headers: cors, json: { message: "Not Found" } });
     if (url.pathname === repoPrefix) return route.fulfill({ status: 200, headers: cors, json: { full_name: `${this.owner}/${this.repo}` } });
+    if (url.pathname === `${repoPrefix}/contents` || url.pathname === `${repoPrefix}/contents/`) {
+      const dirs = [...new Set([...this.files.keys()].filter((p) => p.includes("/")).map((p) => p.split("/")[0]))];
+      return route.fulfill({ status: 200, headers: cors, json: [...dirs.map((d) => ({ type: "dir", name: d, path: d, sha: "d" })), { type: "file", name: "README.md", path: "README.md", sha: "r" }] });
+    }
+    if (url.pathname.startsWith(`${repoPrefix}/branches/`)) return route.fulfill({ status: 200, headers: cors, json: { name: "main" } });
     const path = decodeURIComponent(url.pathname.slice(`${repoPrefix}/contents/`.length));
 
     if (req.method() === "PUT") {

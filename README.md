@@ -33,21 +33,45 @@ Instalatory buduje GitHub Actions (zakładka **Actions → Build → Run workflo
 
 Wymaga Maca z Xcode (`npm run tauri ios build`) i konta Apple Developer (TestFlight). Wersja natywna planuje powiadomienia w systemie, więc działają także przy zamkniętej aplikacji.
 
-## Konfiguracja źródła
+## Pierwsze uruchomienie
 
-Ustawienia (⌘, lub ikona zębatki):
+Kreator prowadzi przez 3 kroki, bez wpisywania nazw:
 
-| Usługa | Pola | Token |
-| --- | --- | --- |
-| GitHub | właściciel, repozytorium, gałąź | fine-grained, tylko to repozytorium, *Contents: Read and write* |
-| GitLab | serwer (domyślnie gitlab.com), grupa, projekt, gałąź | Personal/Project Access Token, zakres `api` |
-| Gitea / Forgejo / Codeberg | serwer (domyślnie codeberg.org), właściciel, repozytorium | token aplikacji, *repository: Read and Write* |
-| Bitbucket | workspace, repozytorium, gałąź, opcjonalnie e-mail | token API (z e-mailem) albo token dostępu repozytorium |
-| Folder na dysku | wybór folderu (Mac/Windows) | – |
+1. **Gdzie są pliki** – GitHub, GitLab, Gitea / Forgejo / Codeberg, Bitbucket albo folder na dysku (Mac/Windows).
+2. **Dostęp** – „Zaloguj przez GitHub” (kod do zatwierdzenia na github.com) albo wklejenie tokenu według instrukcji na ekranie.
+3. **Repozytorium i folder** – wybór z listy; folder z zadaniami (np. `todo`) jest podpowiadany, można też utworzyć nowy.
 
-Wszędzie podajesz też **folder z zadaniami** (domyślnie `todo`). W polu Repozytorium możesz wkleić pełny adres, np. `https://gitlab.com/grupa/projekt` – usługa i właściciel uzupełnią się same.
+Kolejne urządzenia: **Ustawienia → Połącz kolejne urządzenie** pokazuje kod QR i PIN. Na nowym urządzeniu wybierz „Mam kod z innego urządzenia”, zeskanuj kod i wpisz PIN. Dane w kodzie są zaszyfrowane PIN-em i ważne 15 minut.
+
+Gałąź i folder można zmienić w **Ustawienia → Zaawansowane**.
+
+### Tokeny (gdy nie używasz logowania)
+
+| Usługa | Token |
+| --- | --- |
+| GitHub | fine-grained, tylko to repozytorium, *Contents: Read and write* |
+| GitLab | Personal/Project Access Token, zakres `api` |
+| Gitea / Forgejo / Codeberg | token aplikacji, *repository: Read and Write* |
+| Bitbucket | token dostępu repozytorium (*Repositories: Write*) albo token API konta z e-mailem |
 
 > W przeglądarce własny serwer Gitea/GitLab musi zezwalać na zapytania z innej domeny (CORS). Aplikacja na Mac/Windows łączy się natywnie i tego nie wymaga.
+
+### Włączenie „Zaloguj przez GitHub” (jednorazowo, dla właściciela aplikacji)
+
+Logowanie używa aplikacji GitHub App – token daje dostęp tylko do repozytoriów, na których ją zainstalujesz.
+
+1. GitHub → Settings → Developer settings → **GitHub Apps → New GitHub App**:
+   - *GitHub App name*: np. `Todo – Twoje imię`, *Homepage URL*: adres aplikacji,
+   - **Enable Device Flow**: zaznacz; *Webhook → Active*: odznacz,
+   - *Repository permissions → Contents*: **Read and write** (Metadata: Read – automatycznie),
+   - *Where can this app be installed*: Only on this account → **Create**.
+2. Na stronie aplikacji: **Optional features → User-to-server token expiration → Opt-out** (bez wygasania tokenów).
+3. **Install App** → Only select repositories → repozytorium z zadaniami.
+4. Skopiuj **Client ID** i ustaw w repozytorium aplikacji: Settings → Secrets and variables → Actions → **Variables** → `TODO_GITHUB_CLIENT_ID`.
+5. Tylko wersja webowa: GitHub nie pozwala logować się bezpośrednio z przeglądarki, więc potrzebny jest mały pośrednik. Utwórz darmowe konto Cloudflare, w folderze `worker/` uzupełnij `CLIENT_ID` w `wrangler.toml` i uruchom `npx wrangler deploy`. Adres workera (np. `https://todo-oauth-proxy.twoje-konto.workers.dev`) ustaw jako zmienną `TODO_OAUTH_PROXY`.
+6. Actions → Web (GitHub Pages) → Run workflow. Aplikacja natywna (Mac/Windows/iOS) loguje się bez pośrednika.
+
+Bez tych kroków kreator działa z tokenem.
 
 ## Format plików
 

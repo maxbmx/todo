@@ -6,6 +6,9 @@
   import ListView from "./ListView.svelte";
   import QuickEntry from "./QuickEntry.svelte";
   import SettingsSheet from "./SettingsSheet.svelte";
+  import ConnectDeviceSheet from "./setup/ConnectDeviceSheet.svelte";
+  import SetupWizard from "./setup/SetupWizard.svelte";
+  import { extractSealed } from "../platform/transfer";
   import Sidebar from "./Sidebar.svelte";
   import ShortcutsSheet from "./ShortcutsSheet.svelte";
   import Toast from "./Toast.svelte";
@@ -13,6 +16,10 @@
 
   let adding = $state<string | null>(null); // sekcja docelowa albo null
   let settingsOpen = $state(false);
+  let wizardOpen = $state(false);
+  let connectOpen = $state(false);
+  // Link połączenia z innego urządzenia (#connect=…) otwiera kreator w trybie importu.
+  const sealedFromLink = typeof location !== "undefined" ? (extractSealed(location.hash) ?? "") : "";
   let shortcutsOpen = $state(false);
   let narrow = $state(false);
   let touch = $state(false);
@@ -50,7 +57,7 @@
     mqTouch.addEventListener("change", update);
     app.init().then(async () => {
       (window as unknown as { __appStarted?: boolean }).__appStarted = true;
-      if (app.status.state === "unconfigured") settingsOpen = true;
+      if (app.status.state === "unconfigured" || sealedFromLink) wizardOpen = true;
       if (isDesktop(app.platform)) await registerQuickEntryShortcut(() => { showHome = false; adding = ""; });
     }).catch((err: unknown) => {
       (window as unknown as { __showError?: (m: string) => void }).__showError?.(String((err as Error)?.stack ?? err));
@@ -64,7 +71,7 @@
   {#if !narrow}<div class="drag" data-tauri-drag-region></div>{/if}
   <div class="layout" class:narrow>
     {#if !narrow || showHome}
-      <aside><Sidebar onopen={open} onsettings={() => (settingsOpen = true)} onshortcuts={() => (shortcutsOpen = true)} home={narrow} /></aside>
+      <aside><Sidebar onopen={open} onsettings={() => (app.status.state === "unconfigured" ? (wizardOpen = true) : (settingsOpen = true))} onshortcuts={() => (shortcutsOpen = true)} home={narrow} /></aside>
     {/if}
     {#if !narrow || !showHome}
       <main>
@@ -86,7 +93,15 @@
 
   {#if shortcutsOpen}<ShortcutsSheet onclose={() => (shortcutsOpen = false)} />{/if}
 
-  {#if settingsOpen}<SettingsSheet onclose={() => (settingsOpen = false)} />{/if}
+  {#if settingsOpen}
+    <SettingsSheet
+      onclose={() => (settingsOpen = false)}
+      onchangesource={() => ((settingsOpen = false), (wizardOpen = true))}
+      onconnectdevice={() => ((settingsOpen = false), (connectOpen = true))}
+    />
+  {/if}
+  {#if wizardOpen}<SetupWizard initialSealed={sealedFromLink} onclose={() => (wizardOpen = false)} />{/if}
+  {#if connectOpen}<ConnectDeviceSheet onclose={() => (connectOpen = false)} />{/if}
 {/if}
 
 <style>

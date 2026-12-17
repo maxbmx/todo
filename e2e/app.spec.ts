@@ -55,42 +55,73 @@ async function openEditor(page: Page, title: string, isMobile: boolean) {
 
 const remote = (fake: FakeGitHub, path = "todo/inbox.md") => fake.files.get(path)?.content ?? "";
 
-test("pierwsze uruchomienie: okno ustawień, wklejony adres repozytorium, zadania z GitHuba", async ({ page }) => {
+async function wizardToken(page: Page, token: string) {
+  await expect(page.getByRole("dialog", { name: "Połącz z zadaniami" })).toBeVisible();
+  await page.getByRole("button", { name: /^GitHub/ }).click();
+  await page.getByPlaceholder("wklej token").fill(` ${token}\n`);
+  await page.getByRole("button", { name: "Dalej" }).click();
+}
+
+test("kreator: usługa → token → repozytorium z listy → folder podpowiedziany", async ({ page }) => {
   const fake = new FakeGitHub();
   fake.write("todo/inbox.md", INBOX);
   await start(page, fake, false);
-
-  await expect(page.getByRole("dialog", { name: "Ustawienia" })).toBeVisible();
-  await page.getByPlaceholder("wklej adres").fill("https://github.com/jan/notatki/tree/main/todo");
-  await expect(page.getByPlaceholder("jan-kowalski")).toHaveValue("jan");
-  await expect(page.getByPlaceholder("notatki")).toHaveValue("notatki");
-  await page.getByPlaceholder("wklej token").fill("test-token");
-  await page.getByRole("button", { name: "Zapisz" }).click();
-
-  await expect(page.getByRole("dialog", { name: "Ustawienia" })).toHaveCount(0);
+  await wizardToken(page, "test-token");
+  await page.getByRole("button", { name: /^notatki/ }).click();
+  await expect(page.getByRole("button", { name: /^todo/ })).toHaveClass(/on/);
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  await expect(page.getByRole("dialog", { name: "Połącz z zadaniami" })).toHaveCount(0);
   await openList(page, "Inbox");
   await expect(page.getByText("Zadzwonić do klienta")).toBeVisible();
 });
 
-test("zły token: czytelny komunikat w ustawieniach", async ({ page }) => {
+test("kreator: zły token – czytelny komunikat", async ({ page }) => {
   const fake = new FakeGitHub();
   fake.status401 = true;
   await start(page, fake, false);
-  await page.getByPlaceholder("jan-kowalski").fill("jan");
-  await page.getByPlaceholder("notatki").fill("notatki");
-  await page.getByPlaceholder("wklej token").fill("zly");
-  await page.getByRole("button", { name: "Zapisz" }).click();
+  await wizardToken(page, "zly");
   await expect(page.getByRole("alert")).toContainText("Token jest nieprawidłowy");
 });
 
-test("nieistniejące repozytorium: komunikat zamiast pustej listy", async ({ page }) => {
+test("kreator: ręcznie wpisane nieistniejące repozytorium – komunikat", async ({ page }) => {
   const fake = new FakeGitHub();
   await start(page, fake, false);
-  await page.getByPlaceholder("jan-kowalski").fill("jan");
-  await page.getByPlaceholder("notatki").fill("nie-ma-takiego");
-  await page.getByPlaceholder("wklej token").fill("test-token");
-  await page.getByRole("button", { name: "Zapisz" }).click();
-  await expect(page.getByRole("alert")).toContainText("Nie znaleziono repozytorium");
+  await wizardToken(page, "test-token");
+  await page.getByRole("button", { name: /wpiszę ręcznie/ }).click();
+  await page.getByPlaceholder("np. jan-kowalski").fill("jan");
+  await page.getByPlaceholder("np. notatki").fill("nie-ma-takiego");
+  await page.getByRole("button", { name: "Dalej" }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  await expect(page.getByRole("alert")).toContainText("Nie znaleziono");
+});
+
+test("połącz kolejne urządzenie: link + PIN przenosi połączenie", async ({ page, browser }) => {
+  const fake = new FakeGitHub();
+  fake.write("todo/inbox.md", INBOX);
+  await start(page, fake);
+  const settingsButton = page.getByRole("button", { name: "Ustawienia" });
+  await settingsButton.click();
+  await page.getByRole("button", { name: /Połącz kolejne urządzenie/ }).click();
+  const pin = (await page.getByLabel("PIN").textContent())!.replace(/\s/g, "");
+  await page.getByRole("button", { name: "Kopiuj link" }).waitFor();
+  await expect(page.locator(".qr svg")).toBeVisible();
+  const sealed = await page.evaluate(async () => {
+    // Link z kodu QR jest też kopiowany do schowka – w teście czytamy go z przycisku.
+    return (window as unknown as { __lastConnectLink?: string }).__lastConnectLink ?? "";
+  });
+  expect(sealed).toContain("#connect=");
+
+  const other = await browser.newContext({ serviceWorkers: "block" });
+  const phone = await other.newPage();
+  await fake.attach(phone);
+  await phone.goto(sealed.replace(/^.*#/, "./#"));
+  await expect(phone.getByText("Kod odczytany")).toBeVisible();
+  await phone.getByPlaceholder("6 cyfr").fill(pin);
+  await phone.getByRole("button", { name: "Połącz", exact: true }).click();
+  await expect(phone.getByRole("dialog", { name: "Połącz z zadaniami" })).toHaveCount(0);
+  await openList(phone, "Inbox");
+  await expect(phone.getByText("Zadzwonić do klienta")).toBeVisible();
+  await other.close();
 });
 
 test("szybkie dodawanie zapisuje zadanie w pliku na GitHubie", async ({ page, isMobile }) => {
