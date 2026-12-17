@@ -1,7 +1,7 @@
 import { isTauri } from "@tauri-apps/api/core";
 import { today, type IsoDate } from "../core/dates";
 import {
-  addSection, deleteTask, insertTask, moveTaskBefore, newFileContent, removeSection, renameSection, renameTitle, sectionsOf, tasksIn, titleOf,
+  addSection, deleteTask, insertTask, taskBlock, moveTaskBefore, newFileContent, removeSection, renameSection, renameTitle, sectionsOf, tasksIn, titleOf,
   toggleTask, updateTask, type TaskRef,
 } from "../core/document";
 import { parseQuickAdd, slugify } from "../core/quickadd";
@@ -225,9 +225,10 @@ class AppStore {
   }
 
   async remove(ref: TaskRef): Promise<void> {
+    const block = taskBlock(this.content(ref.path), ref);
     await this.write(ref.path, deleteTask(this.content(ref.path), ref));
-    // Cofnięcie wstawia linię z powrotem w to samo miejsce, nie nadpisując innych zmian.
-    this.offerUndo("Usunięto zadanie", () => this.write(ref.path, restoreLine(this.content(ref.path), ref.line, ref.raw)));
+    // Cofnięcie wstawia blok z powrotem w to samo miejsce, nie nadpisując innych zmian.
+    if (block) this.offerUndo("Usunięto zadanie", () => this.write(ref.path, restoreLines(this.content(ref.path), block.start, block.lines)));
   }
 
   async addSection(path: string, title: string): Promise<void> {
@@ -261,10 +262,10 @@ function normalizeSettings(s: Settings): Settings {
   return { ...s, repo: name, owner: parts.length ? parts.join("/") : s.owner };
 }
 
-function restoreLine(content: string, line: number, raw: string): string {
+function restoreLines(content: string, line: number, block: string[]): string {
   const eol = content.includes("\r\n") ? "\r\n" : "\n";
   const lines = content.split(/\r?\n/);
-  lines.splice(Math.min(line, lines.length), 0, raw);
+  lines.splice(Math.min(line, lines.length), 0, ...block);
   return lines.join(eol);
 }
 

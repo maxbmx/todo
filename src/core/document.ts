@@ -14,6 +14,28 @@ export interface TaskRef {
   task: Task;
   /** Sekcja (nagłówek ## …), w której leży zadanie; "" = przed pierwszą sekcją. */
   section: string;
+  /** Notatki: wcięte linie (nie zadania) bezpośrednio pod zadaniem. */
+  notes: string;
+}
+
+const indentWidth = (line: string) => (/^\s*/.exec(line)?.[0].replace(/\t/g, "    ").length ?? 0);
+
+/** Linie notatek pod zadaniem w wierszu `index` (indeksy kolejnych linii). */
+function noteRange(lines: string[], index: number): [number, number] {
+  const base = indentWidth(lines[index] ?? "");
+  let end = index + 1;
+  while (end < lines.length) {
+    const l = lines[end] ?? "";
+    if (l.trim() === "" || indentWidth(l) <= base || parseTask(l) || sectionTitle(l)) break;
+    end++;
+  }
+  return [index + 1, end];
+}
+
+function noteLines(task: Task, notes: string | undefined): string[] {
+  if (!notes?.trim()) return [];
+  const pad = `${task.indent}  `;
+  return notes.replace(/\s+$/, "").split(/\r?\n/).map((l) => (l.trim() ? `${pad}${l.trimEnd()}` : `${pad}`.trimEnd() || pad));
 }
 
 export interface Section {
@@ -58,13 +80,17 @@ export function tasksIn(file: TodoFile): TaskRef[] {
   const refs: TaskRef[] = [];
   let section = "";
   let inCode = false;
-  splitLines(file.content).forEach((raw, line) => {
+  const lines = splitLines(file.content);
+  lines.forEach((raw, line) => {
     if (/^\s*(```|~~~)/.test(raw)) inCode = !inCode;
     if (inCode) return; // linie w blokach kodu to nie zadania
     const title = sectionTitle(raw);
     if (title) return void (section = title);
     const task = parseTask(raw);
-    if (task) refs.push({ path: file.path, line, raw, task, section });
+    if (!task) return;
+    const [from, to] = noteRange(lines, line);
+    const notes = lines.slice(from, to).map((l) => l.trim()).join("\n");
+    refs.push({ path: file.path, line, raw, task, section, notes });
   });
   return refs;
 }
@@ -107,17 +133,42 @@ export function toggleTask(content: string, ref: TaskRef, doneOn: IsoDate): stri
   });
 }
 
-export function updateTask(content: string, ref: TaskRef, task: Task): string {
+/** Zmienia linię zadania; gdy podano `notes`, zastępuje też jego notatki. */
+export function updateTask(content: string, ref: TaskRef, task: Task, notes?: string): string {
   return withLines(content, (lines) => {
     const index = locate(lines, ref);
-    if (index >= 0) lines[index] = serializeTask(task);
+    if (index < 0) return;
+    lines[index] = serializeTask(task);
+    if (notes === undefined) return;
+    const [from, to] = noteRange(lines, index);
+    lines.splice(from, to - from, ...noteLines(task, notes));
   });
 }
 
+/** Zakres bloku zadania: linia zadania + notatki + podzadania (wszystko głębiej wcięte). */
+function blockRange(lines: string[], index: number): [number, number] {
+  const base = indentWidth(lines[index] ?? "");
+  let end = index + 1;
+  while (end < lines.length && (lines[end] ?? "").trim() !== "" && indentWidth(lines[end] ?? "") > base) end++;
+  return [index, end];
+}
+
+/** Linie bloku zadania (do cofnięcia usunięcia). */
+export function taskBlock(content: string, ref: TaskRef): { start: number; lines: string[] } | null {
+  const lines = splitLines(content);
+  const index = locate(lines, ref);
+  if (index < 0) return null;
+  const [from, to] = blockRange(lines, index);
+  return { start: from, lines: lines.slice(from, to) };
+}
+
+/** Usuwa zadanie razem z notatkami i podzadaniami. */
 export function deleteTask(content: string, ref: TaskRef): string {
   return withLines(content, (lines) => {
     const index = locate(lines, ref);
-    if (index >= 0) lines.splice(index, 1);
+    if (index < 0) return;
+    const [from, to] = blockRange(lines, index);
+    lines.splice(from, to - from);
   });
 }
 
@@ -140,7 +191,7 @@ function insertionIndex(lines: string[], section: string): number {
 }
 
 /** Dopisuje zadanie na końcu sekcji ("" = przed pierwszą sekcją). Brakującą sekcję tworzy na końcu pliku. */
-export function insertTask(content: string, task: Task, section = ""): string {
+export function insertTask(content: string, task: Task, section = "", notes = ""): string {
   const eol = eolOf(content);
   const lines = content === "" ? [] : splitLines(content);
   let index = insertionIndex(lines, section);
@@ -151,7 +202,8 @@ export function insertTask(content: string, task: Task, section = ""): string {
   }
   // Pod tytułem "# …" zostaw pustą linię odstępu.
   const afterTitle = /^#\s/.test(lines[index - 1] ?? "");
-  lines.splice(index, 0, ...(afterTitle ? ["", serializeTask(task)] : [serializeTask(task)]));
+  const block = [serializeTask(task), ...noteLines(task, notes)];
+  lines.splice(index, 0, ...(afterTitle ? ["", ...block] : block));
   while (lines.length > 1 && lines[lines.length - 1] === "" && lines[lines.length - 2] === "") lines.pop();
   if (lines[lines.length - 1] !== "") lines.push("");
   return lines.join(eol);

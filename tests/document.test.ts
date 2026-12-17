@@ -97,3 +97,23 @@ describe("przestawianie, tytuł i usuwanie sekcji", () => {
     expect(removeSection(content, "S")).toBe("# A\n- [ ] Jeden\n- [ ] Dwa\n  - [ ] Pod dwa\n- [ ] Trzy\n\n- [ ] Cztery\n");
   });
 });
+
+describe("notatki pod zadaniem", () => {
+  const content = "# A\n- [ ] Zadanie\n  pierwsza linia\n  druga linia\n  - [ ] Podzadanie\n- [ ] Inne\n";
+  it("odczyt notatek, podzadanie nie jest notatką", () => {
+    const refs = tasksIn({ path: "a.md", content });
+    expect(refs[0]!.notes).toBe("pierwsza linia\ndruga linia");
+    expect(refs[1]!.task.text).toBe("Podzadanie");
+    expect(refs[2]!.notes).toBe("");
+  });
+  it("wstawienie z notatkami i zmiana notatek", () => {
+    expect(insertTask("# A\n- [ ] X\n", { indent: "", done: false, text: "Nowe" }, "", "linia 1\nlinia 2")).toBe("# A\n- [ ] X\n- [ ] Nowe\n  linia 1\n  linia 2\n");
+    const ref = tasksIn({ path: "a.md", content })[0]!;
+    expect(updateTask(content, ref, ref.task, "nowa notatka")).toBe("# A\n- [ ] Zadanie\n  nowa notatka\n  - [ ] Podzadanie\n- [ ] Inne\n");
+    expect(updateTask(content, ref, ref.task, "")).toBe("# A\n- [ ] Zadanie\n  - [ ] Podzadanie\n- [ ] Inne\n");
+  });
+  it("usunięcie zadania usuwa notatki i podzadania", () => {
+    const ref = tasksIn({ path: "a.md", content })[0]!;
+    expect(deleteTask(content, ref)).toBe("# A\n- [ ] Inne\n");
+  });
+});
