@@ -42,7 +42,7 @@
           </div>
         {/if}
       {:else}
-        <p class="warn">Ta przeglądarka nie pozwala stronom otwierać folderów na dysku. Użyj aplikacji na Maca lub Windows, przeglądarki Chrome albo Edge, albo aplikacji na iPhone'a.</p>
+        <p class="warn">Ta przeglądarka nie pozwala stronom otwierać folderów na dysku. Otwórz ją w aplikacji na Maca lub Windows albo w Chrome lub Edge na komputerze. Aplikacja na iPhone'a jest w przygotowaniu – tu możesz wypróbować przykładowy vault.</p>
       {/if}
       <button class="btn big" onclick={async () => { await store.openDemo(); store.welcomeDone = true; }}>Wypróbuj na przykładowym vaulcie</button>
     {:else}
@@ -59,13 +59,13 @@
 </div>
 
 <style>
-  .welcome { min-height: 100%; display: grid; place-items: center; padding: 24px; background: var(--bg-2); }
-  .box { width: 420px; max-width: 100%; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+  .welcome { box-sizing: border-box; min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); background: var(--bg-2); }
+  .box { width: 100%; max-width: 420px; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
   img { align-self: center; border-radius: 18px; }
   h1 { margin: 0; font-size: 28px; }
   p { margin: 0; line-height: 1.45; }
   .big { min-height: 44px; font-size: 15px; }
-  .warn { padding: 12px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 13px; text-align: left; }
+  .warn { overflow-wrap: anywhere; padding: 12px; border-radius: 10px; background: #fff4e5; color: #8a4b00; font-size: 13px; text-align: left; }
   .recent { display: flex; flex-direction: column; text-align: left; overflow: hidden; }
   .recent .caps { padding: 10px 14px 4px; }
   .item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-top: 0.5px solid var(--sep); text-align: left; }

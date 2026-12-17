@@ -94,3 +94,13 @@ svg { flex: none; }
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
 @keyframes up { from { transform: translateY(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Telefon (iOS): elementy okien i arkuszy nie mogą się ściskać – Safari przycina wtedy grupy */
+.dialog > *, .sheet > * { flex-shrink: 0; }
+/* Pasek okna/arkusza na telefonie: przycisk – tytuł – przycisk, jak w iOS */
+.sheetbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 52px; }
+.sheetbar > :first-child { justify-self: start; }
+.sheetbar > :last-child { justify-self: end; }
+.sheetbar strong { font-size: 17px; font-weight: 600; }
+.sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 17px; }
+.sheetbar .btn.link { background: var(--fill); font-weight: 600; }

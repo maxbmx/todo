@@ -97,6 +97,7 @@
 </div>
 
 <style>
+  .dlg > * { flex-shrink: 0; }
   .dlg { width: 540px; max-width: calc(100vw - 24px); padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
   .tabs { align-self: center; width: 300px; }
   .heading { align-self: center; font-size: 15px; }
@@ -125,4 +126,6 @@
   .phone .icons { grid-template-columns: repeat(6, 1fr); justify-items: center; }
   .phone .name { height: 44px; font-size: 18px; text-align: center; font-weight: 600; }
   .phone .small { margin: 0; }
+  .phone .foot .btn { min-height: 44px; border-radius: 99px; padding: 0 20px; font-size: 17px; }
+  .phone .tpl { min-height: 60px; font-size: 17px; }
 </style>

@@ -32,7 +32,11 @@
 {#if t}
   {#if phone}<div class="bg" role="presentation" onclick={close}></div>{/if}
   <aside class={phone ? "sheet" : "aside"} aria-label="Szczegóły zadania">
-    <div class="top"><span class="caps">Szczegóły</span><button class="btn link" onclick={close}>Gotowe</button></div>
+    {#if phone}
+      <div class="sheetbar"><span></span><strong>Szczegóły</strong><button class="btn link" onclick={close}>Gotowe</button></div>
+    {:else}
+      <div class="top"><span class="caps">Szczegóły</span><button class="btn link" onclick={close}>Gotowe</button></div>
+    {/if}
     <div class="box">
       <textarea class="ttl" rows="2" aria-label="Tytuł" bind:value={title} oninput={() => save({ title })}></textarea>
       <textarea class="nts" rows="3" aria-label="Notatki" placeholder="Notatki" bind:value={notes} oninput={() => save({ notes })}></textarea>
@@ -80,8 +84,10 @@
   .grow { flex: 1; }
   .btn { min-height: 34px; }
   .bg { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.25); }
-  .sheet .box, .sheet .field { background: #fff; border-radius: 12px; padding: 12px 14px; border: 0; }
-  .sheet .ttl { font-size: 18px; }
-  .sheet .nts, .sheet .tgs { font-size: 15px; }
-  .sheet .btn { min-height: 48px; background: #fff; }
+  .sheet .box, .sheet .field { background: #fff; border-radius: 24px; padding: 14px 18px; border: 0; }
+  .sheet .lbl { font-size: 15px; }
+  .sheet .ttl { font-size: 20px; }
+  .sheet .nts, .sheet .tgs { font-size: 17px; }
+  .sheet .btn { min-height: 52px; border-radius: 26px; background: #fff; font-size: 17px; }
+  .sheet .sheetbar .btn { min-height: 44px; background: var(--fill); }
 </style>

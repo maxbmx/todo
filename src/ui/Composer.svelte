@@ -53,7 +53,7 @@
 {/if}
 <div class={phone ? "sheet composer phone-sheet" : "composer card-pop"} role="group" aria-label="Nowe zadanie">
   {#if phone}
-    <div class="bar">
+    <div class="bar sheetbar">
       <button class="btn" onclick={() => (store.composer = null)}>Anuluj</button>
       <strong>Nowe zadanie</strong>
       <button class="btn primary" disabled={!c.title.trim()} onclick={() => add(false)}>Dodaj</button>
@@ -121,7 +121,5 @@
   .phone-sheet .notes, .phone-sheet .tags { font-size: 15px; }
   .phone-sheet .chip { padding: 9px 14px; font-size: 15px; }
   .phone-sheet .pop { box-shadow: none; background: var(--bg-2); align-self: stretch; }
-  .bar { display: flex; justify-content: space-between; align-items: center; min-height: 44px; }
-  .bar strong { font-size: 17px; }
   .overlay-bg { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.25); }
 </style>

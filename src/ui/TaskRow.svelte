@@ -19,6 +19,7 @@
   let sx = 0;
   let sy = 0;
   let swiping = $state(false);
+  let pressed: number | null = null; // id wskaźnika wciśniętego na tym wierszu
 
   const info = $derived(t.date ? dateInfo(t.date, store.day) : null);
   const list = $derived(showList ? store.listOf(t.path) : undefined);
@@ -55,15 +56,20 @@
     sx = e.clientX;
     sy = e.clientY;
     swiping = false;
+    pressed = e.pointerId;
     if (!phone || card) dnd.down(t.id, e);
   }
   function move(e: PointerEvent) {
-    if (!phone || card) return;
+    if (!phone || card || pressed !== e.pointerId) return;
     const dx = e.clientX - sx;
-    if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) swiping = true;
+    if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
+      swiping = true;
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    }
     if (swiping) swipe = Math.max(-110, Math.min(110, dx + (revealed ? -88 : 0)));
   }
   async function up() {
+    pressed = null;
     if (!swiping) return;
     const dx = swipe;
     swipe = 0;
@@ -78,7 +84,7 @@
 {/if}
 <div class="wrap" class:card class:phone>
   {#if phone && !card}
-    <div class="under" aria-hidden={!revealed && swipe === 0}>
+    <div class="under" class:shown={revealed || swipe !== 0} aria-hidden={!revealed && swipe === 0}>
       <span class="done-bg" style:opacity={swipe > 0 ? 1 : 0}><Icon name="check" size={20} width={2.6} /></span>
       <button class="del" data-nodrag onclick={() => { revealed = false; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
     </div>
@@ -96,7 +102,7 @@
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
-    onpointercancel={() => { swipe = 0; swiping = false; }}
+    onpointercancel={() => { swipe = 0; swiping = false; pressed = null; }}
     onclick={click}
     onkeydown={() => {}}
   >
@@ -130,6 +136,7 @@
 
 <style>
   .wrap { position: relative; }
+  .wrap.phone:not(.card) { overflow: hidden; }
   .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .title { line-height: 20px; overflow-wrap: anywhere; }
@@ -151,10 +158,11 @@
   .phone .task { margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: #fff; font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
   .phone .title { line-height: 24px; }
   .phone .notes, .phone .meta { font-size: 14px; }
-  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; }
+  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; touch-action: manipulation; -webkit-touch-callout: none; }
   .phone .task.sel { background: #fff; }
   .phone .check { margin-top: 0; }
-  .under { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
+  .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
+  .under.shown { visibility: visible; }
   .done-bg { display: grid; place-items: center; width: 88px; background: var(--green); color: #fff; transition: opacity 0.15s; }
   .del { width: 88px; background: #ff3b30; color: #fff; font-weight: 600; font-size: 15px; }
 </style>

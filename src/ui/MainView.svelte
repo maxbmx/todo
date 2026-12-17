@@ -126,12 +126,12 @@
   .empty { margin: 110px 0 0; text-align: center; color: var(--faint); }
   .newsec { margin-top: 18px; font-size: 13px; }
   /* Telefon */
-  .phone { padding: calc(8px + env(safe-area-inset-top)) 16px 120px; font-size: 17px; }
+  .phone { flex: 1 0 auto; overflow: visible; padding: calc(8px + env(safe-area-inset-top)) 16px 120px; font-size: 17px; }
   .phonebar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
   .back { display: flex; align-items: center; gap: 2px; color: var(--blue); margin-left: -6px; min-height: 44px; }
   .ibtn.big { width: 40px; height: 40px; border-radius: 10px; }
   .phone .head { margin: 4px 0 8px; }
-  .phone .title { font-size: 32px; }
+  .phone .title { font-size: 34px; }
   .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .psearch input { flex: 1; color: var(--text); }
   .phone .newsec { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 15px; }

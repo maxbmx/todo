@@ -28,6 +28,12 @@ jobs:
         env:
           CI: "1"
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-screens
+          path: test-results/mobile/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report

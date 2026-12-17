@@ -17,6 +17,18 @@
     if (g.kind === "day") store.startCompose({ date: g.date ?? "" });
     else store.startCompose({ section: g.section ?? "" });
   }
+  /** Nowa sekcja: zaznacza nazwę, żeby od razu wpisać własną. */
+  function fresh(el: HTMLInputElement, name: string) {
+    const n = store.newSection;
+    if (n && n.name === name && n.path === path) {
+      store.newSection = null;
+      queueMicrotask(() => {
+        el.focus();
+        el.select();
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    }
+  }
 </script>
 
 {#each groups as g (g.key)}
@@ -29,7 +41,7 @@
       <h2 class="hdr" class:danger={g.danger}>{g.title}</h2>
     {:else if g.kind === "section"}
       <h2 class="hdr sec">
-        <input class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę"
+        <input use:fresh={g.section ?? ""} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę"
           onblur={(e) => rename(g, (e.target as HTMLInputElement).value)}
           onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = g.title; el.blur(); } }} />
         <button class="ibtn" aria-label="Dodaj do sekcji" title="Dodaj zadanie do sekcji" onclick={() => addIn(g)}><Icon name="plus" size={14} width={2.2} /></button>

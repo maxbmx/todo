@@ -70,6 +70,8 @@ class Store {
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | null>(null);
   toast = $state<{ id: number; text: string } | null>(null);
   justDone = $state<string | null>(null);
+  /** Sekcja dodana przed chwilą – jej nazwa dostaje fokus, żeby od razu wpisać własną. */
+  newSection = $state<{ path: string; name: string } | null>(null);
   settingsOpen = $state(false);
   shortcutsOpen = $state(false);
   listDialog = $state<{ editPath: string | null } | null>(null);
@@ -427,6 +429,7 @@ class Store {
     const willBeDone = !t.done;
     await this.commit({ [t.path]: content });
     if (willBeDone) {
+      this.flash("Wykonane");
       const nid = this.tasks.find((x) => x.path === t.path && x.done && x.ref.task.text === t.ref.task.text)?.id ?? null;
       this.justDone = nid;
       setTimeout(() => {
@@ -487,7 +490,12 @@ class Store {
       const task = parseTask(first ?? "");
       if (!task) return;
       const destContent = insertTask(dest, task, "", rest.map((l) => l.trim()).join("\n"));
+      const wasSelected = this.selected === id;
       await this.commit({ [t.path]: deleteTaskMd(src, t.ref), [target.list]: destContent });
+      if (wasSelected) {
+        const moved = this.tasks.filter((x) => x.path === target.list && x.ref.task.text === task.text);
+        this.selected = moved[moved.length - 1]?.id ?? null;
+      }
       this.flash(`Przeniesiono do listy „${this.listOf(target.list)?.name ?? "Inbox"}”`);
       return;
     }
@@ -539,6 +547,7 @@ class Store {
     await this.commit({ [path]: null });
     this.confirm = null;
     this.go("inbox");
+    this.phoneScreen = "home"; // na telefonie wracamy do ekranu list
     this.flash(`Usunięto listę „${name}”`);
   }
 
@@ -546,6 +555,7 @@ class Store {
     const existing = this.sectionsOf(path);
     let name = "Nowa sekcja";
     for (let i = 2; existing.includes(name); i++) name = `Nowa sekcja ${i}`;
+    this.newSection = { path, name };
     await this.commit({ [path]: addSectionMd(this.ensureFile(path), name) });
     return name;
   }

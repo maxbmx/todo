@@ -38,6 +38,7 @@
     onTime(t);
     if (t && !date) onDate(store.day);
   };
+  const dayLabel = (d: string) => fromIso(d).toLocaleDateString("pl-PL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 </script>
 
 <div class="dp">
@@ -59,7 +60,7 @@
       <div class="grid">
         {#each w as d, j (j)}
           {#if d}
-            <button type="button" class="day" class:sel={d === date} class:today={d === store.day} class:past={d < store.day} aria-label={d} aria-pressed={d === date} onclick={() => onDate(d)}>{fromIso(d).getDate()}</button>
+            <button type="button" class="day" class:sel={d === date} class:today={d === store.day} class:past={d < store.day} aria-label={dayLabel(d)} aria-pressed={d === date} onclick={() => onDate(d)}>{fromIso(d).getDate()}</button>
           {:else}
             <span></span>
           {/if}
@@ -94,7 +95,7 @@
   .day.sel { background: var(--blue); color: #fff; font-weight: 600; }
   .time { display: flex; flex-direction: column; gap: 6px; }
   .lbl { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  input[type="time"] { height: 28px; padding: 0 8px; border-radius: 99px; background: var(--fill); font-size: 13px; }
+  input[type="time"] { -webkit-appearance: none; appearance: none; height: 28px; line-height: 28px; padding: 0 8px; border-radius: 99px; background: var(--fill); font-size: 13px; }
   :global(.phone) .day { width: 40px; height: 40px; font-size: 15px; }
   :global(.phone) .grid { grid-template-columns: repeat(7, 40px); }
 </style>

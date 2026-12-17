@@ -26,7 +26,7 @@
 
 <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
   <div class="dialog set" class:phone role="dialog" aria-label="Ustawienia">
-    <div class="bar">
+    <div class="bar" class:sheetbar={phone}>
       {#if screen !== "main"}<button class="btn link" onclick={() => (screen = "main")}><Icon name="back" size={16} width={2.2} />Wstecz</button>{:else}<span></span>{/if}
       <strong>{screen === "main" ? "Ustawienia" : "Folder z listami"}</strong>
       <button class="btn link" onclick={close}>Gotowe</button>
@@ -126,5 +126,18 @@
   .switch.on { background: var(--green); }
   .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: left 0.2s; }
   .switch.on span { left: 20px; }
+  .set > * { flex-shrink: 0; }
+  .phone { gap: 0; padding-left: 16px; padding-right: 16px; }
+  .phone .group { border-radius: 26px; }
+  .phone .item { min-height: 52px; padding: 0 18px; font-size: 17px; }
+  .phone .vault { padding: 14px 18px; font-size: 17px; }
+  .phone .small { font-size: 15px; }
+  .phone .sect { margin: 22px 18px 8px; font-size: 17px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--faint); }
+  .phone .note { margin: 8px 18px 0; font-size: 15px; }
+  .phone .lead { margin: 8px 18px; }
+  .phone .switch { width: 63px; height: 28px; }
+  .phone .switch span { width: 37px; height: 24px; border-radius: 99px; }
+  .phone .switch.on span { left: 24px; }
+  .phone input[type="time"] { -webkit-appearance: none; appearance: none; flex: none; height: 34px; line-height: 34px; padding: 0 12px; border-radius: 99px; font-size: 17px; }
   .phone { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; padding-top: calc(12px + env(safe-area-inset-top)); }
 </style>

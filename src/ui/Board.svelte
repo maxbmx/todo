@@ -30,13 +30,21 @@
     editingCol = null;
     if (path && to.trim() && to.trim() !== from) await store.renameSection(path, from, to);
   }
+  // Nowa sekcja na tablicy: od razu edycja nazwy kolumny.
+  $effect(() => {
+    const n = store.newSection;
+    if (n && n.path === path) {
+      editingCol = n.name;
+      store.newSection = null;
+    }
+  });
   const focus = (el: HTMLElement) => {
     el.focus();
     if (el instanceof HTMLInputElement) el.select();
   };
 </script>
 
-<div class="board" class:phone>
+<div class="board" class:phone class:dragging={!!dnd.drag}>
   {#each groups as g (g.key)}
     <section class="col" class:over={dnd.isOver(g.key)} data-drop={g.key}>
       <h2>
@@ -89,6 +97,7 @@
   .newcol { min-height: 44px; border-radius: 14px; }
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 290px; scroll-snap-align: start; }
+  .phone.dragging { scroll-snap-type: none; }
   .phone .newcol { flex: 0 0 160px; min-height: 52px; }
   .phone h2 { font-size: 15px; }
   .phone .add { min-height: 40px; font-size: 15px; }
