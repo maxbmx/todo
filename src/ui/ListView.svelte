@@ -1,7 +1,9 @@
 <script lang="ts">
   import { flip } from "svelte/animate";
   import { slide } from "svelte/transition";
+  import { addDays } from "../core/dates";
   import type { TaskRef } from "../core/document";
+  import type { Priority } from "../core/task";
   import { anytimeView, logbookView, searchView, todayView, upcomingView, type Group } from "../core/views";
   import BoardView from "./BoardView.svelte";
   import ConfirmSheet from "./ConfirmSheet.svelte";
@@ -107,27 +109,82 @@
     adding = section;
   }
 
+  function selectAt(index: number) {
+    const item = flat[Math.max(0, Math.min(flat.length - 1, index))];
+    if (!item) return;
+    selectedKey = keyOf(item);
+    // Zaznaczone zadanie zawsze widoczne na ekranie.
+    requestAnimationFrame(() => document.querySelector(`[data-row="${CSS.escape(selectedKey ?? "")}"]`)?.scrollIntoView({ block: "nearest" }));
+  }
+
   function move(delta: number) {
     if (!flat.length) return;
     const index = flat.findIndex((r) => keyOf(r) === selectedKey);
-    const next = flat[Math.max(0, Math.min(flat.length - 1, index < 0 ? 0 : index + delta))];
-    if (next) selectedKey = keyOf(next);
+    selectAt(index < 0 ? (delta > 0 ? 0 : flat.length - 1) : index + delta);
   }
 
+  // Gdy zaznaczone zadanie zniknie (wykonane, usunięte), zaznacz to, które zajęło jego miejsce.
+  let lastIndex = -1;
+  $effect(() => {
+    if (!selectedKey) return;
+    const index = flat.findIndex((r) => keyOf(r) === selectedKey);
+    if (index >= 0) lastIndex = index;
+    else if (lastIndex >= 0 && flat.length) selectedKey = keyOf(flat[Math.min(lastIndex, flat.length - 1)]!);
+    else selectedKey = null;
+  });
+
+  /** Przesuwa zadanie o jedno miejsce w górę/dół w obrębie sekcji (⌘↑ / ⌘↓). */
+  async function shift(current: TaskRef, delta: number) {
+    if (!isList || prefs.board) return;
+    const siblings = flat.filter((r) => r.section === current.section && r.path === current.path && !r.task.done);
+    const index = siblings.indexOf(current);
+    if (delta < 0 && index > 0) await app.reorder(current, siblings[index - 1]!, current.section);
+    if (delta > 0 && index >= 0 && index < siblings.length - 1) await app.reorder(current, siblings[index + 2] ?? null, current.section);
+  }
+
+  async function schedule(current: TaskRef, days: number | null) {
+    await app.update(current, { ...current.task, scheduled: days === null ? undefined : addDays(app.day, days) });
+  }
+
+  async function setPriority(current: TaskRef, priority: Priority | undefined) {
+    await app.update(current, { ...current.task, priority });
+  }
+
+  const PRIORITY_KEYS: Record<string, Priority | undefined> = { "1": "🔺", "2": "⏫", "3": "🔼", "4": "🔽", "0": undefined };
+
+  /**
+   * Skróty jak w większości aplikacji do zadań i poczty:
+   * ↑↓ / J K – wybór, Enter – edycja, Spacja / X / ⌘K – wykonane, N / ⌘N – nowe, Delete – usuń,
+   * ⌘↑ ⌘↓ – kolejność, T / ⇧T / S – dziś / jutro / bez daty, 1–4 / 0 – priorytet, Home / End, Esc.
+   */
   function onKeydown(e: KeyboardEvent) {
-    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement;
-    if (typing || editingKey || confirmDelete || adding !== null) return;
+    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement || (e.target as HTMLElement)?.isContentEditable;
+    if (typing || editingKey || confirmDelete || confirmSection || adding !== null || e.defaultPrevented) return;
+    if (document.querySelector('[aria-modal="true"]')) return; // otwarte okno (ustawienia, skróty)
     const cmd = e.metaKey || e.ctrlKey;
+    const key = e.key;
     const current = flat.find((r) => keyOf(r) === selectedKey);
-    if ((cmd && e.key.toLowerCase() === "n") || (!cmd && (e.key === "n" || e.key === " "))) {
-      e.preventDefault();
+    const handled = () => e.preventDefault();
+
+    if ((cmd && key.toLowerCase() === "n") || (!cmd && !e.altKey && key.toLowerCase() === "n")) {
+      handled();
       startAdding(isList ? (current?.section ?? "") : "");
-    } else if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); move(1); }
-    else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); move(-1); }
-    else if (e.key === "Enter" && current) { e.preventDefault(); editingKey = keyOf(current); }
-    else if (cmd && e.key.toLowerCase() === "k" && current) { e.preventDefault(); void app.toggle(current); }
-    else if ((e.key === "Backspace" || e.key === "Delete") && current) { e.preventDefault(); confirmDelete = current; }
-    else if (e.key === "Escape") selectedKey = null;
+    } else if (cmd && (key === "ArrowUp" || key === "ArrowDown") && current) {
+      handled();
+      void shift(current, key === "ArrowUp" ? -1 : 1);
+    } else if (key === "ArrowDown" || (!cmd && key === "j")) { handled(); move(1); }
+    else if (key === "ArrowUp" || (!cmd && key === "k")) { handled(); move(-1); }
+    else if (key === "Home") { handled(); selectAt(0); }
+    else if (key === "End") { handled(); selectAt(flat.length - 1); }
+    else if (!current) {
+      if (key === "Escape") selectedKey = null;
+    } else if (key === "Enter" || (!cmd && key === "e")) { handled(); editingKey = keyOf(current); }
+    else if (key === " " || (!cmd && key === "x") || (cmd && key.toLowerCase() === "k") || (cmd && key === "Enter")) { handled(); void app.toggle(current); }
+    else if (key === "Backspace" || key === "Delete") { handled(); confirmDelete = current; }
+    else if (!cmd && key.toLowerCase() === "t") { handled(); void schedule(current, e.shiftKey ? 1 : 0); }
+    else if (!cmd && key === "s") { handled(); void schedule(current, null); }
+    else if (!cmd && !e.altKey && key in PRIORITY_KEYS) { handled(); void setPriority(current, PRIORITY_KEYS[key]); }
+    else if (key === "Escape") selectedKey = null;
   }
 
   async function createSection() {
@@ -256,7 +313,7 @@
     <Icon name={icon} size={30} color={viewColor[view.kind]} />
     {#if renamingTitle !== null}
       <!-- svelte-ignore a11y_autofocus -->
-      <input class="title-input" autofocus bind:value={renamingTitle} aria-label="Nazwa listy" onblur={saveTitle} onkeydown={(e) => (e.key === "Enter" ? saveTitle() : e.key === "Escape" && (renamingTitle = null))} />
+      <textarea rows="1" class="title-input" autofocus bind:value={renamingTitle} aria-label="Nazwa listy" onblur={saveTitle} onkeydown={(e) => (e.key === "Enter" ? saveTitle() : e.key === "Escape" && (renamingTitle = null))} autocomplete="off"></textarea>
     {:else}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <h1 id="list-title" class:editable={view.kind === "area"} title={view.kind === "area" ? "Kliknij dwa razy, aby zmienić nazwę" : undefined} ondblclick={() => view.kind === "area" && (renamingTitle = title ?? "")}>{title}</h1>
@@ -291,7 +348,7 @@
     <BoardView path={listPath} showDone={prefs.showDone} {keyOf} onadd={(s) => startAdding(s)} />
   {:else}
     {#if adding === "" && !touch}
-      <QuickEntry onclose={() => (adding = null)} />
+      <QuickEntry onclose={() => (adding = null)} onleave={(dir) => { adding = null; move(dir); }} />
     {/if}
 
     {#if isEmpty && adding === null && !(view.kind === "search" && !app.query.trim())}
@@ -307,7 +364,7 @@
           <h2 class:overdue={group.key === "overdue"}>
             {#if isList && renamingSection?.from === group.title}
               <!-- svelte-ignore a11y_autofocus -->
-              <input class="section-input" autofocus bind:value={renamingSection.value} aria-label="Nazwa sekcji" onblur={saveSection} onkeydown={(e) => (e.key === "Enter" ? saveSection() : e.key === "Escape" && (renamingSection = null))} />
+              <textarea rows="1" class="section-input" autofocus bind:value={renamingSection.value} aria-label="Nazwa sekcji" onblur={saveSection} onkeydown={(e) => (e.key === "Enter" ? saveSection() : e.key === "Escape" && (renamingSection = null))} autocomplete="off"></textarea>
             {:else}
               <!-- svelte-ignore a11y_no_static_element_interactions -->
               <span ondblclick={() => isList && (renamingSection = { from: group.title, value: group.title })}>{group.title}</span>
@@ -352,7 +409,7 @@
       <div class="new-section">
         {#if newSection !== null}
           <!-- svelte-ignore a11y_autofocus -->
-          <input autofocus bind:value={newSection} placeholder="Nazwa sekcji" aria-label="Nazwa sekcji" onblur={createSection} onkeydown={(e) => (e.key === "Enter" ? createSection() : e.key === "Escape" && (newSection = null))} />
+          <textarea rows="1" autofocus bind:value={newSection} placeholder="Nazwa sekcji" aria-label="Nazwa sekcji" onblur={createSection} onkeydown={(e) => (e.key === "Enter" ? createSection() : e.key === "Escape" && (newSection = null))} autocomplete="off"></textarea>
         {:else}
           <button onclick={() => (newSection = "")}><Icon name="plus" size={16} /> Nowa sekcja</button>
         {/if}
@@ -417,7 +474,7 @@
   .new-section { margin-top: 28px; }
   .new-section button { display: inline-flex; align-items: center; gap: 6px; color: var(--label-3); font-size: 0.88em; padding: 6px 0; min-height: 36px; }
   .new-section button:hover { color: var(--blue); }
-  .new-section input { width: 100%; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--fill); outline: 2px solid var(--blue); }
+  .new-section textarea { width: 100%; border: 0; border-radius: 8px; padding: 8px 10px; background: var(--fill); outline: 2px solid var(--blue); }
   @media (pointer: coarse), (max-width: 700px) {
     .list { padding: calc(8px + env(safe-area-inset-top)) 16px calc(140px + env(safe-area-inset-bottom)); }
     header { margin: 8px 0 12px; }

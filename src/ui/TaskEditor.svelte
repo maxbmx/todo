@@ -80,7 +80,7 @@
 <div class="card" bind:this={card} role="dialog" aria-label="Edycja zadania" tabindex="-1" onkeydown={onKeydown}>
   <div class="head">
     <Checkbox checked={draft.done} label="Zrobione" onchange={() => (draft.done = !draft.done)} />
-    <textarea class="title" rows="1" bind:this={titleInput} bind:value={draft.text} placeholder="Nowe zadanie" aria-label="Treść" oninput={autosize}></textarea>
+    <textarea class="title wrap" rows="1" bind:this={titleInput} bind:value={draft.text} placeholder="Nowe zadanie" aria-label="Treść" oninput={autosize}></textarea>
   </div>
 
   <div class="quick" role="group" aria-label="Szybki wybór dnia">

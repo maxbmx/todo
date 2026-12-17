@@ -11,6 +11,7 @@ Szybka aplikacja do zadań zapisanych w zwykłych plikach Markdown. Jeden kod dz
 - **Bez utraty danych**: zmiany z kilku urządzeń są łączone (diff3 rozpoznający zadania); gdy to samo zadanie zmieniono różnie, zostają obie wersje.
 - **Wiele źródeł**: GitHub, GitLab (także własny serwer), Gitea / Forgejo / Codeberg, Bitbucket, folder na dysku (Mac/Windows).
 - **Widoki**: Inbox, Dziś, Nadchodzące, Kiedykolwiek, Zrobione, listy z sekcjami, tablica (kolumny = sekcje), wyszukiwanie.
+- **Klawiatura**: pełna obsługa bez myszy, pomoc pod `?`.
 - **Gesty**: przesuń w prawo = wykonane, w lewo = usuń (z potwierdzeniem i cofnięciem), stuknij dwa razy w puste miejsce = nowe zadanie, przytrzymaj i przeciągnij = zmiana kolejności.
 - **Interfejs** według Apple Human Interface Guidelines: systemowa typografia, tryb ciemny, cele dotyku 44 pt, subtelne animacje (wyłączane przy „Ogranicz ruch”).
 
@@ -90,17 +91,26 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 
 ## Skróty klawiszowe (Mac/Windows)
 
+Pełna lista w aplikacji: **?** (Shift + /).
+
 | Skrót | Akcja |
 | --- | --- |
 | `⌘⇧Space` / `Ctrl+Shift+Space` | szybkie dodawanie z dowolnego miejsca systemu (aplikacja) |
-| `N`, `Spacja`, `⌘N`, podwójne kliknięcie | nowe zadanie |
-| `↑` `↓` (`j` `k`) | wybór zadania |
-| `Enter` | edycja |
-| `⌘K` | wykonane |
-| `Delete` | usuń (z potwierdzeniem) |
-| `⌘F` | szukaj |
+| `N`, `⌘N`, podwójne kliknięcie | nowe zadanie |
+| `↑` `↓` (`K` `J`), `Home`, `End` | wybór zadania |
+| `Enter`, `E` | edycja |
+| `Spacja`, `X`, `⌘K` | wykonane / przywróć |
+| `Delete`, `⌫` | usuń (z potwierdzeniem) |
+| `⌘↑` `⌘↓` | przesuń zadanie wyżej / niżej |
+| `T`, `⇧T`, `S` | na dziś / na jutro / bez daty |
+| `1`–`4`, `0` | priorytet pilny…niski / brak |
+| `/`, `⌘F` | szukaj |
+| `⌘Z` | cofnij usunięcie |
 | `⌘1`…`⌘5` | Inbox, Dziś, Nadchodzące, Kiedykolwiek, Zrobione |
 | `⌘,` | ustawienia |
+| `Esc` | odznacz / zamknij |
+
+Na Windows zamiast `⌘` używaj `Ctrl`. W polu nowego zadania strzałka `↓` przy pustym polu przechodzi do listy. Wklejenie kilku linii tworzy kilka zadań.
 
 Podwójne kliknięcie w nazwę listy lub sekcji zmienia nazwę. Pusta nazwa sekcji usuwa sekcję (zadania zostają).
 

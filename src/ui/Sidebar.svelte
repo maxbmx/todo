@@ -4,7 +4,7 @@
   import { viewColor, type IconName } from "./icons";
   import { app, type View } from "./store.svelte";
 
-  let { onopen, onsettings, home = false }: { onopen: (v: View) => void; onsettings: () => void; home?: boolean } = $props();
+  let { onopen, onsettings, onshortcuts, home = false }: { onopen: (v: View) => void; onsettings: () => void; onshortcuts?: () => void; home?: boolean } = $props();
 
   const items: { kind: View["kind"]; label: string; shortcut: string }[] = [
     { kind: "inbox", label: "Inbox", shortcut: "1" },
@@ -92,7 +92,7 @@
     {#if newArea !== null}
       <li class="new">
         <!-- svelte-ignore a11y_autofocus -->
-        <input autofocus bind:value={newArea} placeholder="Nazwa listy" onblur={createArea} onkeydown={(e) => e.key === "Enter" && createArea()} />
+        <textarea rows="1" autofocus bind:value={newArea} placeholder="Nazwa listy" onblur={createArea} onkeydown={(e) => e.key === "Enter" && createArea()} autocomplete="off"></textarea>
       </li>
     {/if}
   </ul>
@@ -102,6 +102,7 @@
     <button class="status" class:warn={app.status.state === "error" || app.status.conflicts > 0} onclick={() => app.syncNow()} title="Synchronizuj teraz">
       <span class:spin={app.status.state === "syncing"}><Icon name="sync" size={14} /></span>{statusLabel}
     </button>
+    {#if onshortcuts && !home}<button class="tool" onclick={onshortcuts} aria-label="Skróty klawiszowe" title="Skróty klawiszowe (?)"><Icon name="keyboard" size={18} /></button>{/if}
     <button class="tool" onclick={onsettings} aria-label="Ustawienia"><Icon name="gear" size={18} /></button>
   </footer>
 </nav>
@@ -127,7 +128,7 @@
   .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .count { font-size: 0.8em; color: var(--label-2); font-variant-numeric: tabular-nums; }
   .count.today { color: var(--label); font-weight: 600; }
-  .new input { width: 100%; border: 0; border-radius: 7px; padding: 6px 8px; background: var(--bg); outline: 2px solid var(--blue); }
+  .new textarea { width: 100%; border: 0; border-radius: 7px; padding: 6px 8px; background: var(--bg); outline: 2px solid var(--blue); }
   footer { display: flex; align-items: center; gap: 4px; padding-top: 6px; border-top: 0.5px solid var(--separator); }
   .tool { display: inline-flex; align-items: center; gap: 4px; padding: 6px; border-radius: 6px; color: var(--label-2); font-size: 0.85em; }
   .status { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 0.72em; color: var(--label-3); overflow: hidden; white-space: nowrap; }

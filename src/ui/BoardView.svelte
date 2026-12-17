@@ -156,7 +156,7 @@
   <section class="column new">
     {#if newSection !== null}
       <!-- svelte-ignore a11y_autofocus -->
-      <input autofocus bind:value={newSection} placeholder="Nazwa sekcji" aria-label="Nazwa sekcji" onblur={createSection} onkeydown={(e) => (e.key === "Enter" ? createSection() : e.key === "Escape" && (newSection = null))} />
+      <textarea rows="1" autofocus bind:value={newSection} placeholder="Nazwa sekcji" aria-label="Nazwa sekcji" onblur={createSection} onkeydown={(e) => (e.key === "Enter" ? createSection() : e.key === "Escape" && (newSection = null))} autocomplete="off"></textarea>
     {:else}
       <button class="add" onclick={() => (newSection = "")}><Icon name="plus" size={16} /> Nowa sekcja</button>
     {/if}
@@ -202,7 +202,7 @@
   .add { display: inline-flex; align-items: center; gap: 6px; color: var(--label-2); font-size: 0.88em; padding: 6px 4px; min-height: 36px; border-radius: 8px; }
   .add:hover { color: var(--blue); }
   .new { background: transparent; border: 1px dashed var(--separator); }
-  .new input { border: 0; border-radius: 8px; padding: 8px 10px; background: var(--bg-elevated); outline: 2px solid var(--blue); }
+  .new textarea { border: 0; border-radius: 8px; padding: 8px 10px; background: var(--bg-elevated); outline: 2px solid var(--blue); }
   .ghost {
     position: fixed; z-index: 50; pointer-events: none; padding: 10px 12px 10px 38px; border-radius: 10px;
     background: var(--bg-elevated); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22); transform: rotate(1.5deg) scale(1.03);

@@ -81,10 +81,13 @@ button {
   cursor: default;
 }
 
-input, select {
+input, select, textarea {
   font: inherit;
   color: inherit;
 }
+
+/* Jednoliniowe pola nazw jako textarea (bez autouzupełniania przeglądarki). */
+textarea[rows="1"]:not(.wrap) { resize: none; overflow: hidden; white-space: nowrap; display: block; box-sizing: border-box; line-height: 1.3; }
 
 :focus-visible {
   outline: 3px solid color-mix(in srgb, var(--blue) 50%, transparent);

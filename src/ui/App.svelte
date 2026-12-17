@@ -7,11 +7,13 @@
   import QuickEntry from "./QuickEntry.svelte";
   import SettingsSheet from "./SettingsSheet.svelte";
   import Sidebar from "./Sidebar.svelte";
+  import ShortcutsSheet from "./ShortcutsSheet.svelte";
   import Toast from "./Toast.svelte";
   import { app, type View } from "./store.svelte";
 
   let adding = $state<string | null>(null); // sekcja docelowa albo null
   let settingsOpen = $state(false);
+  let shortcutsOpen = $state(false);
   let narrow = $state(false);
   let touch = $state(false);
   let showHome = $state(true); // tylko na wąskim ekranie: ekran list vs. lista
@@ -29,6 +31,8 @@
     if (cmd && VIEW_KEYS[e.key]) { e.preventDefault(); open({ kind: VIEW_KEYS[e.key]! }); }
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     if (cmd && !e.shiftKey && e.key.toLowerCase() === "z" && !typing && app.undo) { e.preventDefault(); void app.runUndo(); }
+    if (!cmd && !typing && e.key === "?" && !shortcutsOpen) { e.preventDefault(); shortcutsOpen = true; return; }
+    if (!cmd && !typing && e.key === "/") { e.preventDefault(); if (narrow) open({ kind: "search" }); else document.getElementById("search-field")?.focus(); return; }
     if (cmd && e.key === ",") { e.preventDefault(); settingsOpen = true; }
     if (cmd && e.key.toLowerCase() === "f") {
       e.preventDefault();
@@ -60,7 +64,7 @@
   {#if !narrow}<div class="drag" data-tauri-drag-region></div>{/if}
   <div class="layout" class:narrow>
     {#if !narrow || showHome}
-      <aside><Sidebar onopen={open} onsettings={() => (settingsOpen = true)} home={narrow} /></aside>
+      <aside><Sidebar onopen={open} onsettings={() => (settingsOpen = true)} onshortcuts={() => (shortcutsOpen = true)} home={narrow} /></aside>
     {/if}
     {#if !narrow || !showHome}
       <main>
@@ -79,6 +83,8 @@
   {/if}
 
   <Toast />
+
+  {#if shortcutsOpen}<ShortcutsSheet onclose={() => (shortcutsOpen = false)} />{/if}
 
   {#if settingsOpen}<SettingsSheet onclose={() => (settingsOpen = false)} />{/if}
 {/if}

@@ -366,3 +366,41 @@ test("przestawianie zadania przeciąganiem myszą", async ({ page, isMobile }) =
   await page.mouse.up();
   await expect.poll(() => remote(fake)).toBe("# Inbox\n- [ ] Trzecie\n- [ ] Pierwsze\n- [ ] Drugie\n");
 });
+
+test("klawiatura: strzałki, spacja, ⌘↓, T, 1, pomoc ?", async ({ page, isMobile }) => {
+  test.skip(isMobile, "klawiatura – desktop");
+  const fake = new FakeGitHub();
+  fake.write("todo/inbox.md", "# Inbox\n- [ ] Jeden\n- [ ] Dwa\n- [ ] Trzy\n");
+  await start(page, fake);
+  await openList(page, "Inbox");
+  await page.locator("body").click({ position: { x: 5, y: 5 } }).catch(() => undefined);
+  await page.keyboard.press("ArrowDown"); // Jeden
+  await page.keyboard.press("ArrowDown"); // Dwa
+  await page.keyboard.press(process.platform === "darwin" ? "Meta+ArrowDown" : "Control+ArrowDown");
+  await expect.poll(() => remote(fake)).toBe("# Inbox\n- [ ] Jeden\n- [ ] Trzy\n- [ ] Dwa\n");
+  await page.keyboard.press("t");
+  await expect.poll(() => remote(fake)).toMatch(/- \[ \] Dwa ⏳ \d{4}-\d{2}-\d{2}\n$/);
+  await page.keyboard.press("1");
+  await expect.poll(() => remote(fake)).toMatch(/- \[ \] Dwa 🔺 ⏳/);
+  await page.keyboard.press("ArrowUp"); // Trzy
+  await page.keyboard.press(" ");
+  await expect.poll(() => remote(fake)).toMatch(/- \[x\] Trzy ✅/);
+  await page.keyboard.press("?");
+  await expect(page.getByRole("dialog", { name: "Skróty klawiszowe" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Skróty klawiszowe" })).toHaveCount(0);
+});
+
+test("pole nowego zadania nie korzysta z autouzupełniania; wklejona lista = kilka zadań", async ({ page, isMobile }) => {
+  const fake = new FakeGitHub();
+  fake.write("todo/inbox.md", "# Inbox\n");
+  await start(page, fake);
+  await openList(page, "Inbox");
+  if (isMobile) await page.getByRole("button", { name: "Nowe zadanie" }).click();
+  else await page.keyboard.press("n");
+  const field = page.getByRole("textbox", { name: "Nowe zadanie" });
+  expect(await field.evaluate((el) => el.tagName)).toBe("TEXTAREA");
+  await field.fill("- [ ] Mleko\n- Chleb\n3. Masło");
+  await field.press("Enter");
+  await expect.poll(() => remote(fake)).toBe("# Inbox\n\n- [ ] Mleko\n- [ ] Chleb\n- [ ] Masło\n");
+});
