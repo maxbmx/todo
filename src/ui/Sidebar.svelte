@@ -46,7 +46,7 @@
   .search input { flex: 1; font-size: 13px; color: var(--text); }
   .clear { width: 16px; height: 16px; border-radius: 50%; background: #aeaeb2; color: #fff; font-size: 11px; line-height: 16px; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border-radius: 7px; text-align: left; transition: background 0.12s; }
-  .nav:hover { background: rgba(120, 120, 128, 0.1); }
+  @media (hover: hover) { .nav:hover { background: rgba(120, 120, 128, 0.1); } }
   .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }
   .nav.drop { background: var(--blue-soft); box-shadow: inset 0 0 0 2px var(--blue); }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }

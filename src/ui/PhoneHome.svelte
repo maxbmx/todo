@@ -53,7 +53,7 @@
   .ibtn.tall { width: 40px; border-radius: 10px; }
   .btn.tall { border-radius: 10px; padding: 0 12px 0 10px; }
   .blue { background: var(--blue); color: #fff; }
-  .blue:hover { background: #0a6fe6; }
+  @media (hover: hover) { .blue:hover { background: #0a6fe6; } }
   .status { flex: 1; text-align: center; font-size: 12px; color: #1b7a33; }
   .status.err { color: var(--red); }
 </style>

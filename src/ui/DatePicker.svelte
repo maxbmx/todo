@@ -89,7 +89,7 @@
   .grid { display: grid; grid-template-columns: repeat(7, 32px); gap: 2px; justify-content: center; }
   .dow { font-size: 11px; color: var(--faint); text-align: center; }
   .day { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
-  .day:hover { background: var(--fill); }
+  @media (hover: hover) { .day:hover { background: var(--fill); } }
   .day.past { color: #aeaeb2; }
   .day.today { color: var(--red); font-weight: 600; }
   .day.sel { background: var(--blue); color: #fff; font-weight: 600; }

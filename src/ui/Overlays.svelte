@@ -59,7 +59,7 @@
   .actions { display: flex; gap: 8px; margin-top: 12px; }
   .actions .btn { flex: 1; min-height: 32px; }
   .red { background: #ff3b30; }
-  .red:hover { background: #e5352b; }
+  @media (hover: hover) { .red:hover { background: #e5352b; } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 20px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; font-size: 13px; }

@@ -115,7 +115,7 @@
   .ic.sel { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blue); }
   .tpls { display: flex; flex-direction: column; }
   .tpl { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 8px; text-align: left; }
-  .tpl:hover { background: #f5f5f7; }
+  @media (hover: hover) { .tpl:hover { background: #f5f5f7; } }
   .tpl span { display: flex; flex-direction: column; }
   .small { font-size: 12px; margin: 0 0 0 84px; }
   .foot { display: flex; justify-content: flex-end; gap: 10px; border-top: 0.5px solid var(--sep); padding-top: 12px; }
@@ -124,7 +124,7 @@
   .phone .row { flex-direction: column; align-items: stretch; }
   .phone .colors { grid-template-columns: repeat(6, 1fr); justify-items: center; }
   .phone .icons { grid-template-columns: repeat(6, 1fr); justify-items: center; }
-  .phone .name { height: 44px; font-size: 18px; text-align: center; font-weight: 600; }
+  .phone .name { height: 48px; font-size: 20px; text-align: center; font-weight: 600; border: 0; border-radius: 14px; background: var(--fill); }
   .phone .small { margin: 0; }
   .phone .foot .btn { min-height: 44px; border-radius: 99px; padding: 0 20px; font-size: 17px; }
   .phone .tpl { min-height: 60px; font-size: 17px; }

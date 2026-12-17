@@ -69,5 +69,5 @@
   .recent { display: flex; flex-direction: column; text-align: left; overflow: hidden; }
   .recent .caps { padding: 10px 14px 4px; }
   .item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-top: 0.5px solid var(--sep); text-align: left; }
-  .item:hover { background: #f5f5f7; }
+  @media (hover: hover) { .item:hover { background: #f5f5f7; } }
 </style>

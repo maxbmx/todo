@@ -36,19 +36,19 @@ svg { flex: none; }
 
 /* Przyciski – jeden styl wszędzie */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background 0.15s; }
-.btn:hover { background: var(--fill-2); }
+@media (hover: hover) { .btn:hover { background: var(--fill-2); } }
 .btn:active { background: rgba(120, 120, 128, 0.3); }
 .btn.primary { background: var(--blue); color: #fff; font-weight: 600; }
-.btn.primary:hover { background: #0a6fe6; }
+@media (hover: hover) { .btn.primary:hover { background: #0a6fe6; } }
 .btn.primary:disabled { background: rgba(0, 122, 255, 0.35); cursor: default; }
 .btn.link { color: var(--blue); }
 .btn.danger { color: var(--red); }
 .btn.dashed { background: transparent; border: 1px dashed #c7c7cc; color: var(--muted); }
-.btn.dashed:hover { background: var(--fill); }
+@media (hover: hover) { .btn.dashed:hover { background: var(--fill); } }
 .ibtn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius); background: var(--fill); color: var(--text-2); transition: background 0.15s; }
-.ibtn:hover { background: var(--fill-2); }
+@media (hover: hover) { .ibtn:hover { background: var(--fill-2); } }
 .ibtn.plain { background: transparent; }
-.ibtn.plain:hover { background: var(--fill); }
+@media (hover: hover) { .ibtn.plain:hover { background: var(--fill); } }
 .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #f2f2f7; color: var(--text-2); }
 .chip.on { background: var(--blue-soft); color: var(--blue); }
 .opt { padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
@@ -67,7 +67,7 @@ svg { flex: none; }
 
 /* Pola edycji w miejscu */
 .edit { border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
-.edit:hover { background: rgba(120, 120, 128, 0.08); }
+@media (hover: hover) { .edit:hover { background: rgba(120, 120, 128, 0.08); } }
 .edit:focus { background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
 
 .badge { flex: none; display: inline-grid; place-items: center; border-radius: 50%; line-height: 1; }
@@ -76,7 +76,7 @@ svg { flex: none; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
 .menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: 8px; }
-.menu > button:hover { background: #f5f5f7; }
+@media (hover: hover) { .menu > button:hover { background: #f5f5f7; } }
 .menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.25); display: grid; place-items: center; animation: fade 0.15s ease; }
 .dialog { background: #fff; border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100vh - 40px); overflow: auto; }
@@ -87,7 +87,7 @@ svg { flex: none; }
 .slot { border-radius: 10px; background: rgba(9, 30, 66, 0.1); flex: none; }
 [data-dragged="true"] { display: none !important; }
 .row { transition: background 0.12s; }
-.row:hover { background: #f5f5f7; }
+@media (hover: hover) { .row:hover { background: #f5f5f7; } }
 .row.sel { background: var(--blue-soft); }
 
 @keyframes fade { from { opacity: 0; } }
@@ -104,3 +104,8 @@ svg { flex: none; }
 .sheetbar strong { font-size: 17px; font-weight: 600; }
 .sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 17px; }
 .sheetbar .btn.link { background: var(--fill); font-weight: 600; }
+
+/* Dotyk (iPhone): bez obwódek fokusu na polach tekstowych – jak w iOS */
+@media (pointer: coarse) {
+  input:focus-visible, textarea:focus-visible { outline: none; }
+}

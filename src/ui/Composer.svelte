@@ -114,7 +114,7 @@
   .pop.list { padding: 6px; min-width: 220px; gap: 0; }
   .row-btn { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; text-align: left; }
   .row-btn span { flex: 1; }
-  .row-btn:hover { background: #f5f5f7; }
+  @media (hover: hover) { .row-btn:hover { background: #f5f5f7; } }
   .small { font-size: 12px; }
   .phone-sheet { background: #fff; display: flex; flex-direction: column; gap: 10px; }
   .phone-sheet .title { font-size: 18px; line-height: 24px; }
