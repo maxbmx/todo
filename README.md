@@ -42,6 +42,45 @@ Bez własnego vaulta: **Wypróbuj na przykładowym vaulcie** (nic nie jest zapis
 
 ## Format plików
 
+### Struktura folderów
+
+Aplikacja zapisuje tylko w jednym folderze vaulta (domyślnie `todo/`, zmienisz w **Ustawienia → Vault**). Reszty vaulta i folderu `.obsidian/` nie rusza.
+
+```
+vault/                         ← folder wybrany w aplikacji, np. vault Obsidiana
+├── .obsidian/                 ← ustawienia Obsidiana (bez zmian)
+├── …                          ← pozostałe notatki (bez zmian)
+└── todo/                      ← folder z listami
+    ├── inbox.md               ← Inbox
+    ├── dom.md                 ← lista „Dom”
+    └── praca.md               ← lista „Praca”
+```
+
+Jeden plik `.md` = jedna lista. Nazwa pliku to tylko identyfikator, a nazwę listy bierze się z nagłówka `# …`.
+
+### Budowa pliku listy
+
+```
+praca.md
+├── ---                        ← nagłówek YAML: wygląd listy
+│   ├── color: "#007aff"       ← kolor listy
+│   ├── icon: list             ← ikona: list albo emoji
+│   └── view: board            ← tablica (bez tego klucza: zwykła lista)
+│   ---
+├── # Praca                    ← nazwa listy
+├── - [ ] …                    ← zadania bez sekcji (pierwsza kolumna tablicy „Bez sekcji”)
+├── ## Sprzedaż                ← sekcja = kolumna tablicy
+│   ├── - [ ] Zadanie 📅 …     ← zadanie z polami Obsidian Tasks
+│   │     Notatka              ← wcięte linie = notatki zadania
+│   └── - [x] Zrobione ✅ …
+└── ## W toku
+    └── …
+```
+
+Kolejność zadań i sekcji w pliku to kolejność w aplikacji: przeciągnięcie zadania przenosi jego linię (razem z notatkami) w pliku.
+
+### Przykład
+
 ```markdown
 ---
 color: "#007aff"
