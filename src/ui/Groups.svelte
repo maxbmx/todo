@@ -14,6 +14,21 @@
   const path = $derived(store.currentPath);
   const shown = $derived(reo.arrange("sections", groups, (g) => (g.kind === "section" ? (g.section ?? "") : `#${g.key}`)));
   let secMenu = $state<string | null>(null);
+  // Menu sekcji zamyka stuknięcie gdziekolwiek poza nim i Esc (jak menu listy).
+  $effect(() => {
+    if (!secMenu) return;
+    const out = (e: Event) => {
+      const el = e.target as Element | null;
+      if (!el?.closest(".secmenu, .hdr.sec .ibtn")) secMenu = null;
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && (secMenu = null);
+    window.addEventListener("pointerdown", out, true);
+    window.addEventListener("keydown", esc, true);
+    return () => {
+      window.removeEventListener("pointerdown", out, true);
+      window.removeEventListener("keydown", esc, true);
+    };
+  });
 
   /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
   function secDown(e: PointerEvent, g: Group) {

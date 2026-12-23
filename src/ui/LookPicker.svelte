@@ -4,6 +4,21 @@
 
   /** Okienko z kolorem i ikoną listy (po dwukliku w jej ikonę). */
   let { l, onclose }: { l: UiList; onclose: () => void } = $props();
+  // Zamyka stuknięcie gdziekolwiek poza okienkiem i Esc (jak każde menu w aplikacji).
+  $effect(() => {
+    const out = (e: Event) => {
+      const el = e.target as Element | null;
+      if (!el?.closest(".look")) onclose();
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onclose();
+    const t = setTimeout(() => window.addEventListener("pointerdown", out, true), 0);
+    window.addEventListener("keydown", esc, true);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pointerdown", out, true);
+      window.removeEventListener("keydown", esc, true);
+    };
+  });
 </script>
 
 <div class="scrim" role="presentation" onclick={onclose}></div>

@@ -332,3 +332,22 @@ test("edycja w miejscu: stuknięcie w inne zadanie zapisuje pierwsze i edytuje d
   await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toHaveValue("Umowa – poprawki");
   await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toBeFocused();
 });
+
+test("menu sekcji i kolor listy zamyka stuknięcie obok", async ({ page }) => {
+  await open(page, /Praca/);
+  await page.getByRole("button", { name: "Więcej: Sprzedaż" }).click();
+  await expect(page.getByRole("menuitem", { name: "Usuń sekcję" })).toBeVisible();
+  await page.mouse.click(200, 760);
+  await expect(page.getByRole("menuitem", { name: "Usuń sekcję" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Zmień kolor i ikonę" }).click();
+  await expect(page.getByRole("dialog", { name: "Kolor i ikona listy" })).toBeVisible();
+  await page.mouse.click(200, 760);
+  await expect(page.getByRole("dialog", { name: "Kolor i ikona listy" })).toHaveCount(0);
+});
+
+test("pola tekstowe na telefonie mają co najmniej 16 px (bez powiększania w iOS)", async ({ page }) => {
+  await open(page, /Praca/);
+  await task(page, "Oferta").locator(".title").click();
+  const sizes = await page.locator("input, textarea").evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
+  expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+});

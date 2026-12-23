@@ -121,6 +121,10 @@ Użytkownik tworzy listy, nadaje im ikonę i kolor, dzieli na sekcje i ogląda j
 - Zadanie z datą, tagiem lub powtarzaniem z Obsidiana → te pola zostają w pliku bez zmian, w interfejsie ich nie widać.
 - `index.md` wskazuje nieistniejący plik albo nie zna nowej listy → brakujące pozycje są pomijane, nowe listy trafiają na koniec alfabetycznie.
 - Przeglądarka rezerwuje ⌘N / ⌘⇧N → w wersji webowej działa też sam klawisz N.
+- iPhone: przytrzymanie zadania i przesunięcie palca w bok przed upływem `dur-hold` → to przesunięcie (Wykonane / Usuń), nie przeciąganie; po upływie – przeciąganie.
+- iPhone: Safari przerywa zdarzenia wskaźnika po przytrzymaniu (`pointercancel`) → przeciąganie prowadzi dalej dotyk, kończy je podniesienie palca.
+- iPhone: stuknięcie w inne zadanie w trakcie edycji w miejscu → bieżące zapisuje się dopiero po kliknięciu, żeby wiersz pod palcem nie przesunął się.
+- Długi tytuł w edycji w miejscu → zawija się; wklejony tekst wieloliniowy zapisuje się jako jedna linia.
 
 ## Requirements *(mandatory)*
 
