@@ -268,9 +268,25 @@ test("lista: przytrzymanie i przeciągnięcie zmienia kolejność zadań", async
   const dst = (await task(page, "Posprzątać kuchnię").boundingBox())!;
   await page.mouse.move(src.x + 80, src.y + src.height / 2);
   await page.mouse.down();
-  await page.waitForTimeout(550);
+  // myszą ruch w pionie przeciąga od razu (palcem – po przytrzymaniu, test niżej)
   await page.mouse.move(src.x + 80, dst.y + 4, { steps: 12 });
   await page.mouse.up();
   await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
   await expect(page.getByRole("textbox", { name: "Notatki" })).toHaveCount(0);
+});
+
+test("lista: palcem przytrzymanie podnosi zadanie, potem przeciąganie", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "zdarzenia dotyku przez CDP");
+  await open(page, /Dom/);
+  const s = await page.context().newCDPSession(page);
+  const src = (await task(page, "Wymienić żarówkę").boundingBox())!;
+  const dst = (await task(page, "Posprzątać kuchnię").boundingBox())!;
+  const x = src.x + 120;
+  const y0 = src.y + src.height / 2;
+  const touch = (type: string, y = 0) => s.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await touch("touchStart", y0);
+  await page.waitForTimeout(550);
+  for (let i = 1; i <= 12; i++) await touch("touchMove", y0 + ((dst.y + 4 - y0) * i) / 12);
+  await touch("touchEnd");
+  await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
 });

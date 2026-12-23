@@ -240,7 +240,7 @@
   .card .task.sel, .card .task.sel:hover { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .card .task.deleted { cursor: default; }
   /* Telefon */
-  .phone .task { margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
+  .phone .task { -webkit-touch-callout: none; margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
   .phone .task:active { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); }
   .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }

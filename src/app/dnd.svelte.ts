@@ -13,7 +13,7 @@ const HOLD_MS = 400; // token dur-hold
 class Dnd {
   drag = $state<{ id: string; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
   target = $state<DropTarget>({ before: null, drop: null, list: null });
-  private pending: { id: string; sx: number; sy: number; ox: number; oy: number; w: number; h: number; touch: boolean; armed: boolean } | null = null;
+  private pending: { id: string; sx: number; sy: number; ox: number; oy: number; w: number; h: number; touch: boolean; armed: boolean; vertical?: boolean } | null = null;
   private hold = 0;
   private auto = 0;
   private last = { x: 0, y: 0 };
@@ -35,8 +35,9 @@ class Dnd {
     if (el.closest("input, textarea, .check, [data-nodrag]")) return;
     const card = e.currentTarget as HTMLElement;
     const r = card.getBoundingClientRect();
-    const touch = e.pointerType === "touch" || hold;
-    this.pending = { id, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, h: r.height, touch, armed: !touch };
+    // Palec: start po przytrzymaniu. Mysz na wierszu telefonu (hold): ruch w pionie od razu przeciąga, w bok to przesunięcie.
+    const touch = e.pointerType === "touch";
+    this.pending = { id, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, h: r.height, touch, armed: !touch, vertical: hold && !touch };
     clearTimeout(this.hold);
     if (touch) {
       this.hold = window.setTimeout(() => {
@@ -97,6 +98,7 @@ class Dnd {
       return;
     }
     if (!this.drag && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < 6) return;
+    if (!this.drag && p.vertical && Math.abs(e.clientX - p.sx) > Math.abs(e.clientY - p.sy)) return this.cancel();
     this.lift(e.clientX, e.clientY);
     e.preventDefault();
   }
