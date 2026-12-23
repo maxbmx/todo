@@ -14,6 +14,8 @@
     if (d) {
       const t = store.task(d.id);
       last = { x: d.x, y: d.y, w: d.w, ox: d.ox, oy: d.oy, title: t?.title ?? "", done: !!t?.done };
+    } else if (last && dnd.landing) {
+      last = null; // zadanie samo wjeżdża na nowe miejsce (dnd.land)
     } else if (last) {
       leaving = last;
       last = null;

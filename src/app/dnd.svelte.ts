@@ -1,3 +1,4 @@
+import { tick } from "svelte";
 import { flip } from "./reorder";
 import { store, type DropTarget } from "./store.svelte";
 
@@ -17,6 +18,8 @@ class Dnd {
   private auto = 0;
   private last = { x: 0, y: 0 };
   justDropped = false;
+  /** Upuszczenie w miejscu na liście/tablicy: zadanie samo „wjeżdża” na nowe miejsce (bez zanikającej kopii). */
+  landing = false;
 
   constructor() {
     if (typeof document !== "undefined") {
@@ -108,9 +111,20 @@ class Dnd {
     this.justDropped = true;
     setTimeout(() => (this.justDropped = false), 0);
     const target = this.target;
+    // Miejsce upuszczenia (przygaszona kopia) = nowe miejsce zadania; zapamiętujemy je przed zmianą.
+    const slot = !target.list ? document.querySelector<HTMLElement>("[data-slot]")?.getBoundingClientRect() : undefined;
+    const from = { x: d.x, y: d.y };
+    const title = store.task(d.id)?.ref.task.text ?? "";
+    const before = slot ? rowRects(d.id) : null;
+    this.landing = !!slot;
     this.drag = null;
     this.target = { before: null, drop: null, list: null };
-    await store.move(d.id, target);
+    // Plik zmienia się od razu, zapis na dysk trwa w tle – lądowanie startuje bez czekania na zapis.
+    const saving = store.move(d.id, target);
+    if (slot) await land(slot, from, target.drop, title);
+    if (before) shift(before);
+    this.landing = false;
+    await saving;
   }
 
   cancel(): void {
@@ -175,3 +189,66 @@ class Dnd {
 }
 
 export const dnd = new Dnd();
+
+/**
+ * Lądowanie po upuszczeniu: zadanie na nowym miejscu startuje tam, gdzie była przeciągana kopia
+ * (z jej obrotem i cieniem) i płynnie wjeżdża na swoje miejsce – widać, które zadanie gdzie trafiło.
+ */
+async function land(slot: DOMRect, from: { x: number; y: number }, drop: string | null, text: string): Promise<void> {
+  await tick();
+  // Przeniesione zadanie: w docelowej grupie, z tą samą treścią, najbliżej miejsca upuszczenia.
+  const group = drop ? document.querySelector(`[data-drop="${CSS.escape(drop)}"]`) : document;
+  const candidates = [...(group ?? document).querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].filter((e) => store.task(e.dataset.tid ?? null)?.ref.task.text === text);
+  const el = candidates.sort((a, b) => Math.abs(a.getBoundingClientRect().top - slot.top) - Math.abs(b.getBoundingClientRect().top - slot.top))[0];
+  if (!el?.animate) return;
+  el.dataset.landed = "";
+  const css = getComputedStyle(document.documentElement);
+  const ms = parseFloat(css.getPropertyValue("--dur-anim")) || 0;
+  if (!ms) return;
+  const r = el.getBoundingClientRect();
+  const dx = from.x - r.left;
+  const dy = from.y - r.top;
+  const lift = css.getPropertyValue("--shadow-lift").trim();
+  el.animate(
+    [
+      { transform: `translate(${dx}px, ${dy}px) rotate(2.5deg)`, boxShadow: lift, background: css.getPropertyValue("--card").trim(), zIndex: "5", position: "relative" },
+      { transform: "none", boxShadow: "none", zIndex: "5", position: "relative" },
+    ],
+    { duration: ms * 1.25, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+  ).finished.finally(() => delete el.dataset.landed);
+}
+
+/** Pozostałe zadania (klucz: treść + kolejne wystąpienie, bo identyfikatory zależą od numerów linii). */
+function rowRects(skip: string | null): Map<string, DOMRect> {
+  const seen = new Map<string, number>();
+  const out = new Map<string, DOMRect>();
+  document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])").forEach((el) => {
+    if (el.dataset.tid === skip || el.dataset.landed !== undefined) return;
+    const text = store.task(el.dataset.tid ?? null)?.ref.task.text ?? "";
+    const n = seen.get(text) ?? 0;
+    seen.set(text, n + 1);
+    out.set(`${text}\u0000${n}`, el.getBoundingClientRect());
+  });
+  return out;
+}
+
+/** Zadania, które zmieniły miejsce przez upuszczenie (np. przesunęły się w górę), płynnie dojeżdżają. */
+function shift(before: Map<string, DOMRect>): void {
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-anim")) || 0;
+  if (!ms) return;
+  const seen = new Map<string, number>();
+  document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])").forEach((el) => {
+    if (el.dataset.landed !== undefined || !el.animate) return;
+    const text = store.task(el.dataset.tid ?? null)?.ref.task.text ?? "";
+    const n = seen.get(text) ?? 0;
+    seen.set(text, n + 1);
+    const b = before.get(`${text}\u0000${n}`);
+    if (!b) return;
+    const a = el.getBoundingClientRect();
+    const dx = b.left - a.left;
+    const dy = b.top - a.top;
+    if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }
+  });
+}
