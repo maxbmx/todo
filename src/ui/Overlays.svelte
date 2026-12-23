@@ -1,4 +1,5 @@
 <script lang="ts">
+  let { phone = false }: { phone?: boolean } = $props();
   import { store } from "../app/store.svelte";
   import { dnd } from "../app/dnd.svelte";
   import { QUICK_ENTRY_SHORTCUT } from "../platform/shortcut";
@@ -61,7 +62,7 @@
 {/if}
 
 {#if store.toast}
-  <div class="toast" role="status"><span>{store.toast.text}</span><button onclick={() => store.undo()}>Cofnij</button></div>
+  <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} role="status"><span>{store.toast.text}</span><button onclick={() => store.undo()}>Cofnij</button></div>
 {/if}
 
 {#if store.shortcutsOpen}
@@ -103,6 +104,9 @@
     .confirm .muted { font-size: 13px; }
     .actions .btn { min-height: 44px; font-size: 17px; border-radius: 12px; }
   }
+  /* Telefon: komunikat z lewej, obok pływającego +, nigdy pod nim; na ekranie list nad stopką. */
+  .toast.phone { left: 16px; right: 92px; transform: none; justify-content: space-between; white-space: normal; }
+  .toast.phone.home { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .red { background: var(--danger); }
   @media (hover: hover) { .red:hover { filter: brightness(1.08); } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }

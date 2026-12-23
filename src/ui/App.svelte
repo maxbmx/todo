@@ -181,7 +181,7 @@
 
 {#if store.vault && store.welcomeDone}
   {#if store.settingsOpen}<Settings {phone} />{/if}
-  <Overlays />
+  <Overlays {phone} />
   {#if store.searchOpen && !phone}<SearchModal />{/if}
   {#if store.error}<div class="err" role="alert">{store.error}</div>{/if}
 {/if}
