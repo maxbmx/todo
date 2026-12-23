@@ -9,6 +9,12 @@
   const t = $derived(store.task(store.selected));
 
   let title = $state("");
+  /** Tytuł zawsze cały – pole rośnie z tekstem (jedna linia w pliku, zawija się tylko na ekranie). */
+  function autogrow(el: HTMLTextAreaElement, _v: string) {
+    const fit = () => { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; };
+    queueMicrotask(fit);
+    return { update: () => queueMicrotask(fit) };
+  }
   let notes = $state("");
   let shownFor = "";
   $effect(() => {
@@ -69,7 +75,7 @@
       <div class="top"><span class="caps">Szczegóły</span><button class="btn link" onclick={close}>Zamknij</button></div>
     {/if}
     <div class="box">
-      <textarea class="ttl" rows="2" aria-label="Tytuł" bind:value={title} oninput={() => save({ title })}></textarea>
+      <textarea class="ttl" rows="1" aria-label="Tytuł" bind:value={title} use:autogrow={title} oninput={() => save({ title: title.replace(/\s*\n\s*/g, " ") })} onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.currentTarget as HTMLElement).blur(); } }}></textarea>
       {#if editingNotes || !notes.trim()}
         <textarea bind:this={notesEl} class="nts" rows="3" aria-label="Notatki" placeholder="Notatki" disabled={t.deleted} bind:value={notes} onfocus={() => (editingNotes = true)} oninput={() => save({ notes })} onblur={() => (editingNotes = false)}></textarea>
       {:else}
@@ -108,7 +114,7 @@
   .sheet { top: 60px; display: flex; flex-direction: column; gap: 14px; }
   .top { display: flex; justify-content: space-between; align-items: center; }
   .box { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 0.5px solid var(--sep); }
-  .ttl { font-size: 17px; font-weight: 600; }
+  .ttl { font-size: 17px; font-weight: 600; resize: none; overflow: hidden; overflow-wrap: anywhere; }
   .box textarea:focus-visible { outline: none; }
   .nts { font-size: 13px; color: var(--text-2); }
   .where { display: flex; align-items: center; gap: 8px; padding: 0 4px; font-size: 12px; color: var(--muted); min-width: 0; }
