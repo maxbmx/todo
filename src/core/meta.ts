@@ -6,16 +6,24 @@
  * color: "#007aff"
  * icon: list
  * view: board
+ * show_completed: true
+ * deleted: 2026-12-23
  * ---
  */
 export interface ListMeta {
   color?: string;
-  icon?: string; // "list" albo emoji
+  icon?: string; // jedna z ikon listy (starsze pliki: emoji)
   view?: "list" | "board";
+  /** Pokazuj wykonane zadania (brak = ukryte). */
+  showCompleted?: boolean;
+  /** Lista usunięta (w „Ostatnio usuniętych”) tego dnia. */
+  deleted?: string;
 }
 
 const FRONT = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
-const KEYS = ["color", "icon", "view"] as const;
+const KEYS = ["color", "icon", "view", "showCompleted", "deleted"] as const;
+/** Nazwa klucza w pliku (YAML w stylu Obsidiana). */
+const FILE_KEY: Record<(typeof KEYS)[number], string> = { color: "color", icon: "icon", view: "view", showCompleted: "show_completed", deleted: "deleted" };
 
 function unquote(v: string): string {
   const t = v.trim();
@@ -30,11 +38,12 @@ export function readMeta(content: string): ListMeta {
   for (const line of (m[1] ?? "").split(/\r?\n/)) {
     const kv = /^([A-Za-z_][\w-]*):\s*(.*)$/.exec(line);
     if (!kv) continue;
-    const key = kv[1] as (typeof KEYS)[number];
-    if (!KEYS.includes(key)) continue;
+    const key = KEYS.find((k) => FILE_KEY[k] === kv[1]);
+    if (!key) continue;
     const value = unquote(kv[2] ?? "");
     if (!value) continue;
     if (key === "view") meta.view = value === "board" ? "board" : "list";
+    else if (key === "showCompleted") meta.showCompleted = value === "true";
     else meta[key] = value;
   }
   return meta;
@@ -48,9 +57,11 @@ export function writeMeta(content: string, patch: ListMeta): string {
   const body = m ? content.slice(m[0].length) : content;
   for (const key of KEYS) {
     if (!(key in patch)) continue;
-    const value = patch[key];
-    const at = lines.findIndex((l) => new RegExp(`^${key}:`).test(l));
-    const line = value === undefined || value === "" ? null : `${key}: ${key === "color" ? `"${value}"` : value}`;
+    const raw = patch[key];
+    const value = raw === false ? undefined : raw === true ? "true" : raw;
+    const name = FILE_KEY[key];
+    const at = lines.findIndex((l) => new RegExp(`^${name}:`).test(l));
+    const line = value === undefined || value === "" ? null : `${name}: ${key === "color" ? `"${value}"` : value}`;
     if (at >= 0) {
       if (line) lines[at] = line;
       else lines.splice(at, 1);

@@ -210,7 +210,7 @@ test("nowa lista w miejscu, zmiana nazwy i koloru, usunięcie", async ({ page })
   await title.press("Enter");
   // stuknięcie w ikonę listy w nagłówku: kolor i ikona
   await page.getByRole("button", { name: "Zmień kolor i ikonę" }).click();
-  await page.getByRole("dialog", { name: "Kolor i ikona listy" }).getByRole("button", { name: "Kolor #ff9500" }).click();
+  await page.getByRole("dialog", { name: "Kolor i ikona listy" }).getByRole("button", { name: "Kolor: Pomarańczowy" }).click();
   await page.getByRole("dialog", { name: "Kolor i ikona listy" }).getByRole("button", { name: "Dom", exact: true }).click();
   await page.mouse.click(5, 5);
   await expect(page.getByRole("dialog", { name: "Kolor i ikona listy" })).toHaveCount(0);

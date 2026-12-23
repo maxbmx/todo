@@ -1,40 +1,47 @@
-import { addDays, today, type IsoDate } from "../core/dates";
+import { diffDays, today, type IsoDate } from "../core/dates";
 import {
-  addSection as addSectionMd, deleteTask as deleteTaskMd, insertTask, moveTaskBefore, newFileContent, removeSection as removeSectionMd,
-  renameSection as renameSectionMd, renameTitle, reorderSections, taskBlock, toggleTask as toggleTaskMd, updateTask,
+  addSection as addSectionMd, deleteTask as deleteTaskMd, insertTask, moveTaskBefore, newFileContent, purgeTrash as purgeTrashMd, removeSection as removeSectionMd,
+  renameSection as renameSectionMd, renameTitle, reorderSections, taskBlock, tasksIn, toggleTask as toggleTaskMd, updateTask,
 } from "../core/document";
 import { mergeText } from "../core/merge";
-import { joinTags, writeMeta } from "../core/meta";
+import { joinTags, readMeta, writeMeta } from "../core/meta";
 import { parseTask, type Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
-import { buildLists, buildTasks, fold, LIST_COLORS, slug, type SmartId, type UiList, type UiTask } from "./model";
+import { buildLists, buildTasks, fold, isListFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
 
-/** Listy w kolejności z ustawień; nowe (spoza zapisanej kolejności) na końcu, alfabetycznie. */
+/** Po tylu dniach usunięte zadania znikają z plików. */
+const TRASH_DAYS = 30;
+import { INDEX_FILE, parseIndex, writeIndex } from "../core/index-file";
+
+/** Listy w kolejności z index.md (nazwy plików); nowe (spoza indeksu) na końcu, alfabetycznie. */
 function orderLists(lists: UiList[], order: string[]): UiList[] {
   const rank = (p: string) => {
-    const i = order.indexOf(p);
+    const i = order.indexOf(p.split("/").pop() ?? p);
     return i < 0 ? Number.MAX_SAFE_INTEGER : i;
   };
   return [...lists].sort((a, b) => rank(a.path) - rank(b.path) || a.name.localeCompare(b.name, "pl"));
 }
 
-export type ViewId = SmartId | "search" | "trash" | string; // string = ścieżka pliku listy
+export type ViewId = "inbox" | "search" | "trash" | string; // string = ścieżka pliku listy
 
 export interface Settings {
   folder: string; // folder z listami w vaulcie, "" = główny
-  digestTime: string; // "" = wyłączony
-  hiddenSmart: Partial<Record<SmartId, boolean>>;
   recent: SavedVault[];
   /** Kolejność list w pasku bocznym (ścieżki); nowe listy na końcu. */
-  listOrder: string[];
+  /** Kolejność list z dawnych wersji (zanim była w index.md); tylko do migracji. */
+  listOrder?: string[];
+  /** Motyw: jak system, jasny albo ciemny (na tym urządzeniu). */
+  theme?: "system" | "light" | "dark";
   /** Pasek boczny schowany (Mac/Windows, ⌘\). */
   sidebarHidden?: boolean;
 }
 
 // Jak w projekcie: na pasku bocznym Inbox i własne listy; listy inteligentne można włączyć w Ustawieniach.
-const DEFAULTS: Settings = { folder: "todo", digestTime: "08:00", hiddenSmart: { today: true, upcoming: true, anytime: true, done: true }, recent: [], listOrder: ["todo/dom.md", "todo/praca.md", "todo/hobby.md"] };
+const DEFAULTS: Settings = { folder: "todo", recent: [], theme: "system" };
+/** Kolejność list w trybie pokazowym, gdy folder nie ma jeszcze index.md. */
+const DEFAULT_ORDER = ["dom.md", "praca.md", "hobby.md"];
 /** Wykonane zadanie zostaje na liście 10 s, potem powoli znika przez 4 s. */
 export const DONE_SHOW_MS = 4_000; // token dur-done
 export const DONE_FADE_MS = 200; // token dur-anim
@@ -44,12 +51,9 @@ const HISTORY = 100;
 
 type Snapshot = Record<string, string | null>; // null = plik nie istnieje
 
-export interface Composer {
-  title: string;
+export interface NewTasks {
+  title: string; // kilka linii = kilka zadań
   notes: string;
-  tags: string;
-  date: IsoDate | "";
-  time: string;
   list: string; // ścieżka
   section: string;
 }
@@ -83,9 +87,9 @@ class Store {
   view = $state<ViewId>("inbox");
   prevView = $state<ViewId>("inbox");
   query = $state("");
-  showDone = $state(false);
+  /** Wykonane odsłonięte na chwilę (np. otwarcie wykonanego zadania z wyszukiwania), bez zmiany pliku. */
+  revealDone = $state(false);
   selected = $state<string | null>(null);
-  composer = $state<Composer | null>(null);
   /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji). */
   inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
@@ -111,7 +115,9 @@ class Store {
   // ---- pochodne ----
   inboxPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}inbox.md`);
   lists = $derived<UiList[]>(buildLists(this.files, this.inboxPath));
-  userLists = $derived(orderLists(this.lists.filter((l) => !l.inbox), this.settings.listOrder));
+  indexPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}${INDEX_FILE}`);
+  listOrder = $derived(this.indexPath in this.files ? parseIndex(this.files[this.indexPath] ?? "") : (this.settings.listOrder?.map((p) => p.split("/").pop() ?? p) ?? DEFAULT_ORDER));
+  userLists = $derived(orderLists(this.lists.filter((l) => !l.inbox && !l.deleted), this.listOrder));
   /** Wszystkie zadania, także te w „Ostatnio usuniętych”. */
   allTasks = $derived<UiTask[]>(buildTasks(this.files));
   tasks = $derived<UiTask[]>(this.allTasks.filter((t) => !t.deleted));
@@ -120,6 +126,8 @@ class Store {
   isList = $derived(!!this.current || this.view === "inbox");
   currentPath = $derived(this.view === "inbox" ? this.inboxPath : (this.current?.path ?? null));
   board = $derived(!!this.currentList()?.view && this.currentList()?.view === "board");
+  /** „Pokaż wykonane” bieżącej listy (z pliku) albo odsłonięte na chwilę. */
+  showDone = $derived(!!this.currentList()?.showCompleted || this.revealDone);
 
   private history: { before: Snapshot; after: Snapshot }[] = [];
   private redoStack: { before: Snapshot; after: Snapshot }[] = [];
@@ -129,7 +137,7 @@ class Store {
   private reloadBusy = false;
 
   currentList(): UiList | null {
-    if (this.view === "inbox") return this.lists.find((l) => l.inbox) ?? { path: this.inboxPath, name: "Inbox", color: "#007aff", icon: "list", view: "list", inbox: true, sections: [] };
+    if (this.view === "inbox") return this.lists.find((l) => l.inbox) ?? { path: this.inboxPath, name: "Inbox", color: "#007aff", icon: "list", view: "list", inbox: true, sections: [], showCompleted: false };
     return this.current;
   }
 
@@ -137,7 +145,7 @@ class Store {
   async init(): Promise<void> {
     this.platform = await platformKind().catch(() => "web" as const);
     const saved = await kv.get<Settings>(KEY_SETTINGS);
-    if (saved) this.settings = { ...DEFAULTS, ...saved, hiddenSmart: { ...(saved.hiddenSmart ?? DEFAULTS.hiddenSmart) }, recent: saved.recent ?? [], listOrder: saved.listOrder ?? [] };
+    if (saved) this.settings = { ...DEFAULTS, ...saved, recent: saved.recent ?? [] };
     const params = new URLSearchParams(location.search);
     if (params.has("demo")) {
       await this.open(new DemoVault(), false);
@@ -199,7 +207,6 @@ class Store {
     this.history = [];
     this.redoStack = [];
     this.selected = null;
-    this.composer = null;
     this.error = "";
     if (remember && vault.kind !== "demo") {
       await kv.set(KEY_VAULT, vault.saved());
@@ -209,6 +216,7 @@ class Store {
     }
     await this.reload(true);
     await this.seedDefaults();
+    await this.purgeTrash();
     this.watch();
     if (!(typeof this.view === "string" && this.view.endsWith(".md") && this.view in this.files) && this.view !== "trash") this.view = "inbox";
   }
@@ -226,6 +234,7 @@ class Store {
     this.view = "inbox";
     await this.reload(true);
     await this.seedDefaults();
+    await this.purgeTrash();
     this.watch();
   }
 
@@ -242,15 +251,13 @@ class Store {
     // Na start kilka przykładowych zadań w Domu.
     const dom = `${dir}dom.md`;
     files[dom] = `${(files[dom] ?? "").trimEnd()}\n\n- [ ] Posprzątać kuchnię\n- [ ] Kupić ręcznik papierowy\n- [ ] Wymienić żarówkę w garderobie\n`;
+    files[this.indexPath] = writeIndex(lists.map(([file, name]) => ({ name, file: `${file}.md` })));
     await this.commit(files);
     this.history = [];
-    this.settings.listOrder = Object.keys(files);
-    await this.saveSettings();
   }
 
   async saveSettings(): Promise<void> {
     await kv.set(KEY_SETTINGS, $state.snapshot(this.settings));
-    this.scheduleNotifications();
   }
 
   /** Wczytuje pliki listy z vaulta; zmiany z zewnątrz (Obsidian, iCloud) zastępują to, co na ekranie. */
@@ -272,7 +279,6 @@ class Store {
       if (changed) {
         for (const [p, c] of Object.entries(next)) if (this.known[p] === undefined || this.known[p] === this.files[p]) this.known[p] = c;
         this.files = next;
-        this.scheduleNotifications();
       }
       this.error = "";
     } catch (err) {
@@ -313,7 +319,6 @@ class Store {
       else files[p] = c;
     }
     this.files = files;
-    this.scheduleNotifications();
     const paths = Object.keys(snap);
     // Zapisy po kolei; zawsze najnowsza treść (szybkie pisanie nie nadpisze nowszego starszym).
     this.queue = this.queue.then(() => this.persist(paths)).catch(() => undefined);
@@ -408,19 +413,10 @@ class Store {
   }
 
   inView(id: ViewId): (t: UiTask) => boolean {
-    const d = this.day;
     const q = fold(this.query.trim());
     switch (id) {
       case "inbox":
         return (t) => t.path === this.inboxPath;
-      case "today":
-        return (t) => !!t.date && t.date <= d;
-      case "upcoming":
-        return (t) => !!t.date && t.date > d;
-      case "anytime":
-        return (t) => !t.date && t.path !== this.inboxPath;
-      case "done":
-        return (t) => t.done;
       case "search":
         return (t) => !!q && fold(`${t.title} ${t.notes} ${t.tags.join(" ")} ${this.listOf(t.path)?.name ?? ""}`).includes(q);
       default:
@@ -429,7 +425,6 @@ class Store {
   }
 
   count(id: ViewId): number {
-    if (id === "done") return 0;
     if (id === "trash") return this.trash.length;
     const f = this.inView(id);
     return this.tasks.filter((t) => !t.done && f(t)).length;
@@ -438,10 +433,8 @@ class Store {
   visible(): UiTask[] {
     if (this.view === "trash") return this.trash;
     const f = this.inView(this.view);
-    const showAll = this.view === "done" || this.view === "search" || (this.isList && this.showDone);
+    const showAll = this.view === "search" || (this.isList && this.showDone);
     const items = this.tasks.filter((t) => f(t) && (showAll || !t.done || t.id in this.recentDone));
-    if (this.view === "done") items.sort((a, b) => (b.ref.task.doneDate ?? "").localeCompare(a.ref.task.doneDate ?? "")).splice(300);
-    if (this.view === "today" || this.view === "upcoming") items.sort((a, b) => (a.date ?? "").localeCompare(b.date ?? "") || (a.time ?? "99").localeCompare(b.time ?? "99"));
     return items;
   }
 
@@ -457,9 +450,8 @@ class Store {
     this.prevView = view;
     this.query = "";
     this.selected = null;
-    this.composer = null;
     this.inline = null;
-    this.showDone = false;
+    this.revealDone = false;
     this.phoneScreen = "list";
   }
 
@@ -487,7 +479,7 @@ class Store {
     if (!t) return;
     this.closeSearch();
     this.go(t.path === this.inboxPath ? "inbox" : t.path);
-    if (t.done) this.showDone = true;
+    if (t.done) this.revealDone = true;
     this.selected = t.id;
     // Znalezione zadanie może być poza ekranem (np. w dalszej kolumnie tablicy).
     queueMicrotask(() => requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(t.id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })));
@@ -518,7 +510,6 @@ class Store {
   openInline(section = ""): void {
     if (!this.isList) this.go("inbox");
     this.selected = null;
-    this.composer = null;
     this.inline = `sec:${section}`;
     queueMicrotask(() => requestAnimationFrame(() => {
       const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
@@ -533,24 +524,15 @@ class Store {
     if (!keepOpen) this.inline = null;
     const path = this.currentPath;
     if (!key || !path || !text.trim()) return;
-    await this.addTasks({ title: text, notes: "", tags: "", date: "", time: "", list: path, section: key.slice(4) });
+    await this.addTasks({ title: text, notes: "", list: path, section: key.slice(4) });
   }
 
-  startCompose(opts: Partial<Composer> = {}): void {
-    const list = opts.list ?? (this.isList ? (this.currentPath ?? this.inboxPath) : this.inboxPath);
-    const date = opts.date ?? (this.view === "today" ? this.day : this.view === "upcoming" ? addDays(this.day, 1) : "");
-    this.composer = { title: "", notes: "", tags: "", time: "", section: "", ...opts, list, date };
-    this.selected = null;
-  }
-
-  async addTasks(c: Composer): Promise<void> {
+  async addTasks(c: NewTasks): Promise<void> {
     const titles = c.title.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     if (!titles.length) return;
     let content = this.ensureFile(c.list);
     for (const title of titles) {
-      const task: Task = { indent: "", done: false, text: joinTags(title, c.tags) };
-      if (c.date) task.due = c.date;
-      if (c.time) task.reminder = c.time.padStart(5, "0");
+      const task: Task = { indent: "", done: false, text: title };
       content = insertTask(content, task, c.section, titles.length === 1 ? c.notes : "");
     }
     await this.commit({ [c.list]: content });
@@ -581,25 +563,12 @@ class Store {
   }
 
   /** Zmienia pola zadania. Zwraca nowe id (zmienia się przy zmianie tytułu). */
-  async update(id: string, patch: { title?: string; tags?: string; notes?: string; date?: IsoDate | ""; time?: string }, typing = false): Promise<string | null> {
+  async update(id: string, patch: { title?: string; notes?: string }, typing = false): Promise<string | null> {
     const t = this.task(id);
     if (!t) return null;
     const task: Task = { ...t.ref.task };
-    if (patch.title !== undefined || patch.tags !== undefined) {
-      task.text = joinTags(patch.title ?? t.title, patch.tags ?? t.tags.join(" ")) || t.ref.task.text;
-    }
-    if (patch.date !== undefined) {
-      if (!patch.date) {
-        delete task.due;
-        delete task.scheduled;
-        delete task.reminder;
-      } else if (task.scheduled) task.scheduled = patch.date;
-      else task.due = patch.date;
-    }
-    if (patch.time !== undefined) {
-      task.reminder = patch.time ? patch.time.padStart(5, "0") : undefined;
-      if (patch.time && !task.due && !task.scheduled) task.due = this.day;
-    }
+    // Tytuł zmienia się z zachowaniem tagów i pól Obsidian Tasks, których interfejs nie pokazuje.
+    if (patch.title !== undefined) task.text = joinTags(patch.title, t.tags.join(" ")) || t.ref.task.text;
     const content = updateTask(this.files[t.path] ?? "", t.ref, task, patch.notes);
     // commit zmienia pliki od razu (synchronicznie), zapis na dysk trwa w tle.
     const saving = this.commit({ [t.path]: content }, typing ? { typingKey: `${t.path}|${t.ref.line}` } : {});
@@ -626,36 +595,33 @@ class Store {
     this.flash("Przeniesiono do Ostatnio usuniętych");
   }
 
-  /** Zmiany plików: zadania wyjęte ze swoich list i dopisane do Inboxu jako anulowane. */
-  private toTrash(items: UiTask[], drop: string[] = []): Snapshot {
-    const out: Snapshot = {};
-    const read = (p: string) => (p in out ? (out[p] ?? "") : p === this.inboxPath ? this.ensureFile(p) : (this.files[p] ?? ""));
-    for (const t of [...items].sort((a, b) => b.ref.line - a.ref.line)) {
-      const src = read(t.path);
-      const block = taskBlock(src, t.ref);
-      if (!block) continue;
-      const [first, ...rest] = block.lines;
-      const task = parseTask(first ?? "");
-      if (!task) continue;
-      out[t.path] = deleteTaskMd(src, t.ref);
-      const trashed: Task = { ...task, indent: "", status: "-", done: true, doneDate: undefined, cancelledDate: this.day };
-      out[this.inboxPath] = insertTask(read(this.inboxPath), trashed, "", rest.map((l) => l.trim()).join("\n"));
+  /** Zmiany plików: zadania zostają na swoim miejscu, oznaczone jako usunięte (`- [-] … ❌ dzisiaj`). */
+  private toTrash(items: UiTask[], extra: Snapshot = {}): Snapshot {
+    const out: Snapshot = { ...extra };
+    const read = (p: string) => (p in out ? (out[p] ?? "") : (this.files[p] ?? ""));
+    for (const t of items) {
+      if (t.deleted) continue;
+      const trashed: Task = { ...t.ref.task, status: "-", done: true, cancelledDate: this.day, doneDate: t.done ? t.ref.task.doneDate : undefined };
+      out[t.path] = updateTask(read(t.path), t.ref, trashed);
     }
-    for (const p of drop) out[p] = null;
     return out;
   }
 
-  /** Przywraca zadanie z „Ostatnio usuniętych” do Inboxu. */
+  /** Przywraca zadanie z „Ostatnio usuniętych” na to samo miejsce (razem z usuniętą listą, jeśli trzeba). */
   async restore(id: string): Promise<void> {
     const t = this.task(id);
     if (!t?.deleted) return;
-    const task: Task = { ...t.ref.task, status: " ", done: false, cancelledDate: undefined };
-    await this.commit({ [t.path]: updateTask(this.files[t.path] ?? "", t.ref, task) });
+    const wasDone = !!t.ref.task.doneDate;
+    const task: Task = { ...t.ref.task, status: wasDone ? "x" : " ", done: wasDone, cancelledDate: undefined };
+    let content = updateTask(this.files[t.path] ?? "", t.ref, task);
+    const list = this.listOf(t.path);
+    if (list?.deleted) content = writeMeta(content, { deleted: undefined });
+    await this.commit({ [t.path]: content });
     if (this.selected === id) this.selected = null;
-    this.flash("Przywrócono do Inboxu");
+    this.flash(`Przywrócono do listy „${list?.name ?? "Inbox"}”`);
   }
 
-  /** Opróżnia „Ostatnio usunięte” (można cofnąć). */
+  /** Opróżnia „Ostatnio usunięte”: usuwa usunięte zadania i pliki usuniętych list (można cofnąć). */
   async emptyTrash(): Promise<void> {
     const out: Snapshot = {};
     const byFile = new Map<string, UiTask[]>();
@@ -665,13 +631,55 @@ class Store {
       for (const t of [...items].sort((a, b) => b.ref.line - a.ref.line)) content = deleteTaskMd(content, t.ref);
       out[p] = content;
     }
+    for (const l of this.lists) if (l.deleted) out[l.path] = null;
     this.confirm = null;
     this.selected = null;
     if (Object.keys(out).length) await this.commit(out);
     this.flash("Opróżniono Ostatnio usunięte");
   }
 
-  /** Przenosi zadanie: do listy (pasek boczny), do sekcji (przed innym zadaniem albo na koniec) albo na dzień. */
+  /**
+   * Czyszczenie kosza przy wczytaniu folderu: zadania usunięte ponad 30 dni temu znikają z plików,
+   * a usunięte listy, w których nic więcej nie zostało, są usuwane. Poza historią ⌘Z.
+   */
+  private async purgeTrash(): Promise<void> {
+    if (!this.vault || this.vault.kind === "demo" || this.error) return;
+    const out: Snapshot = {};
+    for (const [p, content] of Object.entries(this.files)) {
+      if (!isListFile(p)) continue;
+      const next = purgeTrashMd(content, p, this.day, TRASH_DAYS);
+      const deleted = readMeta(next).deleted;
+      const empty = !tasksIn({ path: p, content: next }).length;
+      if (deleted && empty && p !== this.inboxPath && diffDays(deleted, this.day) >= TRASH_DAYS) out[p] = null;
+      else if (next !== content) out[p] = next;
+    }
+    if (!Object.keys(out).length) return;
+    await this.commit(out);
+    this.history = [];
+    this.redoStack = [];
+  }
+
+  /** „Przenieś do…”: zadanie (z opisem i statusem) na koniec wybranej sekcji wybranej listy. */
+  async moveTo(id: string, list: string, section: string): Promise<void> {
+    const t = this.task(id);
+    if (!t) return;
+    if (list === t.path) {
+      if (section === t.section) return;
+      await this.commit({ [list]: moveTaskBefore(this.files[list] ?? "", t.ref, null, section) });
+    } else {
+      const src = this.files[t.path] ?? "";
+      const block = taskBlock(src, t.ref);
+      const task = block ? parseTask(block.lines[0] ?? "") : null;
+      if (!block || !task) return;
+      const notes = block.lines.slice(1).map((l) => l.trim()).join("\n");
+      await this.commit({ [t.path]: deleteTaskMd(src, t.ref), [list]: insertTask(this.ensureFile(list), { ...task, indent: "" }, section, notes) });
+    }
+    const moved = this.tasks.filter((x) => x.path === list && x.section === section && x.ref.task.text === t.ref.task.text).pop();
+    if (this.selected === id) this.selected = moved?.id ?? null;
+    this.flash(`Przeniesiono do „${this.listOf(list)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
+  }
+
+  /** Przenosi zadanie: do listy (pasek boczny) albo do sekcji (przed innym zadaniem albo na koniec). */
   async move(id: string, target: DropTarget): Promise<void> {
     const t = this.task(id);
     if (!t) return;
@@ -692,10 +700,6 @@ class Store {
         this.selected = moved[moved.length - 1]?.id ?? null;
       }
       this.flash(`Przeniesiono do listy „${this.listOf(target.list)?.name ?? "Inbox"}”`);
-      return;
-    }
-    if (target.drop?.startsWith("day:")) {
-      await this.update(id, { date: target.drop.slice(4) });
       return;
     }
     if (target.drop?.startsWith("sec:")) {
@@ -730,11 +734,13 @@ class Store {
     if (content !== this.files[path]) await this.commit({ [path]: content });
   }
 
-  /** Usuwa plik listy; jej zadania trafiają do „Ostatnio usuniętych”. */
+  /** Usuwa listę: plik zostaje z `deleted: data`, zadania trafiają do „Ostatnio usuniętych” i mogą wrócić. */
   async deleteList(path: string): Promise<void> {
     const name = this.listOf(path)?.name ?? "";
     const items = this.tasks.filter((t) => t.path === path);
-    await this.commit(this.toTrash(items, [path]));
+    const snap = this.toTrash(items);
+    snap[path] = writeMeta(snap[path] ?? this.files[path] ?? "", { deleted: this.day });
+    await this.commit(snap);
     this.confirm = null;
     this.go("inbox");
     this.phoneScreen = "home"; // na telefonie wracamy do ekranu list
@@ -754,9 +760,26 @@ class Store {
     if (content !== this.files[path]) await this.commit({ [path]: content });
   }
 
-  /** Kolejność list w pasku bocznym (przeciąganie). */
+  /** Kolejność list w pasku bocznym (przeciąganie) – zapis w index.md, więc taka sama na każdym urządzeniu. */
   async reorderLists(order: string[]): Promise<void> {
-    this.settings.listOrder = order;
+    const byPath = new Map(this.lists.map((l) => [l.path, l]));
+    const entries = order.map((p) => byPath.get(p)).filter((l): l is UiList => !!l && !l.inbox).map((l) => ({ name: l.name, file: l.path.split("/").pop() ?? l.path }));
+    await this.commit({ [this.indexPath]: writeIndex(entries) });
+  }
+
+  /** „Pokaż wykonane” zapisane we frontmatter listy (show_completed). */
+  async toggleShowDone(): Promise<void> {
+    const path = this.currentPath;
+    if (!path) return;
+    const on = !this.showDone;
+    this.revealDone = false;
+    const content = writeMeta(this.ensureFile(path), { showCompleted: on });
+    if (content !== this.files[path]) await this.commit({ [path]: content });
+  }
+
+  /** Motyw na tym urządzeniu. */
+  async setTheme(theme: "system" | "light" | "dark"): Promise<void> {
+    this.settings.theme = theme;
     await this.saveSettings();
   }
 
@@ -786,8 +809,6 @@ class Store {
     this.flash(`Usunięto sekcję „${name}”`);
   }
 
-  // MVP bez dat: aplikacja nie planuje przypomnień (pola dat w plikach zostają nietknięte).
-  private scheduleNotifications(): void {}
 }
 
 export const store = new Store();

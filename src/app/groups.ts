@@ -1,34 +1,18 @@
-import { dateInfo, type UiTask } from "./model";
+import type { UiTask } from "./model";
 import type { store as Store } from "./store.svelte";
 
 export interface Group {
-  key: string; // "sec:<nazwa>" | "day:<data>" | "late" | "plain"
-  kind: "section" | "day" | "header" | "plain";
+  key: string; // "sec:<nazwa>" | "plain"
+  kind: "section" | "header" | "plain";
   title: string;
-  num?: string;
   danger?: boolean;
   section?: string; // dla sekcji listy
-  date?: string; // dla dni
   items: UiTask[];
 }
 
-/** Grupy zadań widoku: sekcje listy, dni w Nadchodzących, „Zaległe” w Dziś. */
+/** Grupy zadań widoku: sekcje listy albo jedna grupa (wyszukiwanie, kosz). */
 export function groupsFor(s: typeof Store, board: boolean): Group[] {
   const items = s.visible();
-  if (s.view === "today") {
-    const late = items.filter((t) => t.date && t.date < s.day);
-    const out: Group[] = [];
-    if (late.length) out.push({ key: "late", kind: "header", title: "Zaległe", danger: true, items: late });
-    out.push({ key: "plain", kind: "plain", title: "", items: items.filter((t) => !(t.date && t.date < s.day)) });
-    return out.filter((g) => g.items.length);
-  }
-  if (s.view === "upcoming") {
-    const days = [...new Set(items.map((t) => t.date ?? ""))].filter(Boolean).sort();
-    return days.map((d) => {
-      const info = dateInfo(d, s.day);
-      return { key: `day:${d}`, kind: "day", title: info.day, num: info.num, date: d, items: items.filter((t) => t.date === d) };
-    });
-  }
   if (s.isList && s.currentPath) {
     let secs = s.sectionsOf(s.currentPath);
     if (!board && !secs.includes("")) secs = ["", ...secs];

@@ -131,7 +131,7 @@ class Dnd {
   }
 
   /**
-   * Gdzie upuścić (jak w Trello): lista w pasku bocznym, a poza nią grupa pod wskaźnikiem.
+   * Gdzie upuścić: lista w pasku bocznym, a poza nią grupa pod wskaźnikiem.
    * Na tablicy kolumnę wybiera położenie poziome – także pod kartami i w odstępach między kolumnami.
    * Miejsce: przed pierwszą kartą, której środek jest poniżej wskaźnika.
    */

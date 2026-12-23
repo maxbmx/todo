@@ -38,6 +38,17 @@
           <button class="item" onclick={() => (page = "vault")}>Otwórz inny folder<Icon name="chevron" size={16} stroke="var(--circle)" /></button>
         {/if}
       </div>
+      <p class="caps sect">Wygląd</p>
+      <div class="card group">
+        <div class="item plain">
+          <span>Motyw</span>
+          <div class="seg theme" role="radiogroup" aria-label="Motyw">
+            {#each [["system", "Jak system"], ["light", "Jasny"], ["dark", "Ciemny"]] as [v, label] (v)}
+              <button role="radio" aria-checked={(store.settings.theme ?? "system") === v} class:on={(store.settings.theme ?? "system") === v} onclick={() => store.setTheme(v as "system" | "light" | "dark")}>{label}</button>
+            {/each}
+          </div>
+        </div>
+      </div>
       <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
     {:else}
       <p class="lead">Wybierz folder z listami zadań – na przykład folder todo w vaultcie Obsidiana. Każdy plik .md w tym folderze to jedna lista.</p>
@@ -80,6 +91,8 @@
   .rec { min-height: 56px; }
   .mark { color: var(--blue); font-weight: 600; }
   .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; }
+  .theme > button { min-height: 28px; font-size: 13px; }
+  .theme > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
   .create { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
   .set > * { flex-shrink: 0; }

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LIST_COLORS, LIST_ICON, LIST_ICON_NAMES, iconKey, type UiList } from "../app/model";
+  import { LIST_COLORS, LIST_ICON, LIST_ICON_NAMES, colorName, iconKey, type UiList } from "../app/model";
   import { store } from "../app/store.svelte";
 
   /** Okienko z kolorem i ikoną listy (po dwukliku w jej ikonę). */
@@ -10,7 +10,7 @@
 <div class="look" role="dialog" aria-label="Kolor i ikona listy">
   <div class="grid">
     {#each LIST_COLORS as c (c)}
-      <button class="sw" class:on={l.color === c} aria-label="Kolor {c}" style:background={c} onclick={() => store.setLook(l.path, { color: c })}></button>
+      <button class="sw" class:on={l.color === c} aria-label="Kolor: {colorName(c)}" title={colorName(c)} style:background={c} onclick={() => store.setLook(l.path, { color: c })}></button>
     {/each}
   </div>
   <div class="sep"></div>
@@ -26,10 +26,10 @@
 <style>
   .scrim { position: fixed; inset: 0; z-index: 20; }
   .look { position: absolute; left: 0; top: calc(100% + 4px); z-index: 21; padding: 8px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 8px; }
-  .grid { display: grid; grid-template-columns: repeat(6, 28px); gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 28px); gap: 8px; }
   .sep { height: 0.5px; background: var(--sep); }
   .sw, .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
-  .sw.on { box-shadow: 0 0 0 2px var(--pop), 0 0 0 4px rgba(0, 0, 0, 0.25); }
+  .sw.on { box-shadow: 0 0 0 2px var(--pop), 0 0 0 4px var(--circle); }
   .ic { background: var(--fill); color: var(--text-2); }
   .ic.on { color: #fff; }
 </style>

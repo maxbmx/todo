@@ -1,6 +1,5 @@
-import { nextOccurrence } from "./recurrence";
 import { parseTask, serializeTask, type Task } from "./task";
-import type { IsoDate } from "./dates";
+import { diffDays, type IsoDate } from "./dates";
 
 export interface TodoFile {
   path: string; // np. "todo/inbox.md"
@@ -127,9 +126,8 @@ export function toggleTask(content: string, ref: TaskRef, doneOn: IsoDate): stri
       lines[index] = serializeTask({ ...task, done: false, doneDate: undefined, cancelledDate: undefined });
       return;
     }
+    // MVP: powtarzanie (🔁) zostaje w pliku, ale odhaczenie tylko oznacza wykonane.
     lines[index] = serializeTask({ ...task, done: true, doneDate: doneOn });
-    const next = nextOccurrence(task, doneOn);
-    if (next) lines.splice(index, 0, serializeTask({ ...next, blockId: undefined }));
   });
 }
 
@@ -329,4 +327,15 @@ export function reorderSections(content: string, order: string[]): string {
   for (const b of sorted) out.push("", ...b.block);
   out.push("");
   return out.join(eol);
+}
+
+/**
+ * Kosz: usuwa z pliku zadania usunięte (`- [-] … ❌ data`) co najmniej `days` dni temu.
+ * Zadania bez daty usunięcia zostają (nie wiadomo, kiedy je usunięto).
+ */
+export function purgeTrash(content: string, path: string, day: IsoDate, days = 30): string {
+  const old = tasksIn({ path, content }).filter((r) => r.task.status === "-" && r.task.cancelledDate && diffDays(r.task.cancelledDate, day) >= days);
+  let out = content;
+  for (const r of [...old].sort((a, b) => b.line - a.line)) out = deleteTask(out, r);
+  return out;
 }

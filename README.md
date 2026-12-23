@@ -10,13 +10,14 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 - **Proste MVP:** zadania z tytułem i notatkami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
 - **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Na Macu/Windows chowa się przyciskiem w lewym górnym rogu albo `⌘\`; schowany wysuwa się po najechaniu na ten przycisk.
 - **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera zadanie na jego liście, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
-- **Nowe zadanie w miejscu:** przycisk +, klawisz N albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem. Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
-- **Listy z kolorem i systemową ikoną**, jako lista albo tablica (kanban). Nowa lista powstaje w miejscu (jak nowe zadanie), nazwę zmienia się w miejscu (dwuklik w pasku bocznym, na iPhonie przytrzymanie), kolor i ikonę – dwuklikiem w ikonę listy (na iPhonie stuknięciem w ikonę w nagłówku). Kolor, ikona i widok zapisują się w nagłówku pliku.
-- **Przeciąganie jak w Trello:** karta jedzie za kursorem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, docelowa kolumna ma niebieską obwódkę, liczniki zmieniają się w trakcie, a przy krawędzi widok sam się przewija. Tak samo przenosi się sekcje (kolumny tablicy, nagłówki sekcji) i listy w pasku bocznym. Na iPhonie element podnosi przytrzymanie.
-- **Ostatnio usunięte:** usunięte zadanie (także z usuniętej listy) trafia do Inboxu jako anulowane (`- [-] … ❌ data`); można je przywrócić albo usunąć na zawsze, a całość opróżnić.
+- **Nowe zadanie w miejscu:** ⌘N, przycisk + albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem (w przeglądarce także sam klawisz N). Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
+- **Listy z kolorem i ikoną** (8 kolorów, 8 ikon), jako lista albo tablica (kanban). Nowa lista: „Nowa lista” albo ⇧⌘N, nazwę wpisuje się w miejscu. Kolejność list (przeciąganie) zapisuje się w `index.md`, „Pokaż wykonane” – w nagłówku pliku listy, więc oba są takie same na każdym urządzeniu.
+- **Przeciąganie:** karta jedzie za kursorem z lekkim obrotem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, a cel ma niebieską obwódkę. Bez przeciągania: „Przenieś do…” w szczegółach zadania i ⌘↑ / ⌘↓.
+- **Ostatnio usunięte:** usunięte zadanie zostaje w swoim pliku jako anulowane (`- [-] … ❌ data`) i wraca na to samo miejsce po „Przywróć”. Usunięta lista dostaje w nagłówku `deleted: data` i wraca razem z przywróconym zadaniem. Po 30 dniach usunięte zadania są czyszczone; „Opróżnij” usuwa je od razu.
 - **Wykonane zadanie** zostaje na liście 4 s, potem znika (gdy wykonane są ukryte).
 - **Stany zadania** według jednej specyfikacji: najechanie, zaznaczenie (to samo tło w wierszu i na karcie), edycja w miejscu, przeciąganie z lekkim obrotem karty, cel upuszczenia z niebieską obwódką, fokus klawiatury i znak ⚠, gdy zmiana nie zapisała się w pliku. Kolory, grubości i czasy pochodzą z jednej tabeli tokenów (`src/ui/styles.css`).
-- **Jasny i ciemny motyw** według ustawienia systemu.
+- **Jasny i ciemny motyw:** jak system albo wybrany w Ustawieniach.
+- **Opis zadania w Markdown:** w szczegółach sformatowany podgląd (pogrubienie, listy, linki); kliknięcie przełącza na edycję. Linki otwierają się w przeglądarce, HTML nie jest wykonywany.
 - **Nowy folder** bez żadnej listy dostaje na start trzy listy: Dom, Praca i Hobby.
 - **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu. Zadanie upuszczone na listę w pasku bocznym przenosi się do niej.
 - **Edycja w miejscu:** dwuklik na tytule zadania, kliknięcie w nazwę listy lub sekcji.
@@ -58,6 +59,7 @@ vault/                         ← folder wybrany w aplikacji, np. vault Obsidia
 ├── …                          ← pozostałe notatki (bez zmian)
 └── todo/                      ← folder z listami
     ├── inbox.md               ← Inbox
+    ├── index.md               ← kolejność list (linki do plików)
     ├── dom.md                 ← lista „Dom”
     └── praca.md               ← lista „Praca”
 ```
@@ -70,8 +72,10 @@ Jeden plik `.md` = jedna lista. Nazwa pliku to tylko identyfikator, a nazwę lis
 praca.md
 ├── ---                        ← nagłówek YAML: wygląd listy
 │   ├── color: "#007aff"       ← kolor listy
-│   ├── icon: list             ← ikona: list, home, briefcase, cart, plane, target, book, heart, star, gift, bulb, flag
-│   └── view: board            ← tablica (bez tego klucza: zwykła lista)
+│   ├── icon: list             ← ikona: list, home, briefcase, cart, book, star, heart, flag
+│   ├── view: board            ← tablica (bez tego klucza: zwykła lista)
+│   ├── show_completed: true   ← pokazuj wykonane
+│   └── deleted: 2026-12-23    ← lista w „Ostatnio usuniętych”
 │   ---
 ├── # Praca                    ← nazwa listy
 ├── - [ ] …                    ← zadania bez sekcji (pierwsza kolumna tablicy „Bez sekcji”)
@@ -85,7 +89,7 @@ praca.md
 
 Kolejność zadań i sekcji w pliku to kolejność w aplikacji: przeciągnięcie zadania przenosi jego linię (razem z notatkami), a przeciągnięcie sekcji – cały jej blok. Kolejność list w pasku bocznym zapamiętują ustawienia aplikacji (pliki zostają bez zmian).
 
-Usunięte zadania lądują w `inbox.md` jako anulowane, np. `- [-] Stare zadanie ❌ 2026-12-23` – w Obsidianie widać je jako anulowane, w aplikacji w „Ostatnio usuniętych”.
+Usunięte zadania zostają w swoim pliku jako anulowane, np. `- [-] Stare zadanie ❌ 2026-12-23` – w Obsidianie widać je jako anulowane, w aplikacji w „Ostatnio usuniętych”. Po 30 dniach aplikacja je usuwa z pliku.
 
 ### Przykład
 
@@ -111,16 +115,12 @@ view: board
 | --- | --- |
 | `- [ ]` / `- [x]` / `- [-]` / `- [/]` | do zrobienia / zrobione / anulowane (Ostatnio usunięte) / w toku |
 | `❌ RRRR-MM-DD` | kiedy zadanie usunięto (anulowano) |
-| `⏳ RRRR-MM-DD` | kiedy się tym zająć |
-| `📅 RRRR-MM-DD` | termin |
-| `🛫 RRRR-MM-DD` | nie pokazuj przed |
-| `⏰ GG:MM` | przypomnienie w dniu `⏳` (lub `📅`) |
-| `🔺 ⏫ 🔼 🔽 ⏬` | priorytet z Obsidiana – aplikacja go nie pokazuje, ale zostawia w pliku |
-| `🔁 every week` | powtarzanie (`every [N] day/week/month/year`, `every weekday`) |
+| `📅 ⏳ 🛫 ⏰ 🔁`, priorytety | pola Obsidian Tasks – aplikacja (MVP) ich nie pokazuje, ale zostawia w pliku bez zmian |
 | `## Nazwa` | sekcja listy (kolumna na tablicy) |
-| `#tag` | tag (w aplikacji pokazywany osobno) |
+| `#tag` | tag – zostaje w pliku, w aplikacji niewidoczny |
 | wcięte linie pod zadaniem | notatki zadania |
-| `color`, `icon`, `view` w nagłówku YAML | kolor i ikona listy, `view: board` = tablica |
+| `color`, `icon`, `view`, `show_completed`, `deleted` w nagłówku YAML | wygląd listy, tablica, pokazywanie wykonanych, lista w koszu |
+| `index.md` | kolejność list: `- [Dom](dom.md)` w kolejnych liniach |
 
 Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), nieznane statusy, identyfikatory bloków (`^abc`), końce linii (CRLF/LF), notatki i inne linie pliku. Zadania w blokach kodu są pomijane.
 
@@ -128,12 +128,13 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 
 | Skrót | Działanie |
 | --- | --- |
-| `N` | nowe zadanie |
+| `⌘N` | nowe zadanie (w przeglądarce także `N`) |
+| `⇧⌘N` | nowa lista |
 | `⌘K`, `/` | szukaj |
 | `⌘\` | pokaż / ukryj pasek boczny |
 | `↑` `↓` | poprzednie / następne zadanie |
 | `Enter` | edytuj tytuł w szczegółach |
-| `Spacja`, `⌘K` | wykonane |
+| `Spacja` | wykonane |
 | `Delete` | usuń (z potwierdzeniem) |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
@@ -142,6 +143,10 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `⌘⇧Spacja` | szybkie dodawanie do Inboxu z dowolnego miejsca (globalnie) |
 
 Na Windows zamiast `⌘` jest `Ctrl`.
+
+## Specyfikacja (Spec Kit)
+
+Projekt jest prowadzony według specyfikacji (GitHub Spec Kit): zasady w `.specify/memory/constitution.md`, specyfikacja, plan i zadania w `specs/001-mvp/`. Instrukcje dla agentów AI są w `AGENTS.md`, a kroki Spec Kit jako umiejętności w `.agents/skills/`.
 
 ## Rozwój
 
@@ -162,10 +167,10 @@ Testy aplikacji uruchamiają się na GitHubie przy każdej zmianie: Safari (WebK
 ### Struktura
 
 ```
-src/core/       format zadań (Obsidian Tasks), sekcje, nagłówek listy, daty, powtarzanie, scalanie
+src/core/       format zadań (Obsidian Tasks), sekcje, nagłówek listy, indeks list, kosz, podgląd Markdown, scalanie
 src/vault/      dostęp do folderu vaulta: komputer (Tauri), przeglądarka (File System Access), przykładowy
 src/app/        stan aplikacji, historia cofania, widoki, przeciąganie
-src/platform/   magazyn ustawień, powiadomienia, skrót globalny, wykrywanie platformy
+src/platform/   magazyn ustawień, skrót globalny, otwieranie linków, wykrywanie platformy
 src/ui/         komponenty Svelte i style (tokeny Apple HIG, te same na Macu i iPhonie)
 src-tauri/      powłoka natywna i uprawnienia
 tests/          testy jednostkowe
@@ -179,4 +184,4 @@ Zobacz [SECURITY.md](SECURITY.md).
 ## Ograniczenia
 
 - Wersja webowa potrzebuje Chrome lub Edge; Safari nie daje stronom dostępu do folderów.
-- Obsługiwany podzbiór reguł powtarzania: `every [N] day/week/month/year`, `every weekday`. Inne reguły zostają w pliku bez zmian.
+- Pola dat, przypomnień i powtarzania z Obsidiana są zachowywane, ale aplikacja (MVP) ich nie obsługuje; odhaczenie zadania z `🔁` tylko oznacza je jako wykonane.

@@ -54,11 +54,7 @@
   {@const lifted = g.kind === "section" && reo.isDragged("sections", g.section ?? "")}
   <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" ? g.section : undefined}
     style:transform={lifted ? `translateY(${reo.offset}px)` : undefined}>
-    {#if g.kind === "day"}
-      <h2 class="day"><span class="num">{g.num}</span><span class="grow">{g.title}</span>
-        <button class="ibtn" aria-label="Dodaj zadanie na ten dzień" title="Dodaj zadanie na ten dzień" onclick={() => addIn(g)}><Icon name="plus" size={14} /></button>
-      </h2>
-    {:else if g.kind === "header"}
+    {#if g.kind === "header"}
       <h2 class="hdr" class:danger={g.danger}>{g.title}</h2>
     {:else if g.kind === "section"}
       <h2 class="hdr sec" onpointerdown={(e) => secDown(e, g)}>
@@ -94,12 +90,8 @@
   .secmenu .danger { color: var(--red); }
   .scrim { position: fixed; inset: 0; z-index: 19; }
   .hdr.danger { color: var(--red); }
-  .day { align-items: baseline; gap: 8px; margin-top: 22px; font-size: 14px; color: var(--text); }
-  .num { font-size: 24px; font-weight: 700; }
   .grow { flex: 1; min-width: 0; }
   .sec input { font-weight: 600; }
   :global(.phone) h2 { font-size: 17px; line-height: 24px; box-shadow: none; }
-  :global(.phone) .day { font-size: 17px; }
-  :global(.phone) .num { font-size: 26px; }
   :global(.phone) .group { margin: 0; padding: 0; }
 </style>

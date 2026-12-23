@@ -131,3 +131,31 @@ describe("reorderSections", () => {
     expect(reorderSections(md, ["B", "A"])).toBe("# X\r\n\r\n## B\r\n- [ ] b\r\n\r\n## A\r\n- [ ] a\r\n");
   });
 });
+
+describe("kosz: czyszczenie po 30 dniach", () => {
+  it("usuwa tylko zadania usunięte co najmniej 30 dni temu", async () => {
+    const { purgeTrash } = await import("../src/core/document");
+    const src = "# Dom\n\n- [-] Stare ❌ 2026-11-20\n    notatka\n- [-] Świeże ❌ 2026-11-25\n- [-] Bez daty\n- [ ] Zwykłe\n";
+    const out = purgeTrash(src, "todo/dom.md", "2026-12-24");
+    expect(out).not.toContain("Stare");
+    expect(out).not.toContain("notatka");
+    expect(out).toContain("Świeże");
+    expect(out).toContain("Bez daty");
+    expect(out).toContain("Zwykłe");
+    expect(purgeTrash(src, "todo/dom.md", "2026-12-19")).toBe(src);
+  });
+});
+
+describe("round-trip pól, których MVP nie pokazuje", () => {
+  it("odhaczenie zachowuje datę, tag, powtarzanie i przypomnienie", async () => {
+    const { toggleTask } = await import("../src/core/document");
+    const src = "# Dom\n\n- [ ] Podlać kwiaty #dom 🔁 every week ⏰ 09:00 📅 2026-12-20\n";
+    const ref = tasksIn({ path: "a.md", content: src })[0]!;
+    const out = toggleTask(src, ref, "2026-12-23");
+    expect(out).toContain("#dom");
+    expect(out).toContain("🔁 every week");
+    expect(out).toContain("📅 2026-12-20");
+    expect(out).toContain("✅ 2026-12-23");
+    expect(out.match(/Podlać/g)?.length).toBe(1);
+  });
+});

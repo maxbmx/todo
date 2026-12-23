@@ -3,6 +3,7 @@
   import type { UiTask } from "../app/model";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
+  import { plainText } from "../core/markdown";
 
   /**
    * Zadanie na liście (card = karta na tablicy). Kliknięcie: szczegóły, dwuklik: edycja tytułu w miejscu,
@@ -59,7 +60,6 @@
     }
     lastClick = now;
     store.selected = t.id;
-    store.composer = null;
   }
   function down(e: PointerEvent) {
     sx = e.clientX;
@@ -150,7 +150,7 @@
       {:else}
         <span class="title" class:done={t.done || t.deleted} class:strike={t.done && !t.deleted} ondblclick={(e) => { e.stopPropagation(); if (!t.deleted) startEdit(); }} role="presentation">{t.title}</span>
       {/if}
-      {#if t.notes && !card}<span class="notes ellipsis">{t.notes}</span>{/if}
+      {#if t.notes && !card}<span class="notes ellipsis">{plainText(t.notes)}</span>{/if}
       {#if meta}<span class="meta">{meta}</span>{/if}
     </div>
     {#if attention}

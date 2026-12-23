@@ -38,7 +38,7 @@
   const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
-    ["Nowe zadanie", "N"], ["Szukaj", `${mod}K  /`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj", "Enter"],
+    ["Nowe zadanie", isDesktop(store.platform) ? `${mod}N` : `${mod}N  N`], ["Nowa lista", `⇧${mod}N`], ["Szukaj", `${mod}K  /`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj", "Enter"],
     ["Wykonane", "Spacja"], ["Usuń", "Delete"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
     ["Ustawienia", `${mod},`], ["Pasek boczny", `${mod}\\`],
     ...(isDesktop(store.platform) ? [["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")]] : []),

@@ -16,7 +16,7 @@
   let lastClick = { key: "", at: 0 };
   const cols = $derived(reo.arrange("sections", groups, (g) => (g.section ? g.section : `#${g.key}`)));
   const dragTask = $derived(dnd.drag ? store.task(dnd.drag.id) : undefined);
-  /** Licznik kolumny zmienia się już w trakcie przeciągania, jak w Trello. */
+  /** Licznik kolumny zmienia się już w trakcie przeciągania. */
   function count(g: Group): number {
     const left = g.items.filter((t) => !t.done && t.id !== dnd.drag?.id).length;
     return left + (dragTask && !dragTask.done && dnd.isOver(g.key) ? 1 : 0);
@@ -97,7 +97,7 @@
   .board { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
   .board.dragging { scroll-snap-type: none; }
   .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
-  /* Kolumna docelowa: niebieska obwódka, jak w Trello. */
+  /* Kolumna docelowa: niebieska obwódka. */
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-tilt) ease-out; }
   @keyframes coltilt { from { rotate: 0deg; } }

@@ -8,7 +8,7 @@
   "permissions": [
     "core:default",
     "store:default",
-    "notification:default",
+    "opener:allow-open-url",
     "os:default",
     "dialog:allow-open",
     "fs:allow-exists",

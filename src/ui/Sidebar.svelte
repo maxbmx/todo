@@ -54,7 +54,7 @@
     </button>
   {/if}
   <div class="foot">
-    <button class="btn link small" onclick={() => (store.newList = true)}><Icon name="plus" size={16} />Nowa lista</button>
+    <button class="btn link small" title="Nowa lista (⇧⌘N)" onclick={() => (store.newList = true)}><Icon name="plus" size={16} />Nowa lista</button>
     <span class="grow"></span>
     <button class="ibtn" aria-label="Ustawienia" title="Ustawienia (⌘,)" onclick={() => (store.settingsOpen = true)}><Icon name="gear" size={16} /></button>
   </div>

@@ -61,6 +61,8 @@ test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
   await page.getByText("Oferta dla klienta").click();
   const ttl = page.getByRole("textbox", { name: "Tytuł", exact: true });
   await ttl.fill("Oferta dla klienta – wersja 2");
+  // opis z treścią pokazuje podgląd Markdown; klik przełącza na edycję
+  await page.getByRole("button", { name: "Notatki (kliknij, aby edytować)" }).click();
   await page.getByRole("textbox", { name: "Notatki" }).fill("Do piątku");
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Praca › Sprzedaż");
   await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
@@ -87,8 +89,9 @@ test("usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżni
   await openList(page, /^Ostatnio usunięte/);
   await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
   await page.getByText("Wymienić żarówkę w garderobie").click();
-  await page.getByRole("button", { name: "Przywróć do Inboxu" }).click();
-  await openList(page, /^Inbox/);
+  await page.getByRole("button", { name: "Przywróć", exact: true }).click();
+  // wraca na swoje miejsce: lista Dom
+  await openList(page, /^Dom/);
   await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
   await page.getByText("Wymienić żarówkę w garderobie").click();
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
@@ -299,4 +302,97 @@ test("ciemny motyw: tło i karta z tokenów", async ({ browser }) => {
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bg).toBe("rgb(28, 28, 30)");
   await ctx.close();
+});
+
+test("⌘N dodaje zadanie na liście, ⌘⇧N tworzy nową listę", async ({ page }) => {
+  test.skip(isPhone(page), "skróty klawiszowe na Macu/Windows");
+  await start(page);
+  await openList(page, /^Dom/);
+  await page.locator("main").click({ position: { x: 400, y: 400 } });
+  await page.keyboard.press("Control+n");
+  const input = page.getByRole("textbox", { name: "Tytuł nowego zadania" });
+  await expect(input).toBeFocused();
+  await input.fill("Zadanie ze skrótu");
+  await input.press("Enter");
+  await input.press("Escape");
+  await expect(page.locator(".task", { hasText: "Zadanie ze skrótu" })).toBeVisible();
+  await page.keyboard.press("Control+Shift+N");
+  const name = page.getByRole("textbox", { name: "Nazwa nowej listy" });
+  await expect(name).toBeFocused();
+  await name.fill("Zakupy świąteczne");
+  await name.press("Enter");
+  await expect(page.getByRole("heading", { name: "Zakupy świąteczne" }).or(page.getByRole("textbox", { name: "Nazwa listy" }))).toBeVisible();
+});
+
+test("Przenieś do… przenosi zadanie z opisem do innej listy i sekcji", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  await page.getByText("Raport tygodniowy").click();
+  await page.getByRole("combobox", { name: "Przenieś do…" }).selectOption({ label: "Dom" });
+  await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Dom");
+  await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
+  await openList(page, /^Dom/);
+  await expect(page.locator(".task", { hasText: "Raport tygodniowy" })).toContainText("Co tydzień w piątek");
+});
+
+test("opis w Markdown: pogrubienie i link w podglądzie, HTML nie działa", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  await page.getByText("Kupić ręcznik papierowy").click();
+  const notes = page.getByRole("textbox", { name: "Notatki" });
+  await notes.fill("**Ważne** <b>x</b> [sklep](https://example.com)");
+  await notes.blur();
+  const preview = page.getByRole("button", { name: "Notatki (kliknij, aby edytować)" });
+  await expect(preview.locator("strong")).toHaveText("Ważne");
+  await expect(preview.locator("a")).toHaveAttribute("href", "https://example.com");
+  await expect(preview.locator("b")).toHaveCount(0);
+});
+
+test("usunięcie listy i przywrócenie jej zadania przywraca listę", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Hobby/);
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Usuń listę…" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Usuń listę" }).click();
+  if (isPhone(page) && (await page.getByRole("button", { name: "Listy" }).isVisible())) await page.getByRole("button", { name: "Listy" }).click();
+  await expect(page.getByRole("button", { name: /^Hobby/ })).toHaveCount(0);
+  await openList(page, /^Ostatnio usunięte/);
+  await page.getByText("Przegląd roweru przed sezonem").click();
+  await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("z listy Hobby");
+  await page.getByRole("button", { name: "Przywróć", exact: true }).click();
+  await openList(page, /^Hobby/);
+  await expect(page.locator(".task", { hasText: "Przegląd roweru przed sezonem" })).toBeVisible();
+});
+
+test("„Pokaż wykonane” zostaje po zmianie listy", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Pokaż wykonane/ }).click();
+  await expect(page.locator(".task", { hasText: "Nowa umowa wysłana" })).toBeVisible();
+  await openList(page, /^Dom/);
+  await openList(page, /^Praca/);
+  await expect(page.locator(".task", { hasText: "Nowa umowa wysłana" })).toBeVisible();
+});
+
+test("motyw z Ustawień: Ciemny zostaje po przeładowaniu", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: "Ustawienia" }).first().click();
+  await page.getByRole("radio", { name: "Ciemny" }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(28, 28, 30)");
+  await page.reload();
+  await expect(page.locator(".app")).toBeVisible();
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(28, 28, 30)");
+});
+
+test("wybór koloru i ikony: 8 kolorów i 8 ikon", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  const badge = page.getByRole("button", { name: "Zmień kolor i ikonę" });
+  if (isPhone(page)) await badge.click();
+  else await badge.dblclick();
+  const dlg = page.getByRole("dialog", { name: "Kolor i ikona listy" });
+  await expect(dlg.getByRole("button", { name: /^Kolor: / })).toHaveCount(8);
+  await expect(dlg.locator(".ic")).toHaveCount(8);
 });

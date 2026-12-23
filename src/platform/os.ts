@@ -11,3 +11,12 @@ export async function platformKind(): Promise<PlatformKind> {
 
 export const isMobile = (p: PlatformKind) => p === "ios" || p === "android";
 export const isDesktop = (p: PlatformKind) => p === "macos" || p === "windows" || p === "linux";
+
+/** Otwiera link poza aplikacją: w przeglądarce systemowej (Tauri) albo w nowej karcie. Tylko http(s) i mailto. */
+export async function openExternal(url: string): Promise<void> {
+  if (!/^(https?:\/\/|mailto:)/i.test(url)) return;
+  if (isTauri()) {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    await openUrl(url);
+  } else window.open(url, "_blank", "noopener,noreferrer");
+}

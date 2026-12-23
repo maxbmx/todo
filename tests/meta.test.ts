@@ -43,3 +43,17 @@ describe("tagi", () => {
     expect(joinTags("Sam tytuł", "")).toBe("Sam tytuł");
   });
 });
+
+describe("frontmatter: show_completed i deleted", () => {
+  it("zapis i odczyt, nieznane klucze zostają", async () => {
+    const { readMeta, writeMeta } = await import("../src/core/meta");
+    const src = "---\ntags: projekt\n---\n# Dom\n";
+    const a = writeMeta(src, { showCompleted: true, deleted: "2026-12-23" });
+    expect(a).toContain("show_completed: true");
+    expect(a).toContain("deleted: 2026-12-23");
+    expect(a).toContain("tags: projekt");
+    expect(readMeta(a)).toMatchObject({ showCompleted: true, deleted: "2026-12-23" });
+    const b = writeMeta(a, { showCompleted: false, deleted: undefined });
+    expect(b).toBe(src);
+  });
+});

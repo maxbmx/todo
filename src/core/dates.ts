@@ -24,29 +24,7 @@ export function today(now: Date = new Date()): IsoDate {
   return toIso(now);
 }
 
-export function addDays(value: IsoDate, days: number): IsoDate {
-  const date = fromIso(value);
-  date.setDate(date.getDate() + days);
-  return toIso(date);
-}
-
-/** Dodaje miesiące; 31 stycznia + 1 miesiąc = ostatni dzień lutego. */
-export function addMonths(value: IsoDate, months: number): IsoDate {
-  const date = fromIso(value);
-  const day = date.getDate();
-  date.setDate(1);
-  date.setMonth(date.getMonth() + months);
-  const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
-  date.setDate(Math.min(day, lastDay));
-  return toIso(date);
-}
-
 export function diffDays(from: IsoDate, to: IsoDate): number {
   const ms = fromIso(to).getTime() - fromIso(from).getTime();
   return Math.round(ms / 86_400_000);
-}
-
-/** 0 = niedziela ... 6 = sobota */
-export function weekday(value: IsoDate): number {
-  return fromIso(value).getDay();
 }

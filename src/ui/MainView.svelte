@@ -1,6 +1,5 @@
 <script lang="ts">
   import { groupsFor } from "../app/groups";
-  import { SMART } from "../app/model";
   import { store } from "../app/store.svelte";
   import Badge from "./Badge.svelte";
   import Board from "./Board.svelte";
@@ -12,17 +11,16 @@
   let { phone = false }: { phone?: boolean } = $props();
 
   const list = $derived(store.currentList());
-  const smart = $derived(SMART.find((s) => s.id === store.view));
   const board = $derived(store.isList && list?.view === "board");
   const groups = $derived(groupsFor(store, board));
   const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
   const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
   const compact = $derived(!!store.selected && !phone);
-  const title = $derived(list?.name ?? smart?.label ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
+  const title = $derived(list?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
   const empty = $derived(
     !groups.some((g) => g.items.length) && !board
-      ? ({ today: "Na dziś nic nie zostało.", upcoming: "Brak zaplanowanych zadań.", anytime: "Brak zadań bez daty.", done: "Brak wykonanych zadań.", trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
+      ? ({ trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
           (store.inline ? "" : phone ? "Brak zadań. Stuknij dwa razy, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
       : "",
   );
@@ -80,8 +78,8 @@
     {:else}
       {#if trash}
         <Icon name="trash" size={32} stroke="var(--muted)" />
-      {:else if smart || list}
-        <Icon name={smart?.id ?? "inbox"} size={32} stroke={smart?.id === "today" ? "none" : (smart?.color ?? "var(--accent)")} fill={smart?.id === "today" ? smart.color : "none"} />
+      {:else if list}
+        <Icon name="inbox" size={32} stroke="var(--accent)" />
       {:else}
         <Icon name="search" size={32} stroke="var(--muted)" />
       {/if}
@@ -98,12 +96,12 @@
       <button class="ibtn tall" aria-label="Więcej" title="Więcej" onclick={() => (menu = !menu)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg></button>
     {/if}
     {#if canAdd && !phone}
-      <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (N)" onclick={addHere}><Icon name="plus" size={16} /></button>
+      <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (⌘N)" onclick={addHere}><Icon name="plus" size={16} /></button>
     {/if}
     {#if menu}
       <div class="scrim" role="presentation" onclick={() => (menu = false)}></div>
       <div class="menu listmenu" role="menu">
-        <button role="menuitem" onclick={() => { store.showDone = !store.showDone; menu = false; }}>{store.showDone ? "Ukryj wykonane zadania" : `Pokaż wykonane zadania${doneCount ? ` (${doneCount})` : ""}`}</button>
+        <button role="menuitem" onclick={() => { void store.toggleShowDone(); menu = false; }}>{store.showDone ? "Ukryj wykonane zadania" : `Pokaż wykonane zadania${doneCount ? ` (${doneCount})` : ""}`}</button>
         {#if phone}
           <button role="menuitem" onclick={() => { setView(!board); menu = false; }}>{board ? "Pokaż jako listę" : "Pokaż jako tablicę"}</button>
         {/if}

@@ -30,7 +30,21 @@
     return () => mq.removeEventListener("change", on);
   });
 
+  // Motyw z Ustawień: „Jak system” albo wymuszony jasny / ciemny.
+  $effect(() => {
+    const t = store.settings.theme ?? "system";
+    if (t === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+  });
+
   const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
+  /** Nowe zadanie: na aktywnej liście (pierwsza sekcja na tablicy bez „Bez sekcji”), poza listą – w Inboxie. */
+  function newTask() {
+    if (!store.isList) store.go("inbox");
+    const secs = store.currentPath ? store.sectionsOf(store.currentPath) : [];
+    const board = store.currentList()?.view === "board";
+    store.openInline(!board || secs.includes("") || !secs.length ? "" : (secs[0] ?? ""));
+  }
 
   function onKey(e: KeyboardEvent) {
     if (!store.vault || !store.welcomeDone) return;
@@ -43,6 +57,16 @@
     if (mod(e) && (e.key === "y" || e.key === "Y") && !typing) {
       e.preventDefault();
       return void store.redo();
+    }
+    if (mod(e) && (e.key === "n" || e.key === "N") && !store.settingsOpen && !store.confirm) {
+      e.preventDefault();
+      if (e.shiftKey) {
+        if (phone) store.phoneScreen = "home";
+        store.newList = true;
+        return;
+      }
+      store.searchOpen = false;
+      return newTask();
     }
     if (mod(e) && e.key === ",") {
       e.preventDefault();
@@ -79,11 +103,10 @@
       e.preventDefault();
       return focusSearch();
     }
-    if ((k === "n" || k === "N") && !mod(e) && store.isList) {
+    // W przeglądarce ⌘N / ⌘⇧N należą do przeglądarki, więc tam działa też sam klawisz N.
+    if ((k === "n" || k === "N") && !mod(e) && !e.shiftKey && !isDesktop(store.platform)) {
       e.preventDefault();
-      const secs = store.currentPath ? store.sectionsOf(store.currentPath) : [];
-      const board = store.currentList()?.view === "board";
-      return store.openInline(!board || secs.includes("") || !secs.length ? "" : (secs[0] ?? ""));
+      return newTask();
     }
     const board = store.isList && store.currentList()?.view === "board";
     const groups = groupsFor(store, board);
@@ -105,7 +128,6 @@
       const i = flat.indexOf(store.selected ?? "");
       const n = i < 0 ? (k === "ArrowDown" ? 0 : flat.length - 1) : Math.max(0, Math.min(flat.length - 1, i + (k === "ArrowDown" ? 1 : -1)));
       store.selected = flat[n] ?? null;
-      store.composer = null;
       return;
     }
     const id = store.selected;

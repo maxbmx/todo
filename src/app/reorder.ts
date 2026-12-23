@@ -1,5 +1,5 @@
 /**
- * Zmiana kolejności przeciąganiem, jak w Trello: przeciągany element jedzie za wskaźnikiem,
+ * Zmiana kolejności przeciąganiem: przeciągany element jedzie za wskaźnikiem,
  * a pozostałe płynnie się rozsuwają (animacja FLIP). Używane dla list w pasku bocznym,
  * nagłówków sekcji i kolumn tablicy. Myszą start po przesunięciu o kilka pikseli,
  * palcem po przytrzymaniu (wcześniejszy ruch to zwykłe przewijanie).
