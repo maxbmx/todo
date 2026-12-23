@@ -29,6 +29,8 @@ export interface Settings {
   recent: SavedVault[];
   /** Kolejność list w pasku bocznym (ścieżki); nowe listy na końcu. */
   listOrder: string[];
+  /** Pasek boczny schowany (Mac/Windows, ⌘\). */
+  sidebarHidden?: boolean;
 }
 
 // Jak w projekcie: na pasku bocznym Inbox i własne listy; listy inteligentne można włączyć w Ustawieniach.
@@ -72,6 +74,8 @@ class Store {
   platform = $state<PlatformKind>("web");
   day = $state<IsoDate>(today());
   saving = $state(false);
+  /** Ostatni zapis do plików się nie udał (zmiany czekają w aplikacji). */
+  saveError = $state(false);
 
   // ---- interfejs ----
   view = $state<ViewId>("inbox");
@@ -97,6 +101,12 @@ class Store {
   settingsOpen = $state(false);
   shortcutsOpen = $state(false);
   phoneScreen = $state<"home" | "list">("home");
+  /** Okno wyszukiwania (⌘K) na Macu: tekst i zaznaczony wynik. */
+  searchOpen = $state(false);
+  sq = $state("");
+  sqi = $state(0);
+  /** Schowany pasek boczny wysunięty tymczasowo po najechaniu. */
+  sbPeek = $state(false);
 
   // ---- pochodne ----
   inboxPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}inbox.md`);
@@ -317,12 +327,20 @@ class Store {
         await this.vault.write(p, content);
         this.known[p] = content;
       }
-      this.error = "";
-    } catch (err) {
-      this.error = `Nie udało się zapisać: ${err instanceof Error ? err.message : String(err)}`;
+      this.saveError = false;
+    } catch {
+      // Zmiany zostają w aplikacji; pasek nad listą pozwala spróbować ponownie.
+      this.saveError = true;
     } finally {
       this.saving = false;
     }
+  }
+
+  /** Ponawia zapis wszystkich plików, które różnią się od tego, co jest na dysku. */
+  retrySave(): Promise<void> {
+    const paths = [...new Set([...Object.keys(this.files), ...Object.keys(this.known)])].filter((p) => this.files[p] !== this.known[p]);
+    this.queue = this.queue.then(() => this.persist(paths)).catch(() => undefined);
+    return this.queue;
   }
 
   async undo(): Promise<void> {
@@ -420,6 +438,42 @@ class Store {
     this.inline = null;
     this.showDone = false;
     this.phoneScreen = "list";
+  }
+
+  /** Wyniki okna wyszukiwania: tytuł, notatki i nazwa listy, bez polskich znaków i wielkości liter. */
+  get sqHits(): UiTask[] {
+    const q = fold(this.sq.trim());
+    if (!q) return [];
+    return this.tasks.filter((t) => fold(`${t.title} ${t.notes} ${t.tags.join(" ")} ${this.listOf(t.path)?.name ?? ""}`).includes(q)).slice(0, 20);
+  }
+
+  openSearch(): void {
+    this.searchOpen = true;
+    this.sq = "";
+    this.sqi = 0;
+    queueMicrotask(() => requestAnimationFrame(() => document.querySelector<HTMLInputElement>("[data-search-input]")?.focus()));
+  }
+
+  closeSearch(): void {
+    this.searchOpen = false;
+    this.sq = "";
+  }
+
+  /** Otwiera wynik: jego listę i szczegóły zadania (wykonane – z włączonym pokazywaniem wykonanych). */
+  openHit(t: UiTask | undefined): void {
+    if (!t) return;
+    this.closeSearch();
+    this.go(t.path === this.inboxPath ? "inbox" : t.path);
+    if (t.done) this.showDone = true;
+    this.selected = t.id;
+    // Znalezione zadanie może być poza ekranem (np. w dalszej kolumnie tablicy).
+    queueMicrotask(() => requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(t.id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })));
+  }
+
+  toggleSidebar(): void {
+    this.sbPeek = false;
+    this.settings.sidebarHidden = !this.settings.sidebarHidden;
+    void this.saveSettings();
   }
 
   search(q: string): void {

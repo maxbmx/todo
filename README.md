@@ -8,7 +8,8 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 
 - **Vault jak w Obsidianie:** „Otwórz folder vaulta…”, potem wybór folderu z listami (domyślnie `todo`). Każdy plik `.md` to jedna lista.
 - **Proste MVP:** zadania z tytułem i notatkami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
-- **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
+- **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Na Macu/Windows chowa się przyciskiem w lewym górnym rogu albo `⌘\`; schowany wysuwa się po najechaniu na ten przycisk.
+- **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera zadanie na jego liście, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
 - **Nowe zadanie w miejscu:** przycisk +, klawisz N albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem. Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
 - **Listy z kolorem i systemową ikoną**, jako lista albo tablica (kanban). Nowa lista powstaje w miejscu (jak nowe zadanie), nazwę zmienia się w miejscu (dwuklik w pasku bocznym, na iPhonie przytrzymanie), kolor i ikonę – dwuklikiem w ikonę listy (na iPhonie stuknięciem w ikonę w nagłówku). Kolor, ikona i widok zapisują się w nagłówku pliku.
 - **Przeciąganie jak w Trello:** karta jedzie za kursorem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, docelowa kolumna ma niebieską obwódkę, liczniki zmieniają się w trakcie, a przy krawędzi widok sam się przewija. Tak samo przenosi się sekcje (kolumny tablicy, nagłówki sekcji) i listy w pasku bocznym. Na iPhonie element podnosi przytrzymanie.
@@ -125,7 +126,8 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | Skrót | Działanie |
 | --- | --- |
 | `N` | nowe zadanie |
-| `/`, `⌘F` | szukaj |
+| `⌘K`, `/` | szukaj |
+| `⌘\` | pokaż / ukryj pasek boczny |
 | `↑` `↓` | poprzednie / następne zadanie |
 | `Enter` | edytuj tytuł w szczegółach |
 | `Spacja`, `⌘K` | wykonane |

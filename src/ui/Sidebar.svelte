@@ -11,14 +11,30 @@
    * Ostatnio usunięte i stopka z nową listą i ustawieniami.
    */
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
+  const hidden = $derived(!!store.settings.sidebarHidden);
+  let inNav = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Schowany pasek wysuwa się po najechaniu na przycisk i znika po opuszczeniu – ale nie w trakcie przeciągania ani edycji.
+  const busy = () => !!dnd.drag || !!reo.kind || !!store.renaming || store.newList || !!document.activeElement?.closest(".side input");
+  const leaveSoon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!inNav && store.sbPeek && !busy()) store.sbPeek = false;
+      else if (store.sbPeek && busy()) leaveSoon();
+    }, 200);
+  };
+  const label = $derived(hidden ? "Pokaż pasek boczny" : "Ukryj pasek boczny");
 </script>
 
-<nav class="side" aria-label="Listy">
-  <label class="search">
-    <Icon name="search" size={16} />
-    <input placeholder="Szukaj" aria-label="Szukaj" autocomplete="off" value={store.query} oninput={(e) => store.search((e.target as HTMLInputElement).value)} />
-    {#if store.query}<button class="clear" aria-label="Wyczyść" onclick={() => store.search("")}>×</button>{/if}
-  </label>
+<button class="sbt hov" aria-label={label} title={`${label} (⌘\\)`} onclick={() => { clearTimeout(timer); store.toggleSidebar(); }} onpointerenter={() => { if (hidden) { clearTimeout(timer); store.sbPeek = true; } }} onpointerleave={leaveSoon}><Icon name="sidebar" size={20} /></button>
+
+{#if !hidden || store.sbPeek}
+<nav class="side" class:peek={hidden} aria-label="Listy" onpointerenter={() => { inNav = true; clearTimeout(timer); }} onpointerleave={() => { inNav = false; if (store.sbPeek) leaveSoon(); }}>
+  <button class="nav" title="Szukaj (⌘K)" onclick={() => store.openSearch()}>
+    <Icon name="search" size={20} />
+    <span class="grow">Szukaj</span>
+    <kbd>⌘K</kbd>
+  </button>
   <button class="nav" class:active={store.view === "inbox"} class:drop={dnd.drag && dnd.target.list === store.inboxPath} data-list={store.inboxPath} onclick={() => store.go("inbox")}>
     <Icon name="inbox" size={20} stroke="#007aff" />
     <span class="grow">Inbox</span>
@@ -43,12 +59,15 @@
     <button class="ibtn" aria-label="Ustawienia" title="Ustawienia (⌘,)" onclick={() => (store.settingsOpen = true)}><Icon name="gear" size={16} /></button>
   </div>
 </nav>
+{/if}
 
 <style>
   .side { flex: 0 0 240px; width: 240px; min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 #d8d8de; padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
-  .search { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
-  .search input { flex: 1; font-size: 14px; color: var(--text); }
-  .clear { width: 16px; height: 16px; border-radius: 50%; background: #aeaeb2; color: #fff; font-size: 12px; line-height: 16px; }
+  .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); }
+  .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #6e6e73; }
+  @media (hover: hover) { .sbt:hover { background: rgba(120, 120, 128, 0.12); } }
+  kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: rgba(120, 120, 128, 0.12); color: #6e6e73; opacity: 0; transition: opacity 0.12s; }
+  .nav:hover kbd, .nav:focus-visible kbd { opacity: 1; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; }
   @media (hover: hover) { .nav:hover { background: rgba(120, 120, 128, 0.1); } }
   .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }

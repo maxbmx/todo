@@ -8,6 +8,7 @@
   import MainView from "./MainView.svelte";
   import Overlays from "./Overlays.svelte";
   import PhoneHome from "./PhoneHome.svelte";
+  import SearchModal from "./SearchModal.svelte";
   import Settings from "./Settings.svelte";
   import Sidebar from "./Sidebar.svelte";
   import Welcome from "./Welcome.svelte";
@@ -47,10 +48,16 @@
       e.preventDefault();
       return void (store.settingsOpen = true);
     }
-    if (mod(e) && (e.key === "f" || e.key === "F")) {
+    if (mod(e) && (e.key === "k" || e.key === "K" || e.key === "f" || e.key === "F") && !store.settingsOpen && !store.confirm) {
       e.preventDefault();
+      if ((e.key === "k" || e.key === "K") && store.searchOpen) return store.closeSearch();
       return focusSearch();
     }
+    if (mod(e) && e.key === "\\" && !phone) {
+      e.preventDefault();
+      return store.toggleSidebar();
+    }
+    if (store.searchOpen) return;
     if (typing) {
       if (e.key === "Escape") (el as HTMLElement).blur();
       return;
@@ -103,7 +110,7 @@
     }
     const id = store.selected;
     if (!id) return;
-    if (k === " " || (mod(e) && (k === "k" || k === "K"))) {
+    if (k === " ") {
       e.preventDefault();
       return void store.toggle(id);
     }
@@ -122,7 +129,7 @@
       store.phoneScreen = "list";
       return;
     }
-    document.querySelector<HTMLInputElement>(".side .search input")?.focus();
+    store.openSearch();
   }
 </script>
 
@@ -148,12 +155,13 @@
 {#if store.vault && store.welcomeDone}
   {#if store.settingsOpen}<Settings {phone} />{/if}
   <Overlays />
+  {#if store.searchOpen && !phone}<SearchModal />{/if}
   {#if store.error}<div class="err" role="alert">{store.error}</div>{/if}
 {/if}
 
 <style>
   .boot { height: 100%; background: var(--bg); }
-  .desk { display: flex; height: 100%; min-height: 0; }
+  .desk { position: relative; display: flex; height: 100%; min-height: 0; }
   .phone { min-height: 100%; display: flex; flex-direction: column; background: #fff; }
   .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: 10px; background: #fff0f0; color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
 </style>

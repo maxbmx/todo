@@ -7,43 +7,55 @@
   const close = () => (store.settingsOpen = false);
   const vaultName = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowe listy");
   const folderName = $derived(store.settings.folder ? `${store.vault?.name ?? ""} › ${store.settings.folder}` : (store.vault?.name ?? "Nie wybrano"));
-  const others = $derived(store.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(store.vault?.saved())));
-  const status = $derived(store.error ? "Błąd zapisu" : store.saving ? "Zapisywanie…" : store.vault?.kind === "demo" ? "Tryb pokazowy (bez zapisu)" : "Zapisano w plikach");
+  const isCurrent = (r: (typeof store.settings.recent)[number]) => JSON.stringify(r) === JSON.stringify(store.vault?.saved());
+  const bad = $derived(!!store.error || store.saveError);
+  const status = $derived(store.saving ? "Zapisywanie…" : store.vault?.kind === "demo" ? "Tryb pokazowy (bez zapisu)" : "Zapisano w plikach");
+  let page = $state<"main" | "vault">("main");
 </script>
 
 <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
   <div class="dialog set" class:phone role="dialog" aria-label="Ustawienia">
     <div class="bar" class:sheetbar={phone}>
-      <span></span>
-      <strong>Ustawienia</strong>
+      {#if page === "vault"}<button class="btn link back" onclick={() => (page = "main")}><Icon name="back" size={20} />Wstecz</button>{:else}<span></span>{/if}
+      <strong>{page === "vault" ? "Otwórz folder" : "Ustawienia"}</strong>
       <button class="btn link" onclick={close}>Gotowe</button>
     </div>
-
-    <p class="caps sect">Folder z listami</p>
-    <div class="card group">
-      <div class="vault">
-        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#5ac8fa" /></svg>
-        <div class="col">
-          <strong class="ellipsis">{folderName}</strong>
-          <span class="muted small ellipsis" title={store.vault?.location}>{store.vault?.location ?? ""}</span>
-        </div>
-      </div>
-      <div class="item plain"><span>Zapis</span><span class="muted" class:bad={!!store.error}>{status}</span></div>
-      {#if store.support !== "none"}
-        <button class="item" onclick={() => store.chooseFolder()}>Otwórz inny folder<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
-      {/if}
-    </div>
-    {#if others.length}
-      <p class="caps sect">Ostatnio otwierane</p>
+    {#if page === "main"}
+      <p class="caps sect">Folder z listami</p>
       <div class="card group">
-        {#each others as r, i (i)}
-          <button class="item plain" onclick={() => store.reopen(r)}>{vaultName(r)}<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
-        {/each}
+        <div class="vault">
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#5ac8fa" /><path d="M3 10h18" stroke="#ffffff" stroke-opacity="0.5" /></svg>
+          <div class="col">
+            <strong class="ellipsis">{folderName}</strong>
+            <span class="muted small ellipsis" title={store.vault?.location}>{store.vault?.location ?? ""}</span>
+          </div>
+        </div>
+        <div class="item plain">
+          <span>Zapis</span>
+          {#if bad}<span class="bad">Nie zapisano</span>{:else}<span class="ok">{#if !store.saving && store.vault?.kind !== "demo"}<Icon name="check" size={16} />{/if}{status}</span>{/if}
+        </div>
+        {#if store.support !== "none"}
+          <button class="item" onclick={() => (page = "vault")}>Otwórz inny folder<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
+        {/if}
       </div>
+      <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
+    {:else}
+      <p class="lead">Wybierz folder z listami zadań – na przykład folder todo w vaultcie Obsidiana. Każdy plik .md w tym folderze to jedna lista.</p>
+      {#if store.settings.recent.length}
+        <p class="caps sect">Ostatnio otwierane</p>
+        <div class="card group">
+          {#each store.settings.recent as r, i (i)}
+            <button class="item plain rec" onclick={() => (isCurrent(r) ? (page = "main") : store.reopen(r))}>
+              <span class="col"><strong class="ellipsis">{vaultName(r)}</strong><small class="muted small ellipsis">{r.kind === "desktop" ? r.path : r.kind === "browser" ? "Folder w przeglądarce" : "Przykładowe listy"}</small></span>
+              <span class="mark">{isCurrent(r) ? "✓" : ""}</span>
+            </button>
+          {/each}
+        </div>
+      {/if}
+      <button class="open" onclick={() => store.chooseFolder()}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#ffffff" /><path d="M3 10h18" stroke="#ffffff" stroke-opacity="0.5" /></svg>Otwórz folder</button>
+      <button class="create" onclick={() => store.chooseFolder()}>Utwórz nowy folder</button>
+      <p class="note">Na iPhonie folder wybierasz w aplikacji Pliki, np. iCloud Drive › Obsidian. Na Macu i Windows w zwykłym oknie wyboru folderu.</p>
     {/if}
-    <p class="note">Każdy plik .md w tym folderze to jedna lista – na przykład folder todo w vaultcie Obsidiana. Aplikacja zapisuje zadania prosto w tych plikach (format Obsidian Tasks); synchronizację robi iCloud Drive albo Obsidian Sync.</p>
-
-
   </div>
 </div>
 
@@ -62,6 +74,13 @@
   .item:last-child { border-bottom: 0; }
   .item.plain { color: var(--text); }
   .bad { color: var(--red); }
+  .ok { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+  .back { justify-self: start; display: flex; align-items: center; gap: 4px; padding: 0; }
+  .lead { margin: 4px; font-size: 17px; line-height: 24px; }
+  .rec { min-height: 56px; }
+  .mark { color: var(--blue); font-weight: 600; }
+  .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; }
+  .create { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
   .set > * { flex-shrink: 0; }
   .phone { gap: 0; padding-left: 16px; padding-right: 16px; }

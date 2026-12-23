@@ -62,21 +62,28 @@
       {/if}
     </div>
   {/if}
+  {#if store.saveError}
+    <div class="saveerr" role="alert">
+      <Icon name="alert" size={16} />
+      <span class="grow">{phone ? "Nie udało się zapisać zmian w plikach. Zmiany czekają w aplikacji." : "Nie udało się zapisać zmian w plikach. Zmiany są bezpieczne w aplikacji."}</span>
+      <button class="btn link" onclick={() => store.retrySave()}>{phone ? "Ponów" : "Spróbuj ponownie"}</button>
+    </div>
+  {/if}
   <header class="head">
     {#if list && !list.inbox}
       <!-- Ikona listy: kolor i ikona (na iPhonie stuknięcie, na Macu dwuklik) -->
       <span class="lookwrap">
-        <button class="lookbtn" aria-label="Zmień kolor i ikonę" title="Kolor i ikona" onclick={() => phone && (look = true)} ondblclick={() => (look = true)}><Badge color={list.color} icon={list.icon} size={phone ? 32 : 28} /></button>
+        <button class="lookbtn" aria-label="Zmień kolor i ikonę" title="Kolor i ikona" onclick={() => phone && (look = true)} ondblclick={() => (look = true)}><Badge color={list.color} icon={list.icon} size={32} /></button>
         {#if look}<LookPicker l={list} onclose={() => (look = false)} />{/if}
       </span>
       <input class="edit title" aria-label="Nazwa listy" autocomplete="off" value={list.name} title="Kliknij, aby zmienić nazwę" onblur={rename} onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = list.name; el.blur(); } }} />
     {:else}
       {#if trash}
-        <Icon name="trash" size={phone ? 32 : 28} stroke="#6e6e73" />
+        <Icon name="trash" size={32} stroke="#6e6e73" />
       {:else if smart || list}
-        <Icon name={smart?.id ?? "inbox"} size={phone ? 32 : 28} stroke={smart?.id === "today" ? "none" : (smart?.color ?? "#007aff")} fill={smart?.id === "today" ? smart.color : "none"} />
+        <Icon name={smart?.id ?? "inbox"} size={32} stroke={smart?.id === "today" ? "none" : (smart?.color ?? "#007aff")} fill={smart?.id === "today" ? smart.color : "none"} />
       {:else}
-        <Icon name="search" size={phone ? 32 : 28} stroke="#6e6e73" />
+        <Icon name="search" size={32} stroke="#6e6e73" />
       {/if}
       <h1 class="title ellipsis">{title}</h1>
     {/if}
@@ -88,7 +95,7 @@
         <button class:on={!board} aria-label="Lista" title="Lista" onclick={() => setView(false)}><Icon name="list" size={16} /></button>
         <button class:on={board} aria-label="Tablica" title="Tablica" onclick={() => setView(true)}><Icon name="board" size={16} /></button>
       </div>
-      <button class="ibtn tall" aria-label="Więcej" title="Więcej" onclick={() => (menu = !menu)}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18.5" cy="12" r="1.6" /></svg></button>
+      <button class="ibtn tall" aria-label="Więcej" title="Więcej" onclick={() => (menu = !menu)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg></button>
     {/if}
     {#if canAdd && !phone}
       <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (N)" onclick={addHere}><Icon name="plus" size={16} /></button>
@@ -124,8 +131,8 @@
 </main>
 
 <style>
-  .main { flex: 1 1 0; min-width: 0; padding: 40px 44px 60px; overflow-y: auto; position: relative; }
-  .head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .main { flex: 1 1 0; min-width: 0; padding: 40px 16px 56px; overflow-y: auto; position: relative; }
+  .head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
   /* Tytuł i pole nazwy mają tę samą wysokość, więc przełączanie list nic nie przesuwa. */
   .title { flex: 1 1 160px; min-width: 0; height: 36px; margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; }
   input.title { margin-left: -8px; padding: 0 8px; box-sizing: border-box; }
@@ -136,9 +143,13 @@
   .scrim { position: fixed; inset: 0; z-index: 19; }
   .lookwrap { position: relative; display: inline-grid; }
   .lookbtn { display: inline-grid; border-radius: 50%; }
-  .seg.icons > button { height: 28px; }
+  .seg.icons { gap: 0; padding: 4px; border-radius: 8px; }
+  .seg.icons > button { width: 36px; height: 32px; border-radius: 6px; }
   .listmenu { right: 0; top: calc(100% + 6px); }
   .listmenu .danger { color: var(--red); }
+  .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: 10px; background: #fdecec; color: #a50011; font-size: 13px; line-height: 16px; }
+  .saveerr .grow { flex: 1; }
+  .saveerr .btn { font-size: 13px; }
   .empty { margin: 110px 0 0; text-align: center; color: var(--faint); }
   /* Telefon */
   .phone { flex: 1 0 auto; overflow: visible; padding: calc(8px + env(safe-area-inset-top)) 16px 120px; font-size: 17px; }

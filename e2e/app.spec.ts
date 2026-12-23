@@ -224,3 +224,55 @@ test("tablica: kolumnę przenosi się za nagłówek", async ({ page }) => {
   await expect.poll(names).toEqual(start1);
 });
 
+
+test("Mac: wyszukiwanie w oknie ⌘K – strzałki, Enter otwiera zadanie, Esc zamyka", async ({ page }) => {
+  test.skip(isPhone(page), "okno wyszukiwania jest na Macu/Windows");
+  const errors = await start(page);
+  await page.locator(".side .nav", { hasText: "Szukaj" }).click();
+  const q = page.getByRole("textbox", { name: "Szukaj zadań" });
+  await expect(q).toBeFocused();
+  await expect(page.getByText("Wpisz, czego szukasz.")).toBeVisible();
+  await q.press("Escape");
+  await expect(q).toHaveCount(0);
+  await page.keyboard.press("Control+k");
+  await expect(q).toBeFocused();
+  await q.fill("sprawdzic");
+  const dlg = page.getByRole("dialog", { name: "Szukaj" });
+  await expect(dlg.locator(".hit")).toHaveCount(1);
+  await q.fill("zzzz");
+  await expect(dlg.getByText("Brak wyników.")).toBeVisible();
+  await q.fill("a");
+  const hits = dlg.locator(".hit");
+  const n = await hits.count();
+  expect(n).toBeGreaterThan(1);
+  await q.press("ArrowDown");
+  await expect(hits.nth(1)).toHaveClass(/on/);
+  const title = (await hits.nth(1).locator(".t").textContent())?.trim() ?? "";
+  await q.press("Enter");
+  await expect(dlg).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Tytuł" })).toHaveValue(title);
+  // „/” też otwiera wyszukiwanie
+  await page.locator("main").click({ position: { x: 300, y: 500 } });
+  await page.keyboard.press("/");
+  await expect(q).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(q).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("Mac: pasek boczny chowa się przyciskiem i ⌘\\, wysuwa po najechaniu", async ({ page }) => {
+  test.skip(isPhone(page), "pasek boczny jest na Macu/Windows");
+  await start(page);
+  const side = page.locator("nav.side");
+  await page.getByRole("button", { name: "Ukryj pasek boczny" }).click();
+  await expect(side).toHaveCount(0);
+  await page.mouse.move(800, 500);
+  await page.getByRole("button", { name: "Pokaż pasek boczny" }).hover();
+  await expect(side).toBeVisible();
+  await side.hover();
+  await page.mouse.move(800, 500);
+  await expect(side).toHaveCount(0);
+  await page.keyboard.press("Control+Backslash");
+  await expect(side).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ukryj pasek boczny" })).toBeVisible();
+});

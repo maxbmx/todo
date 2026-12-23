@@ -2,6 +2,7 @@
   import { store } from "../app/store.svelte";
   import { dnd } from "../app/dnd.svelte";
   import { QUICK_ENTRY_SHORTCUT } from "../platform/shortcut";
+  import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
   const confirmTask = $derived(store.confirm?.kind === "task" ? store.task(store.confirm.id) : undefined);
@@ -11,15 +12,16 @@
   const heading = $derived(confirmTrash ? "Opróżnić Ostatnio usunięte?" : confirmList ? `Usunąć listę „${confirmList.name}”?` : confirmTask?.deleted ? "Usunąć na zawsze?" : "Usunąć zadanie?");
   const detail = $derived(
     confirmTrash ? `Zadania do usunięcia na zawsze: ${store.trash.length}.`
-    : confirmList ? (listCount ? `Zadania (${listCount}) trafią do Ostatnio usuniętych. Możesz to cofnąć.` : "Lista jest pusta. Możesz to cofnąć.")
+    : confirmList ? `Zadania na tej liście: ${listCount}. Trafią do Ostatnio usuniętych, skąd możesz je przywrócić do Inboxu.`
     : (confirmTask?.title ?? ""),
   );
   const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
-    ["Nowe zadanie", "N"], ["Szukaj", `/  ${mod}F`], ["Poprzednie / następne", "↑ ↓"], ["Przesuń wyżej / niżej", `${mod}↑  ${mod}↓`],
-    ["Edytuj tytuł", "Enter"], ["Wykonane", `Spacja  ${mod}K`], ["Usuń", "Delete"], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
-    ["Ustawienia", `${mod},`], ["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")],
+    ["Nowe zadanie", "N"], ["Szukaj", `${mod}K  /`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj", "Enter"],
+    ["Wykonane", "Spacja"], ["Usuń", "Delete"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
+    ["Ustawienia", `${mod},`], ["Pasek boczny", `${mod}\\`],
+    ...(isDesktop(store.platform) ? [["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")]] : []),
   ];
 </script>
 

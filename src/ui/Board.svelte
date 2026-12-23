@@ -94,7 +94,8 @@
 </div>
 
 <style>
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; padding-bottom: 12px; align-items: start; }
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
+  .board.dragging { scroll-snap-type: none; }
   .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: #f2f2f6; transition: box-shadow 0.15s; }
   /* Kolumna docelowa: niebieska obwódka, jak w Trello. */
   .col.over { box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.55); }
