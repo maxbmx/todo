@@ -24,7 +24,18 @@ class Dnd {
   constructor() {
     if (typeof document !== "undefined") {
       // Gdy karta jest podniesiona palcem, przeglądarka nie może przewijać strony.
-      document.addEventListener("touchmove", (e) => { if (this.drag || this.pending?.armed) e.preventDefault(); }, { passive: false });
+      document.addEventListener("touchmove", (e) => {
+        if (!(this.drag || this.pending?.armed)) return;
+        e.preventDefault();
+        // iOS Safari potrafi przerwać zdarzenia wskaźnika (pointercancel) po przytrzymaniu – dotyk prowadzi przeciąganie dalej.
+        const t = e.touches[0];
+        if (t && this.pending?.touch) this.move({ clientX: t.clientX, clientY: t.clientY, preventDefault() {} } as PointerEvent);
+      }, { passive: false });
+      const end = () => { if (this.drag && this.pending?.touch) void this.up(); };
+      document.addEventListener("touchend", end);
+      document.addEventListener("touchcancel", end);
+      // przytrzymanie nie otwiera menu systemowego
+      document.addEventListener("contextmenu", (e) => { if (this.pending || this.drag) e.preventDefault(); });
     }
   }
 
@@ -128,6 +139,12 @@ class Dnd {
     if (before) shift(before);
     this.landing = false;
     await saving;
+  }
+
+  /** pointercancel: przy przeciąganiu palcem ignorowane – kończy je touchend (iOS wysyła pointercancel po przytrzymaniu). */
+  pointerCancel(): void {
+    if (this.drag && this.pending?.touch) return;
+    this.cancel();
   }
 
   cancel(): void {

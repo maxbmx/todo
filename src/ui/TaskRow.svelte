@@ -159,7 +159,7 @@
   <div class="slot" class:onboard={card} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
 {/if}
 <div class="wrap" class:card class:phone bind:this={wrapEl}>
-  {#if phone && !card && !t.deleted}
+  {#if phone && !card && !t.deleted && (revealed !== null || swipe !== 0) && dnd.drag?.id !== t.id}
     <div class="under" class:shown={revealed !== null || swipe !== 0} aria-hidden={revealed === null && swipe === 0}>
       <button class="act" class:restore={t.done} data-nodrag style:opacity={offset > 0 ? 1 : 0} onclick={() => { revealed = null; void store.toggle(t.id); }}>{t.done ? "Przywróć" : "Wykonane"}</button>
       <button class="act del" data-nodrag style:opacity={offset < 0 ? 1 : 0} onclick={() => { revealed = null; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
@@ -181,7 +181,7 @@
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
-    onpointercancel={() => { swipe = 0; swiping = false; pressed = null; }}
+    onpointercancel={() => { swipe = 0; revealed = null; setTimeout(() => (swiping = false), 0); pressed = null; }}
     onclick={click}
     onkeydown={key}
     onfocusout={inlineOut}

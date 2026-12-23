@@ -155,7 +155,7 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.cancel()} />
+<svelte:window onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.pointerCancel()} />
 
 {#if !store.ready}
   <div class="boot"></div>

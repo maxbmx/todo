@@ -300,3 +300,22 @@ test("lista: upuszczenie pod ostatnim zadaniem przenosi na koniec", async ({ pag
   await page.mouse.up();
   await expect(page.locator(".task .title").last()).toHaveText("Posprzątać kuchnię");
 });
+
+test("lista: przeciąganie palcem przetrwa pointercancel (jak w iOS Safari)", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "zdarzenia dotyku przez CDP");
+  await open(page, /Dom/);
+  const s = await page.context().newCDPSession(page);
+  const src = (await task(page, "Wymienić żarówkę").boundingBox())!;
+  const dst = (await task(page, "Posprzątać kuchnię").boundingBox())!;
+  const x = src.x + 120;
+  const y0 = src.y + src.height / 2;
+  const touch = (type: string, y = 0) => s.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+  await touch("touchStart", y0);
+  await page.waitForTimeout(550);
+  await touch("touchMove", y0 - 10);
+  await page.evaluate(() => window.dispatchEvent(new PointerEvent("pointercancel", { pointerType: "touch" })));
+  for (let i = 1; i <= 12; i++) await touch("touchMove", y0 + ((dst.y + 4 - y0) * i) / 12);
+  await touch("touchEnd");
+  await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
+  await expect(page.locator(".under")).toHaveCount(0);
+});
