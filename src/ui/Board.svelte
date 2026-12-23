@@ -65,7 +65,7 @@
   {#each cols as g (g.key)}
     {@const lifted = !!g.section && reo.isDragged("sections", g.section)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <section class="col" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.section || undefined} onpointerdown={(e) => colDown(e, g)}
+    <section class="col" class:loose={!g.section} class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.section || undefined} onpointerdown={(e) => colDown(e, g)}
       style:transform={lifted ? `translateX(${reo.offset}px)` : undefined}>
       <h2>
         {#if editingCol === g.section && g.section}
@@ -98,6 +98,9 @@
   .board.dragging { scroll-snap-type: none; }
   .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
   /* Kolumna docelowa: niebieska obwódka. */
+  /* Zadania bez sekcji: bez tła kolumny – karty leżą wprost na tablicy, sekcje pozostają „pudełkami”. */
+  .col.loose { background: none; }
+  .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-tilt) ease-out; }
   @keyframes coltilt { from { rotate: 0deg; } }
