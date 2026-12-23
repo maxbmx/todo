@@ -1,0 +1,65 @@
+# Kontrakt interfejsu: stany zadania
+
+Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąganie i zapis do plików. Każdy znak ma jedno znaczenie i jeden wygląd w wierszu, na karcie, na Macu i na iPhonie.
+
+## Zasady
+
+- Wiersz i karta zachowują się tak samo: te same stany, to samo tło.
+- Jedyny efekt spoza standardowych wzorców to lekki obrót uniesionej karty.
+- Kolor nigdy nie występuje sam: każdy stan ma też kształt lub znak.
+- Wartości tylko z tokenów (`src/ui/styles.css`); „Ogranicz ruch” = czasy animacji 0.
+
+## Tokeny
+
+| Token | Jasny | Ciemny | Użycie |
+| --- | --- | --- | --- |
+| `accent` | #007aff | #0a84ff | Zaznaczenie, nowe zadanie, cel upuszczenia, fokus |
+| `success` | #34c759 | #30d158 | Wykonane |
+| `danger` | #ff3b30 | #ff453a | Usuwanie |
+| `warning` | #ff9500 | #ff9f0a | Wymaga uwagi |
+| `text` / `text-muted` | #1d1d1f / #8e8e93 | #f5f5f7 / #98989d | Tytuł / notatki, wykonane, usunięte |
+| `circle` | #c7c7cc | #48484a | Obwódka kółka |
+| `bg-hover` | rgba(120,120,128,0.08) | rgba(120,120,128,0.16) | Najechanie, dotknięcie |
+| `bg-selected` | rgba(0,122,255,0.12) | rgba(10,132,255,0.24) | Zaznaczenie |
+| `card` / `shadow-card` | #ffffff / 0 1px 3px rgba(0,0,0,0.08) | #2c2c2e / 0 1px 3px rgba(0,0,0,0.5) | Karta |
+| `shadow-lift` | 0 12px 32px rgba(0,0,0,0.24) | 0 12px 32px rgba(0,0,0,0.6) | Uniesione |
+| `stroke` / `stroke-target` | 1 px / 2 px | 1 px / 2 px | Kółko / cel upuszczenia |
+| `dur-anim` | 200 ms | 200 ms | Animacje (rozsuwanie, zanikanie) |
+| `dur-tilt` | 150 ms | 150 ms | Obrót uniesionej karty |
+| `dur-hold` | 400 ms | 400 ms | Przytrzymanie przed przeciąganiem (dotyk) |
+| `dur-done` | 4 s | 4 s | Wykonane zostaje widoczne |
+
+## Stany
+
+| Stan | Kiedy | Wygląd | Wyjście |
+| --- | --- | --- | --- |
+| S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; notatki `text-muted`, jedna linia | – |
+| S-02 Najechanie | Kursor (Mac) / dotknięcie (iPhone; dłużej niż `dur-hold` → S-07) | Tło `bg-hover` | Kursor odchodzi, palec puszcza |
+| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania | Tło `bg-selected`; panel (Mac) / ekran (iPhone) szczegółów | Esc, „Zamknij”, inne zadanie |
+| S-04 Edycja tytułu | Dwuklik w tytuł, Enter | Pole tekstowe, kursor na końcu | Enter / klik obok zapisuje; Esc anuluje |
+| S-05 Wykonane | Kółko, Spacja, akcja „Wykonane” | Kółko `success` z ✓, tytuł `text-muted` przekreślony; przy ukrytych wykonanych znika po `dur-done` w `dur-anim` | Ponowny klik w kółko |
+| S-06 Nowe | ⌘N, +, dwuklik w puste miejsce | Przerywane kółko `stroke` w `accent`, pole „Nowe zadanie” | Enter zapisuje i otwiera kolejne; klik obok zapisuje; Esc anuluje |
+| S-07 Uniesione | Ruch o 6 px (Mac) / przytrzymanie `dur-hold` (dotyk) | Kopia na `card`, `shadow-lift`, obrót 2,5° narastający w `dur-tilt` i cofany przy upuszczeniu; w miejscu docelowym kopia 40%; sąsiedzi rozsuwają się w `dur-anim` | Puszczenie zapisuje; Esc przywraca |
+| S-08 Cel upuszczenia | W trakcie S-07 nad sekcją, kolumną, listą w pasku bocznym | Obwódka `stroke-target` w `accent` | Zmiana celu, koniec |
+| S-09 Akcje przesunięcia (iPhone) | Przesunięcie wiersza | Prawo: „Wykonane” na `success` (dla wykonanego „Przywróć” na `accent`); lewo: „Usuń” na `danger`; pełne przesunięcie wykonuje akcję | Stuknięcie akcji / obok |
+| S-10 Fokus | Tab, VoiceOver | Pierścień fokusu w `accent`; VoiceOver: tytuł, status, sekcja; Enter zaznacza, Spacja odhacza | Inny element |
+| S-11 Wymaga uwagi | Zmiana nie zapisała się w pliku | Ikona ⚠ 16 px w `warning`; w szczegółach opis i „Spróbuj ponownie” | Udany zapis |
+
+Zadanie w „Ostatnio usuniętych” to S-01 z tytułem `text-muted`, bez kółka i bez przeciągania.
+
+Łączenie: status (S-01, S-05, S-06) + najwyżej jedno tło (S-03 > S-02) + znaczniki (S-08, S-10, S-11); S-04 i S-07 zawsze wygrywają.
+
+## Kursory (Mac/Windows)
+
+| Element | Kursor |
+| --- | --- |
+| Pola edytowane jednym kliknięciem (nazwa listy w nagłówku, nazwa sekcji, pola w szczegółach, nowe zadanie) | I-belka |
+| Tytuł zadania w wierszu, wiersz, lista w pasku bocznym, przyciski, menu, elementy nieaktywne | Strzałka |
+| Karta na tablicy, nagłówek kolumny | Otwarta dłoń |
+| W trakcie przeciągania | Zaciśnięta dłoń |
+| Linki | Rączka |
+
+## Przyciski w szczegółach
+
+- „Oznacz jako wykonane” / „Przywróć jako niewykonane” – zwykły przycisk.
+- „Usuń zadanie” / „Usuń na zawsze” – cały w `danger`, biały napis, zawsze z potwierdzeniem.

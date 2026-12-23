@@ -1,0 +1,55 @@
+# Todo – konstytucja projektu
+
+Zasady, które obowiązują każdą zmianę w tym repozytorium, niezależnie od tego, kto ją robi: człowiek czy agent AI.
+
+## Zasady
+
+### I. Markdown jest źródłem prawdy
+
+Dane użytkownika to zwykłe pliki `.md` w wybranym folderze (np. folder `todo` w vaultcie Obsidiana).
+Aplikacja nigdy nie trzyma zadań w swojej bazie. Pliki są czytelne i edytowalne w każdym edytorze.
+Aplikacja zachowuje fragmenty, których nie rozumie (frontmatter, daty, tagi, komentarze), i nie nadpisuje pliku, którego nie odczytała.
+
+### II. Brak cichej utraty danych
+
+Niedostępny folder nie jest pustym folderem. Błąd zapisu jest widoczny (pasek z „Spróbuj ponownie”, znak ⚠ przy zadaniu), a zmiany czekają w aplikacji.
+Usuwanie trafia najpierw do „Ostatnio usuniętych” i wymaga potwierdzenia przy operacjach nieodwracalnych.
+
+### III. Prostota (MVP)
+
+Zadanie ma tytuł, opis w Markdown i status. Bez dat, przypomnień, priorytetów, tagów i list inteligentnych w interfejsie.
+Każda nowa funkcja wymaga wpisu w specyfikacji i uzasadnienia; „przy okazji” nie dodajemy niczego.
+
+### IV. Jeden interfejs, wiele platform
+
+Jedna baza kodu (Tauri 2 + Svelte 5) dla Maca, Windows, iPhone'a i przeglądarki.
+Każda zmiana obowiązuje na komputerze i na iPhonie; różnice wynikają tylko ze sposobu obsługi (mysz, klawiatura, dotyk).
+Wygląd i zachowanie według Apple Human Interface Guidelines. Wszystkie kolory, grubości i czasy pochodzą z tokenów (`src/ui/styles.css`), w jasnym i ciemnym motywie.
+
+### V. Spec-driven
+
+Kolejność pracy: specyfikacja → plan → zadania → wdrożenie → analiza zgodności.
+Dokumenty żyją w `specs/<NNN-nazwa>/`. Kod, który przeczy specyfikacji, jest błędem, albo specyfikację trzeba najpierw zmienić.
+Kroki Spec Kit są dostępne jako umiejętności agenta w `.agents/skills/` (format niezależny od narzędzia).
+
+### VI. Testy przed wydaniem
+
+Każda zmiana zachowania ma test: jednostkowy (Vitest, `tests/`) dla rdzenia, e2e (Playwright, `e2e/`) dla interfejsu na Macu i iPhonie.
+Na `main` trafia tylko kod, dla którego przechodzą `npm test`, `npx svelte-check` i e2e. CI uruchamia testy także w Safari na iPhonie.
+
+### VII. Prywatność i bezpieczeństwo
+
+Aplikacja ma dostęp tylko do wybranego folderu i nie wysyła treści zadań do żadnej usługi.
+W repozytorium nie ma sekretów, danych prywatnych ani nazw aplikacji użytych jako wzorce.
+
+## Ograniczenia techniczne
+
+- Rdzeń (`src/core/`) bez zależności od interfejsu; parser i łączenie zmian mają testy jednostkowe.
+- HTML w opisach nie jest wykonywany; linki otwierają się poza aplikacją; brak pobierania zdalnych zasobów.
+- Ruch respektuje „Ogranicz ruch” systemu.
+
+## Zarządzanie
+
+Konstytucja ma pierwszeństwo przed innymi dokumentami. Zmiana zasady wymaga zgody właściciela produktu, nowej wersji i daty poniżej.
+
+**Wersja**: 1.0.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-23
