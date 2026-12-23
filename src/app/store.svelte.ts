@@ -34,10 +34,10 @@ export interface Settings {
 }
 
 // Jak w projekcie: na pasku bocznym Inbox i własne listy; listy inteligentne można włączyć w Ustawieniach.
-const DEFAULTS: Settings = { folder: "todo", digestTime: "08:00", hiddenSmart: { today: true, upcoming: true, anytime: true, done: true }, recent: [], listOrder: [] };
+const DEFAULTS: Settings = { folder: "todo", digestTime: "08:00", hiddenSmart: { today: true, upcoming: true, anytime: true, done: true }, recent: [], listOrder: ["todo/dom.md", "todo/praca.md", "todo/hobby.md"] };
 /** Wykonane zadanie zostaje na liście 10 s, potem powoli znika przez 4 s. */
-export const DONE_SHOW_MS = 10_000;
-export const DONE_FADE_MS = 4_000;
+export const DONE_SHOW_MS = 4_000; // token dur-done
+export const DONE_FADE_MS = 200; // token dur-anim
 const KEY_SETTINGS = "settings.v2";
 const KEY_VAULT = "vault.v2";
 const HISTORY = 100;
@@ -76,6 +76,8 @@ class Store {
   saving = $state(false);
   /** Ostatni zapis do plików się nie udał (zmiany czekają w aplikacji). */
   saveError = $state(false);
+  /** Pliki, których ostatni zapis się nie udał – ich zadania pokazują znak „wymaga uwagi” (S-11). */
+  failed = $state<string[]>([]);
 
   // ---- interfejs ----
   view = $state<ViewId>("inbox");
@@ -90,8 +92,6 @@ class Store {
   toast = $state<{ id: number; text: string } | null>(null);
   /** Świeżo wykonane zadania: widoczne jeszcze przez chwilę ("show"), potem gasną ("fade"). */
   recentDone = $state<Record<string, "show" | "fade">>({});
-  /** Zadanie dodane przed chwilą – krótko podświetlone na żółto. */
-  justAdded = $state<string | null>(null);
   /** Lista, której nazwę właśnie zmieniamy w pasku bocznym. */
   renaming = $state<string | null>(null);
   /** Pole nowej listy w pasku bocznym. */
@@ -208,6 +208,7 @@ class Store {
       await this.saveSettings();
     }
     await this.reload(true);
+    await this.seedDefaults();
     this.watch();
     if (!(typeof this.view === "string" && this.view.endsWith(".md") && this.view in this.files) && this.view !== "trash") this.view = "inbox";
   }
@@ -224,7 +225,27 @@ class Store {
     this.history = [];
     this.view = "inbox";
     await this.reload(true);
+    await this.seedDefaults();
     this.watch();
+  }
+
+  /**
+   * Pusty folder (odczytany bez błędu, bez żadnego pliku .md) dostaje trzy listy na start: Dom, Praca, Hobby.
+   * Nigdy przy błędzie odczytu – niedostępny folder to nie pusty folder.
+   */
+  private async seedDefaults(): Promise<void> {
+    if (!this.vault || this.vault.kind === "demo" || this.error || Object.keys(this.files).length) return;
+    const dir = this.settings.folder ? `${this.settings.folder}/` : "";
+    const lists: [string, string, string, string][] = [["dom", "Dom", "#ff9500", "home"], ["praca", "Praca", "#007aff", "briefcase"], ["hobby", "Hobby", "#af52de", "star"]];
+    const files: Record<string, string> = {};
+    for (const [file, name, color, icon] of lists) files[`${dir}${file}.md`] = writeMeta(newFileContent(name), { color, icon });
+    // Na start kilka przykładowych zadań w Domu.
+    const dom = `${dir}dom.md`;
+    files[dom] = `${(files[dom] ?? "").trimEnd()}\n\n- [ ] Posprzątać kuchnię\n- [ ] Kupić ręcznik papierowy\n- [ ] Wymienić żarówkę w garderobie\n`;
+    await this.commit(files);
+    this.history = [];
+    this.settings.listOrder = Object.keys(files);
+    await this.saveSettings();
   }
 
   async saveSettings(): Promise<void> {
@@ -328,9 +349,11 @@ class Store {
         this.known[p] = content;
       }
       this.saveError = false;
+      this.failed = this.failed.filter((p) => !paths.includes(p));
     } catch {
       // Zmiany zostają w aplikacji; pasek nad listą pozwala spróbować ponownie.
       this.saveError = true;
+      this.failed = [...new Set([...this.failed, ...paths.filter((p) => this.files[p] !== this.known[p])])];
     } finally {
       this.saving = false;
     }
@@ -531,14 +554,6 @@ class Store {
       content = insertTask(content, task, c.section, titles.length === 1 ? c.notes : "");
     }
     await this.commit({ [c.list]: content });
-    // Nowe zadanie krótko podświetlone na żółto, żeby było widać, gdzie trafiło.
-    const added = this.tasks.filter((t) => t.path === c.list && t.title === titles[titles.length - 1]).pop();
-    if (added) {
-      this.justAdded = added.id;
-      setTimeout(() => {
-        if (this.justAdded === added.id) this.justAdded = null;
-      }, 2500);
-    }
   }
 
   async toggle(id: string): Promise<void> {

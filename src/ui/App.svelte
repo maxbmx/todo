@@ -162,6 +162,6 @@
 <style>
   .boot { height: 100%; background: var(--bg); }
   .desk { position: relative; display: flex; height: 100%; min-height: 0; }
-  .phone { min-height: 100%; display: flex; flex-direction: column; background: #fff; }
-  .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: 10px; background: #fff0f0; color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
+  .phone { min-height: 100%; display: flex; flex-direction: column; background: var(--bg); }
+  .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
 </style>

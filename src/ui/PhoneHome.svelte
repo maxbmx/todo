@@ -16,9 +16,9 @@
     <input placeholder="Szukaj" aria-label="Szukaj" autocomplete="off" onfocus={() => { store.search(""); store.view = "search"; store.phoneScreen = "list"; }} />
   </label>
   <button class="row" onclick={() => store.go("inbox")}>
-    <span class="ico"><Icon name="inbox" size={24} stroke="#007aff" /></span>
+    <span class="ico"><Icon name="inbox" size={24} stroke="var(--accent)" /></span>
     <span class="grow">Inbox</span><span class="count">{store.count("inbox") || ""}</span>
-    <Icon name="chevron" size={16} stroke="#c7c7cc" />
+    <Icon name="chevron" size={16} stroke="var(--circle)" />
   </button>
   <div class="gap" aria-hidden="true"></div>
   {#each lists as l (l.path)}
@@ -28,9 +28,9 @@
   {#if store.trash.length}
     <div class="gap" aria-hidden="true"></div>
     <button class="row" onclick={() => store.go("trash")}>
-      <span class="ico"><Icon name="trash" size={24} stroke="#6e6e73" /></span>
+      <span class="ico"><Icon name="trash" size={24} stroke="var(--muted)" /></span>
       <span class="grow">Ostatnio usunięte</span><span class="count">{store.trash.length}</span>
-      <Icon name="chevron" size={16} stroke="#c7c7cc" />
+      <Icon name="chevron" size={16} stroke="var(--circle)" />
     </button>
   {/if}
 </div>
@@ -47,15 +47,15 @@
   .search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .search input { flex: 1; }
   .row { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; text-align: left; }
-  .row:active { background: #f2f2f7; }
+  .row:active { background: var(--bg-hover); }
   .ico { flex: none; width: 32px; display: grid; place-items: center; }
   .grow { flex: 1; min-width: 0; }
   .gap { flex: none; height: 8px; }
   .count { color: var(--faint); }
-  .foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); box-shadow: inset 0 0.5px 0 var(--sep); background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-size: 17px; }
+  .foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); box-shadow: inset 0 0.5px 0 var(--sep); background: var(--bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-size: 17px; }
   .tall { height: 40px; }
   .ibtn.tall { width: 40px; border-radius: 10px; }
   .btn.tall { border-radius: 10px; padding: 0 12px 0 8px; }
   .blue { background: var(--blue); color: #fff; }
-  @media (hover: hover) { .blue:hover { background: #0a6fe6; } }
+  @media (hover: hover) { .blue:hover { filter: brightness(1.1); } }
 </style>

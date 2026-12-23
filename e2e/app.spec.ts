@@ -70,27 +70,27 @@ test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
 test("usuwanie z potwierdzeniem i przycisk Cofnij", async ({ page }) => {
   await start(page);
   await openList(page, /Dom/);
-  await page.getByText("Ankieta dla architektki").click();
+  await page.getByText("Wymienić żarówkę w garderobie").click();
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
-  await expect(page.locator(".task", { hasText: "Ankieta dla architektki" })).toHaveCount(0);
+  await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toHaveCount(0);
   await page.getByRole("status").getByRole("button", { name: "Cofnij" }).click();
-  await expect(page.locator(".task", { hasText: "Ankieta dla architektki" })).toBeVisible();
+  await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
 });
 
 test("usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżnianie", async ({ page }) => {
   await start(page);
   await openList(page, /Dom/);
-  await page.getByText("Ankieta dla architektki").click();
+  await page.getByText("Wymienić żarówkę w garderobie").click();
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
   await openList(page, /^Ostatnio usunięte/);
-  await expect(page.locator(".task", { hasText: "Ankieta dla architektki" })).toBeVisible();
-  await page.getByText("Ankieta dla architektki").click();
+  await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
+  await page.getByText("Wymienić żarówkę w garderobie").click();
   await page.getByRole("button", { name: "Przywróć do Inboxu" }).click();
   await openList(page, /^Inbox/);
-  await expect(page.locator(".task", { hasText: "Ankieta dla architektki" })).toBeVisible();
-  await page.getByText("Ankieta dla architektki").click();
+  await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
+  await page.getByText("Wymienić żarówkę w garderobie").click();
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
   await openList(page, /^Ostatnio usunięte/);
@@ -107,7 +107,7 @@ test("usunięcie listy przenosi jej zadania do Ostatnio usuniętych", async ({ p
   await expect(page.getByRole("alertdialog")).toContainText("Ostatnio usuniętych");
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń listę" }).click();
   await openList(page, /^Ostatnio usunięte/);
-  await expect(page.locator(".task", { hasText: "Ankieta dla architektki" })).toBeVisible();
+  await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
 });
 
 test("nowa lista w miejscu, tablica, nowa sekcja i dodawanie w kolumnie", async ({ page }) => {
@@ -275,4 +275,28 @@ test("Mac: pasek boczny chowa się przyciskiem i ⌘\\, wysuwa po najechaniu", a
   await page.keyboard.press("Control+Backslash");
   await expect(side).toBeVisible();
   await expect(page.getByRole("button", { name: "Ukryj pasek boczny" })).toBeVisible();
+});
+
+test("stany zadania: zaznaczenie tłem, czerwony przycisk usuwania, wykonane znika po 4 s", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  const row = page.locator(".task", { hasText: "Kupić ręcznik papierowy" });
+  await row.locator(".title").click();
+  if (!isPhone(page)) await expect(row).toHaveClass(/sel/);
+  const del = page.getByRole("button", { name: "Usuń zadanie" });
+  const bg = await del.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe("rgb(255, 59, 48)");
+  await page.getByRole("button", { name: isPhone(page) ? "Gotowe" : "Zamknij" }).click();
+  await row.getByRole("button", { name: "Oznacz jako wykonane" }).click();
+  await expect(row.locator(".check.done")).toBeVisible();
+  await expect(row).toHaveCount(0, { timeout: 6000 });
+});
+
+test("ciemny motyw: tło i karta z tokenów", async ({ browser }) => {
+  const ctx = await browser.newContext({ colorScheme: "dark" });
+  const page = await ctx.newPage();
+  await start(page);
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bg).toBe("rgb(28, 28, 30)");
+  await ctx.close();
 });

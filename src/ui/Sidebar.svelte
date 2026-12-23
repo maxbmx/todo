@@ -36,7 +36,7 @@
     <kbd>⌘K</kbd>
   </button>
   <button class="nav" class:active={store.view === "inbox"} class:drop={dnd.drag && dnd.target.list === store.inboxPath} data-list={store.inboxPath} onclick={() => store.go("inbox")}>
-    <Icon name="inbox" size={20} stroke="#007aff" />
+    <Icon name="inbox" size={20} stroke="var(--accent)" />
     <span class="grow">Inbox</span>
     <span class="count">{store.count("inbox") || ""}</span>
   </button>
@@ -48,7 +48,7 @@
   <div class="grow"></div>
   {#if store.trash.length || store.view === "trash"}
     <button class="nav" class:active={store.view === "trash"} onclick={() => store.go("trash")}>
-      <Icon name="trash" size={20} stroke="#6e6e73" />
+      <Icon name="trash" size={20} stroke="var(--muted)" />
       <span class="grow">Ostatnio usunięte</span>
       <span class="count">{store.trash.length || ""}</span>
     </button>
@@ -62,16 +62,16 @@
 {/if}
 
 <style>
-  .side { flex: 0 0 240px; width: 240px; min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 #d8d8de; padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
+  .side { flex: 0 0 240px; width: 240px; min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
   .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); }
-  .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: #6e6e73; }
+  .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--muted); }
   @media (hover: hover) { .sbt:hover { background: rgba(120, 120, 128, 0.12); } }
-  kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: rgba(120, 120, 128, 0.12); color: #6e6e73; opacity: 0; transition: opacity 0.12s; }
+  kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: var(--fill); color: var(--muted); opacity: 0; transition: opacity 0.12s; }
   .nav:hover kbd, .nav:focus-visible kbd { opacity: 1; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; }
   @media (hover: hover) { .nav:hover { background: rgba(120, 120, 128, 0.1); } }
   .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }
-  .nav.drop { background: rgba(0, 122, 255, 0.08); box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.55); }
+  .nav.drop { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }
   .grow { flex: 1; min-width: 0; }
   .gap { flex: none; height: 8px; }

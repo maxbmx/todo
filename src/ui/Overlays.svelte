@@ -5,6 +5,26 @@
   import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
+  import { reo } from "../app/reo.svelte";
+  type Leaving = { x: number; y: number; w: number; ox: number; oy: number; title: string; done: boolean };
+  let leaving = $state<Leaving | null>(null);
+  let last: Leaving | null = null;
+  $effect(() => {
+    const d = dnd.drag;
+    if (d) {
+      const t = store.task(d.id);
+      last = { x: d.x, y: d.y, w: d.w, ox: d.ox, oy: d.oy, title: t?.title ?? "", done: !!t?.done };
+    } else if (last) {
+      leaving = last;
+      last = null;
+      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-tilt")) || 0;
+      setTimeout(() => (leaving = null), ms);
+    }
+  });
+  // Kursor zaciśniętej dłoni w trakcie każdego przeciągania (zadania, sekcje, listy).
+  $effect(() => {
+    document.documentElement.classList.toggle("grabbing", !!dnd.drag || !!reo.kind);
+  });
   const confirmTask = $derived(store.confirm?.kind === "task" ? store.task(store.confirm.id) : undefined);
   const confirmList = $derived(store.confirm?.kind === "list" ? store.listOf(store.confirm.path) : undefined);
   const confirmTrash = $derived(store.confirm?.kind === "trash");
@@ -59,9 +79,14 @@
   {@const t = store.task(dnd.drag.id)}
   {#if t}
     <div class="ghost" style:left="{dnd.drag.x}px" style:top="{dnd.drag.y}px" style:width="{dnd.drag.w}px" style:transform-origin="{dnd.drag.ox}px {dnd.drag.oy}px">
-      <span class="check"></span><span>{t.title}</span>
+      <span class="check" class:done={t.done}></span><span>{t.title}</span>
     </div>
   {/if}
+{:else if leaving}
+  <!-- S-07: po upuszczeniu obrót cofa się płynnie w dur-tilt -->
+  <div class="ghost out" style:left="{leaving.x}px" style:top="{leaving.y}px" style:width="{leaving.w}px" style:transform-origin="{leaving.ox}px {leaving.oy}px">
+    <span class="check" class:done={leaving.done}></span><span>{leaving.title}</span>
+  </div>
 {/if}
 
 <style>
@@ -69,12 +94,13 @@
   .confirm .muted { font-size: 12px; overflow-wrap: anywhere; }
   .actions { display: flex; gap: 8px; margin-top: 12px; }
   .actions .btn { flex: 1; min-height: 32px; }
-  .red { background: #ff3b30; }
-  @media (hover: hover) { .red:hover { background: #e5352b; } }
+  .red { background: var(--danger); }
+  @media (hover: hover) { .red:hover { filter: brightness(1.08); } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 20px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; font-size: 13px; }
   .k { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--sep); }
   kbd { font: 500 12px/1 -apple-system, system-ui, sans-serif; padding: 4px 6px; border-radius: 5px; background: var(--fill); white-space: nowrap; }
-  .ghost { position: fixed; z-index: 100; display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.12); pointer-events: none; transform: rotate(2.5deg); cursor: grabbing; }
+  .ghost { position: fixed; z-index: 100; display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-tilt) ease-out; }
+  .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-tilt) ease-in; }
 </style>

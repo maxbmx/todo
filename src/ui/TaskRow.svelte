@@ -6,7 +6,8 @@
 
   /**
    * Zadanie na liście (card = karta na tablicy). Kliknięcie: szczegóły, dwuklik: edycja tytułu w miejscu,
-   * kółko: wykonane, przeciąganie: zmiana miejsca. Na telefonie przesunięcie w prawo = wykonane, w lewo = usuń.
+   * kółko: wykonane, przeciąganie: zmiana miejsca. Na telefonie akcje przesunięcia jak w iOS:
+   * w prawo „Wykonane” / „Przywróć”, w lewo „Usuń”; pełne przesunięcie od razu wykonuje akcję.
    */
   let { t, card = false, phone = false, showList = false }: { t: UiTask; card?: boolean; phone?: boolean; showList?: boolean } = $props();
 
@@ -14,7 +15,9 @@
   let draft = $state("");
   let input = $state<HTMLInputElement | null>(null);
   let swipe = $state(0);
-  let revealed = $state(false);
+  let revealed = $state<"left" | "right" | null>(null);
+  let wrapEl = $state<HTMLElement | null>(null);
+  const ACTION_W = 88;
   let lastClick = 0;
   let sx = 0;
   let sy = 0;
@@ -24,16 +27,20 @@
   const list = $derived(showList ? store.listOf(t.path) : undefined);
   const selected = $derived(store.selected === t.id);
   const fading = $derived(store.recentDone[t.id] === "fade");
-  const fresh = $derived(store.justAdded === t.id);
+  /** S-11: zmiana tego zadania nie zapisała się do pliku. */
+  const attention = $derived(store.failed.includes(t.path));
+  const label = $derived(`${t.title}, ${t.deleted ? "usunięte" : t.done ? "wykonane" : "niewykonane"}${t.section ? `, sekcja ${t.section}` : ""}`);
   // MVP: bez dat i tagów; w wynikach wyszukiwania widać, z której listy jest zadanie.
   const meta = $derived(list?.name ?? "");
 
   function startEdit() {
     draft = t.title;
     editing = true;
+    // S-04: kursor na końcu tytułu
     queueMicrotask(() => {
       input?.focus();
-      input?.select();
+      const n = input?.value.length ?? 0;
+      input?.setSelectionRange(n, n);
     });
   }
   async function finish(save: boolean) {
@@ -44,7 +51,7 @@
   }
   function click() {
     if (dnd.justDropped || swiping) return;
-    if (revealed) return void (revealed = false);
+    if (revealed) return void (revealed = null);
     const now = Date.now();
     if (now - lastClick < 450 && store.selected === t.id) {
       lastClick = 0;
@@ -59,7 +66,7 @@
     sy = e.clientY;
     swiping = false;
     pressed = e.pointerId;
-    if (!phone || card) dnd.down(t.id, e);
+    if ((!phone || card) && !t.deleted) dnd.down(t.id, e);
   }
   function move(e: PointerEvent) {
     if (!phone || card || pressed !== e.pointerId) return;
@@ -68,27 +75,48 @@
       swiping = true;
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
     }
-    if (swiping) swipe = Math.max(-110, Math.min(110, dx + (revealed ? -88 : 0)));
+    const w = wrapEl?.offsetWidth ?? 360;
+    const base = revealed === "left" ? -ACTION_W : revealed === "right" ? ACTION_W : 0;
+    if (swiping) swipe = Math.max(-w * 0.9, Math.min(w * 0.9, dx + base)) || 0.001;
   }
   async function up() {
     pressed = null;
     if (!swiping) return;
     const dx = swipe;
+    const w = wrapEl?.offsetWidth ?? 360;
     swipe = 0;
     setTimeout(() => (swiping = false), 0);
-    if (dx > 60) await store.toggle(t.id);
-    else revealed = dx < -50;
+    revealed = null;
+    // Pełne przesunięcie (ponad połowę szerokości) wykonuje akcję od razu, krótsze odsłania przycisk.
+    if (dx > w / 2) return void (await store.toggle(t.id));
+    if (dx < -w / 2) return void (store.confirm = { kind: "task", id: t.id });
+    if (dx > 50) revealed = "right";
+    else if (dx < -50) revealed = "left";
+  }
+  const offset = $derived(swipe || (revealed === "left" ? -ACTION_W : revealed === "right" ? ACTION_W : 0));
+  function key(e: KeyboardEvent) {
+    // S-10: wiersz z fokusem klawiatury – Enter zaznacza (szczegóły), Spacja odhacza.
+    if (e.target !== e.currentTarget || editing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
+      store.selected = t.id;
+    } else if (e.key === " " && !t.deleted) {
+      e.preventDefault();
+      e.stopPropagation();
+      void store.toggle(t.id);
+    }
   }
 </script>
 
 {#if dnd.slotBefore(t.id)}
   <div class="slot" class:onboard={card} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
 {/if}
-<div class="wrap" class:card class:phone>
-  {#if phone && !card}
-    <div class="under" class:shown={revealed || swipe !== 0} aria-hidden={!revealed && swipe === 0}>
-      <span class="done-bg" style:opacity={swipe > 0 ? 1 : 0}><Icon name="check" size={20} /></span>
-      <button class="del" data-nodrag onclick={() => { revealed = false; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
+<div class="wrap" class:card class:phone bind:this={wrapEl}>
+  {#if phone && !card && !t.deleted}
+    <div class="under" class:shown={revealed !== null || swipe !== 0} aria-hidden={revealed === null && swipe === 0}>
+      <button class="act" class:restore={t.done} data-nodrag style:opacity={offset > 0 ? 1 : 0} onclick={() => { revealed = null; void store.toggle(t.id); }}>{t.done ? "Przywróć" : "Wykonane"}</button>
+      <button class="act del" data-nodrag style:opacity={offset < 0 ? 1 : 0} onclick={() => { revealed = null; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
     </div>
   {/if}
   <div
@@ -96,65 +124,74 @@
     class:row={!card}
     class:sel={selected}
     class:fading
-    class:fresh
+    class:deleted={t.deleted}
     data-tid={t.id}
     data-dragged={dnd.drag?.id === t.id}
     role="button"
-    tabindex="-1"
-    style:transform={phone && !card ? `translateX(${swipe || (revealed ? -88 : 0)}px)` : undefined}
+    tabindex="0"
+    aria-label={label}
+    style:transform={phone && !card && offset ? `translateX(${offset}px)` : undefined}
     style:transition={swiping ? "none" : undefined}
     onpointerdown={down}
     onpointermove={move}
     onpointerup={up}
     onpointercancel={() => { swipe = 0; swiping = false; pressed = null; }}
     onclick={click}
-    onkeydown={() => {}}
+    onkeydown={key}
   >
-    <button class="check" class:done={t.done && !t.deleted} class:gone={t.deleted} disabled={t.deleted} aria-label={t.deleted ? "Zadanie usunięte" : t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
-      {#if t.done && !t.deleted}<svg width={phone ? 19 : 16} height={phone ? 19 : 16} viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width={(16 * 1.5) / (phone ? 19 : 16)} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
-    </button>
+    {#if !t.deleted}
+      <button class="check" class:done={t.done} tabindex="-1" aria-label={t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
+        {#if t.done}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
+      </button>
+    {/if}
     <div class="text">
       {#if editing}
-        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
+        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
       {:else}
-        <span class="title" class:done={t.done} ondblclick={(e) => { e.stopPropagation(); startEdit(); }} role="presentation">{t.title}</span>
+        <span class="title" class:done={t.done || t.deleted} class:strike={t.done && !t.deleted} ondblclick={(e) => { e.stopPropagation(); if (!t.deleted) startEdit(); }} role="presentation">{t.title}</span>
       {/if}
       {#if t.notes && !card}<span class="notes ellipsis">{t.notes}</span>{/if}
       {#if meta}<span class="meta">{meta}</span>{/if}
     </div>
-
+    {#if attention}
+      <span class="warn" title="Nie zapisano w pliku" aria-label="Wymaga uwagi: nie zapisano w pliku"><Icon name="alert" size={16} /></span>
+    {/if}
   </div>
 </div>
 
 <style>
   .wrap { position: relative; }
-  /* Wykonane zostaje 10 s, potem gaśnie przez 4 s. */
-  .task { transition: opacity 4s linear, background 0.12s; }
+  /* S-05: wykonane zostaje dur-done (4 s), potem znika w dur-anim. */
+  .task { transition: opacity var(--dur-anim) linear, background var(--dur-anim); }
   .task.fading { opacity: 0; }
-  /* Nowe zadanie: krótko żółte tło. */
-  .task.fresh { background: #fff4c2 !important; }
-  .check.gone { border-style: dashed; cursor: default; }
   .wrap.phone:not(.card) { overflow: hidden; }
   .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
+  .task:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-  .title { line-height: 20px; overflow-wrap: anywhere; }
-  .title.done { color: #aeaeb2; text-decoration: line-through; }
-  .notes { font-size: 12px; color: var(--faint); }
-  .meta { font-size: 12px; color: var(--faint); }
-  .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
-  .check { margin-top: 0; }
-  /* Karta tablicy */
-  .card .task { margin: 0; padding: 10px 12px; gap: 8px; border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); cursor: grab; touch-action: none; }
-  .card .task.sel { outline: 2px solid var(--blue); background: #fff; }
+  .title { line-height: 20px; overflow-wrap: anywhere; color: var(--text); }
+  .title.done { color: var(--text-muted); }
+  .title.strike { text-decoration: line-through; }
+  .notes { font-size: 12px; color: var(--text-muted); }
+  .meta { font-size: 12px; color: var(--text-muted); }
+  .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0; padding: 0; color: var(--text); }
+  .warn { flex: none; display: grid; place-items: center; height: 20px; color: var(--warning); }
+  /* Karta tablicy: te same stany co wiersz (tło nakładane na kartę). */
+  .card .task { margin: 0; padding: 10px 12px; gap: 8px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow-card); cursor: grab; touch-action: none; transition: background-image var(--dur-anim); }
+  @media (hover: hover) { .card .task:hover { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); } }
+  .card .task.sel, .card .task.sel:hover { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
+  .card .task.deleted { cursor: default; }
   /* Telefon */
-  .phone .task { margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: #fff; font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
+  .phone .task { margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
+  .phone .task:active { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); }
+  .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }
   .phone .notes, .phone .meta { font-size: 14px; }
-  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; touch-action: manipulation; -webkit-touch-callout: none; }
-  .phone .task.sel { background: #fff; }
-  .phone .check { margin-top: 0; }
+  .phone .check { margin-top: 2px; }
+  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
-  .done-bg { display: grid; place-items: center; width: 88px; background: var(--green); color: #fff; transition: opacity 0.15s; }
-  .del { width: 88px; background: #ff3b30; color: #fff; font-weight: 600; font-size: 15px; }
+  /* S-09: akcje przesunięcia jak w iOS */
+  .act { width: 88px; background: var(--success); color: #fff; font-weight: 600; font-size: 15px; transition: opacity 0.15s; }
+  .act.restore { background: var(--accent); }
+  .act.del { background: var(--danger); }
 </style>

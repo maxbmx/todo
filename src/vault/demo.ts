@@ -2,8 +2,9 @@ import type { SavedVault, Vault, VaultFile } from "./types";
 
 const SAMPLE: Record<string, string> = {
   "todo/inbox.md": "# Inbox\n\n- [ ] Sprawdzić narzędzia do zadań\n- [ ] Porządek w promptach #ai\n  Przejrzeć folder z promptami i usunąć duplikaty\n",
-  "todo/praca.md": '---\ncolor: "#007aff"\nicon: list\n---\n# Praca\n\n- [ ] Strategia na 2027\n\n## Sprzedaż\n\n- [ ] Oferta dla klienta – MVP 📅 {{mon}}\n  Wersja z dwoma wariantami cenowymi\n- [ ] Umowa – poprawki 📅 {{yesterday}}\n\n## W toku\n\n- [ ] Telefon do zespołu ⏰ 09:00 📅 {{today}}\n- [ ] Raport tygodniowy 📅 {{tomorrow}}\n  Co tydzień w piątek\n- [x] Nowa umowa wysłana ✅ {{yesterday}}\n',
-  "todo/dom.md": '---\ncolor: "#ff9500"\nicon: 🏠\n---\n# Dom\n\n- [ ] Wybrać płytki do łazienki #budowa ⏰ 18:00 📅 {{tomorrow}}\n- [ ] Ankieta dla architektki 📅 {{later}}\n',
+  "todo/praca.md": '---\ncolor: "#007aff"\nicon: briefcase\n---\n# Praca\n\n- [ ] Strategia na 2027\n\n## Sprzedaż\n\n- [ ] Oferta dla klienta – MVP 📅 {{mon}}\n  Wersja z dwoma wariantami cenowymi\n- [ ] Umowa – poprawki 📅 {{yesterday}}\n\n## W toku\n\n- [ ] Telefon do zespołu ⏰ 09:00 📅 {{today}}\n- [ ] Raport tygodniowy 📅 {{tomorrow}}\n  Co tydzień w piątek\n- [x] Nowa umowa wysłana ✅ {{yesterday}}\n',
+  "todo/hobby.md": '---\ncolor: "#af52de"\nicon: star\n---\n# Hobby\n\n- [ ] Przegląd roweru przed sezonem\n',
+  "todo/dom.md": '---\ncolor: "#ff9500"\nicon: home\n---\n# Dom\n\n- [ ] Posprzątać kuchnię\n- [ ] Kupić ręcznik papierowy\n- [ ] Wymienić żarówkę w garderobie\n',
 };
 
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

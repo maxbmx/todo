@@ -79,11 +79,11 @@
       <input class="edit title" aria-label="Nazwa listy" autocomplete="off" value={list.name} title="Kliknij, aby zmienić nazwę" onblur={rename} onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = list.name; el.blur(); } }} />
     {:else}
       {#if trash}
-        <Icon name="trash" size={32} stroke="#6e6e73" />
+        <Icon name="trash" size={32} stroke="var(--muted)" />
       {:else if smart || list}
-        <Icon name={smart?.id ?? "inbox"} size={32} stroke={smart?.id === "today" ? "none" : (smart?.color ?? "#007aff")} fill={smart?.id === "today" ? smart.color : "none"} />
+        <Icon name={smart?.id ?? "inbox"} size={32} stroke={smart?.id === "today" ? "none" : (smart?.color ?? "var(--accent)")} fill={smart?.id === "today" ? smart.color : "none"} />
       {:else}
-        <Icon name="search" size={32} stroke="#6e6e73" />
+        <Icon name="search" size={32} stroke="var(--muted)" />
       {/if}
       <h1 class="title ellipsis">{title}</h1>
     {/if}
@@ -139,7 +139,7 @@
   .tall { height: 32px; }
   .ibtn.tall { width: 32px; }
   .ibtn.primary { background: var(--blue); color: #fff; }
-  @media (hover: hover) { .ibtn.primary:hover { background: #0a6fe6; } }
+  @media (hover: hover) { .ibtn.primary:hover { filter: brightness(1.1); } }
   .scrim { position: fixed; inset: 0; z-index: 19; }
   .lookwrap { position: relative; display: inline-grid; }
   .lookbtn { display: inline-grid; border-radius: 50%; }
@@ -147,7 +147,7 @@
   .seg.icons > button { width: 36px; height: 32px; border-radius: 6px; }
   .listmenu { right: 0; top: calc(100% + 6px); }
   .listmenu .danger { color: var(--red); }
-  .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: 10px; background: #fdecec; color: #a50011; font-size: 13px; line-height: 16px; }
+  .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--danger); font-size: 13px; line-height: 16px; }
   .saveerr .grow { flex: 1; }
   .saveerr .btn { font-size: 13px; }
   .empty { margin: 110px 0 0; text-align: center; color: var(--faint); }

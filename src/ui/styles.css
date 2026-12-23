@@ -18,6 +18,27 @@
   --radius: 8px;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
+  /* Tokeny stanów zadania (specyfikacja „Stany zadania”): stany używają tylko tych nazw. */
+  --accent: #007aff;
+  --success: #34c759;
+  --danger: #ff3b30;
+  --warning: #ff9500;
+  --text-muted: #8e8e93;
+  --circle: #c7c7cc;
+  --bg-hover: rgba(120, 120, 128, 0.08);
+  --bg-selected: rgba(0, 122, 255, 0.12);
+  --card: #ffffff;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.24);
+  --stroke: 1px;
+  --stroke-target: 2px;
+  --dur-anim: 200ms;
+  --dur-tilt: 150ms;
+  /* Powierzchnie wyskakujące (menu, okna) */
+  --pop: #ffffff;
+  --bar: rgba(255, 255, 255, 0.94);
+  --side-line: #d8d8de;
+  --toast: rgba(29, 29, 31, 0.92);
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   color: var(--text);
@@ -25,31 +46,76 @@
   -webkit-text-size-adjust: 100%;
 }
 
+/* Ciemny motyw: te same nazwy, inne wartości. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f5f5f7;
+    --text-2: #d1d1d6;
+    --muted: #98989d;
+    --faint: #8e8e93;
+    --sep: #38383a;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-2: rgba(120, 120, 128, 0.36);
+    --bg: #1c1c1e;
+    --bg-2: #000000;
+    --side: #242426;
+    --blue: #0a84ff;
+    --blue-soft: rgba(10, 132, 255, 0.24);
+    --green: #30d158;
+    --red: #ff453a;
+    --orange: #ff9f0a;
+    --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.6);
+    --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.7);
+    --accent: #0a84ff;
+    --success: #30d158;
+    --danger: #ff453a;
+    --warning: #ff9f0a;
+    --text-muted: #98989d;
+    --circle: #48484a;
+    --bg-hover: rgba(120, 120, 128, 0.16);
+    --bg-selected: rgba(10, 132, 255, 0.24);
+    --card: #2c2c2e;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.6);
+    --pop: #2c2c2e;
+    --bar: rgba(28, 28, 30, 0.94);
+    --side-line: #38383a;
+    --toast: rgba(72, 72, 74, 0.96);
+    color-scheme: dark;
+  }
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-anim: 0ms; --dur-tilt: 0ms; } }
+
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
 body { background: var(--bg); font-size: 14px; overscroll-behavior: none; }
-button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
 input, textarea { font: inherit; color: inherit; border: 0; outline: 0; background: none; padding: 0; resize: none; min-width: 0; }
-input::placeholder, textarea::placeholder { color: #aeaeb2; }
-:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+input::placeholder, textarea::placeholder { color: var(--text-muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 svg { flex: none; }
+/* Kursory jak w macOS: strzałka na przyciskach, I-belka w polach, dłoń przy przeciąganiu, rączka tylko na linkach. */
+a[href] { cursor: pointer; }
+input:not([type]), input[type="text"], input[type="search"], textarea { cursor: text; }
+input:disabled, textarea:disabled, button:disabled { cursor: default; }
+:root.grabbing, :root.grabbing * { cursor: grabbing !important; }
 
 /* Przyciski – jeden styl wszędzie */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background 0.15s; }
 @media (hover: hover) { .btn:hover { background: var(--fill-2); } }
 .btn:active { background: rgba(120, 120, 128, 0.3); }
-.btn.primary { background: var(--blue); color: #fff; font-weight: 600; }
+.btn.primary { background: var(--accent); color: #fff; font-weight: 600; }
 @media (hover: hover) { .btn.primary:hover { background: #0a6fe6; } }
 .btn.primary:disabled { background: rgba(0, 122, 255, 0.35); cursor: default; }
 .btn.link { color: var(--blue); }
 .btn.danger { color: var(--red); }
-.btn.dashed { background: transparent; border: 1px dashed #c7c7cc; color: var(--muted); }
+.btn.dashed { background: transparent; border: 1px dashed var(--circle); color: var(--muted); }
 @media (hover: hover) { .btn.dashed:hover { background: var(--fill); } }
 .ibtn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius); background: var(--fill); color: var(--text-2); transition: background 0.15s; }
 @media (hover: hover) { .ibtn:hover { background: var(--fill-2); } }
 .ibtn.plain { background: transparent; }
 @media (hover: hover) { .ibtn.plain:hover { background: var(--fill); } }
-.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: #f2f2f7; color: var(--text-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--text-2); }
 .chip.on { background: var(--blue-soft); color: var(--blue); }
 .opt { padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
 .opt.on { background: var(--blue); color: #fff; }
@@ -57,41 +123,45 @@ svg { flex: none; }
 .seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: 7px; font-weight: 500; white-space: nowrap; color: var(--text); }
 .seg > button.on { background: var(--blue); color: #fff; }
 .seg.icons > button { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); }
-.seg.icons > button.on { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 
 /* Kółko zadania */
-.check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #c7c7cc; display: grid; place-items: center; transition: background 0.2s, border-color 0.2s, transform 0.15s; }
-.check:active { transform: scale(0.9); }
-.check.done { background: var(--green); border-color: var(--green); }
-.phone .check { width: 24px; height: 24px; }
+.check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); display: grid; place-items: center; transition: background var(--dur-anim), border-color var(--dur-anim); }
+.check.done { background: var(--success); border-color: var(--success); }
 
 /* Pola edycji w miejscu */
 .edit { border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
-@media (hover: hover) { .edit:hover { background: rgba(120, 120, 128, 0.08); } }
-.edit:focus { background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
+@media (hover: hover) { .edit:hover { background: var(--bg-hover); } }
+.edit:focus { background: var(--card); box-shadow: 0 0 0 3px var(--bg-selected); }
 
 .badge { flex: none; display: inline-grid; place-items: center; border-radius: 50%; line-height: 1; }
 .muted { color: var(--muted); }
 .caps { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: 12px; background: #fff; box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
+.menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: 12px; background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
 .menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: 8px; }
-@media (hover: hover) { .menu > button:hover { background: #f5f5f7; } }
+@media (hover: hover) { .menu > button:hover { background: var(--bg-hover); } }
 .menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.25); display: grid; place-items: center; animation: fade 0.15s ease; }
-.dialog { background: #fff; border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100vh - 40px); overflow: auto; }
+.dialog { background: var(--pop); border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100vh - 40px); overflow: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.card { background: #fff; border-radius: 12px; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: rgba(29, 29, 31, 0.92); color: #fff; white-space: nowrap; animation: fade 0.2s ease; }
+.card { background: var(--card); border-radius: 12px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--toast); color: #fff; white-space: nowrap; animation: fade 0.2s ease; }
 .toast button { color: #ffd60a; font-weight: 600; padding: 6px 10px; }
 /* Miejsce upuszczenia: przygaszona kopia przenoszonej karty (jak w Trello). */
-.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: rgba(120, 120, 128, 0.08); flex: none; opacity: 0.5; color: var(--text); overflow: hidden; }
-.slot.onboard { background: #fff; padding: 0 12px; }
-.slot-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #c7c7cc; }
+.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
+.slot.onboard { background: var(--card); padding: 0 12px; }
+.slot-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); }
 [data-dragged="true"] { display: none !important; }
-.row { transition: background 0.12s; }
-@media (hover: hover) { .row:hover { background: #f5f5f7; } }
-.row.sel { background: var(--blue-soft); }
+/* S-02 najechanie i S-03 zaznaczenie: to samo tło w wierszu i na karcie. */
+.row { transition: background var(--dur-anim); }
+@media (hover: hover) { .row:hover { background: var(--bg-hover); } }
+.row.sel, .row.sel:hover { background: var(--bg-selected); }
+/* S-08 cel upuszczenia: jedna obwódka wszędzie. */
+.drop-target { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent) !important; }
+/* S-07: obrót uniesionej karty narasta płynnie. */
+@keyframes tilt { from { transform: rotate(0deg); } to { transform: rotate(2.5deg); } }
+@keyframes untilt { from { transform: rotate(2.5deg); opacity: 1; } to { transform: rotate(0deg); opacity: 0; } }
 
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }

@@ -25,7 +25,7 @@
 
 <style>
   .row { display: flex; align-items: center; gap: 8px; min-height: 28px; padding: 4px 8px; border-radius: 8px; }
-  .dash { flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--blue); }
+  .dash { flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) dashed var(--accent); }
   input { flex: 1; width: 0; min-width: 0; height: 20px; outline: none; }
   .phone { min-height: 56px; margin: 0 -8px; padding: 0 8px; font-size: 17px; }
   .phone .dash { width: 32px; height: 32px; }

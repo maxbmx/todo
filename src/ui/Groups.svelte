@@ -24,7 +24,7 @@
     const sec = g.section;
     reorderDown(e, {
       key: sec, axis: "y", el, selector: "section[data-sec]", attr: "data-sec",
-      hold: e.pointerType === "touch" || phone ? 300 : 0,
+      hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
       onLift: () => reo.set("sections", sec, store.sectionsOf(p).filter(Boolean), 0),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
@@ -85,9 +85,9 @@
 {/each}
 
 <style>
-  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: 10px; transition: background 0.15s, box-shadow 0.15s; }
-  .group.over { background: rgba(0, 122, 255, 0.05); box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.45); }
-  .group.lifted { z-index: 3; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); transition: none; cursor: grabbing; }
+  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: 10px; transition: box-shadow var(--dur-anim); }
+  .group.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
+  .group.lifted { z-index: 3; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; box-shadow: inset 0 -0.5px 0 var(--sep); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
   .hdr.sec { font-size: 15px; line-height: 20px; color: var(--text); cursor: grab; }
   .secmenu { right: 0; top: calc(100% + 4px); }

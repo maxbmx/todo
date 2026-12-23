@@ -8,7 +8,7 @@ import { store, type DropTarget } from "./store.svelte";
  * Palcem (iPhone): kartę podnosi przytrzymanie (jak w iOS), zwykłe przesunięcie przewija tablicę.
  * Przy krawędzi tablicy lub ekranu widok sam się przewija.
  */
-const HOLD_MS = 300;
+const HOLD_MS = 400; // token dur-hold
 class Dnd {
   drag = $state<{ id: string; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
   target = $state<DropTarget>({ before: null, drop: null, list: null });

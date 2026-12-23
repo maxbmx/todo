@@ -29,7 +29,7 @@
     const sec = g.section;
     reorderDown(e, {
       key: sec, axis: "x", el, selector: ".col[data-sec]", attr: "data-sec",
-      hold: e.pointerType === "touch" || phone ? 300 : 0,
+      hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
       onLift: () => reo.set("sections", sec, store.sectionsOf(p).filter(Boolean), 0),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
@@ -66,7 +66,7 @@
     {@const lifted = !!g.section && reo.isDragged("sections", g.section)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <section class="col" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.section || undefined} onpointerdown={(e) => colDown(e, g)}
-      style:transform={lifted ? `translateX(${reo.offset}px) rotate(2deg)` : undefined}>
+      style:transform={lifted ? `translateX(${reo.offset}px)` : undefined}>
       <h2>
         {#if editingCol === g.section && g.section}
           <input use:focus class="col-input" aria-label="Nazwa sekcji" autocomplete="off" value={g.section}
@@ -96,14 +96,15 @@
 <style>
   .board { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
   .board.dragging { scroll-snap-type: none; }
-  .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: #f2f2f6; transition: box-shadow 0.15s; }
+  .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
   /* Kolumna docelowa: niebieska obwódka, jak w Trello. */
-  .col.over { box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.55); }
-  .col.lifted { z-index: 3; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); transition: none; cursor: grabbing; }
+  .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
+  .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-tilt) ease-out; }
+  @keyframes coltilt { from { rotate: 0deg; } }
   h2 { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px; font-size: 13px; }
-  .name { cursor: text; }
+  .name { cursor: grab; }
   .count { color: var(--muted); font-weight: 400; }
-  .col-input { flex: 1; min-width: 0; margin: -3px 8px -3px -6px; padding: 2px 6px; border-radius: 6px; font-weight: 600; background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
+  .col-input { flex: 1; min-width: 0; margin: -3px 8px -3px -6px; padding: 2px 6px; border-radius: 6px; font-weight: 600; background: var(--card); box-shadow: 0 0 0 3px var(--bg-selected); }
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: rgba(120, 120, 128, 0.1); } }
   .newcol { min-height: 44px; border-radius: 14px; }

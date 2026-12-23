@@ -35,7 +35,7 @@
           {#if bad}<span class="bad">Nie zapisano</span>{:else}<span class="ok">{#if !store.saving && store.vault?.kind !== "demo"}<Icon name="check" size={16} />{/if}{status}</span>{/if}
         </div>
         {#if store.support !== "none"}
-          <button class="item" onclick={() => (page = "vault")}>Otwórz inny folder<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
+          <button class="item" onclick={() => (page = "vault")}>Otwórz inny folder<Icon name="chevron" size={16} stroke="var(--circle)" /></button>
         {/if}
       </div>
       <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
@@ -70,7 +70,7 @@
   .vault { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid var(--sep); }
   .col { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
   .small { font-size: 12px; }
-  .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px; color: var(--blue); border-bottom: 0.5px solid var(--sep); text-align: left; background: #fff; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px; color: var(--blue); border-bottom: 0.5px solid var(--sep); text-align: left; background: var(--card); }
   .item:last-child { border-bottom: 0; }
   .item.plain { color: var(--text); }
   .bad { color: var(--red); }

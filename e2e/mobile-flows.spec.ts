@@ -76,10 +76,19 @@ test("Esc i pusty wiersz zamykają nowe zadanie bez zapisu", async ({ page }) =>
   await expect(input).toHaveCount(0);
 });
 
-test("przesunięcie w prawo odhacza, Cofnij przywraca", async ({ page }) => {
+test("przesunięcie w prawo odsłania Wykonane, pełne przesunięcie odhacza od razu", async ({ page }) => {
   await open(page, /Inbox/);
-  await swipe(page, "Sprawdzić narzędzia", 150);
-  // wykonane zostaje jeszcze 10 s, potem powoli znika
+  await swipe(page, "Porządek w promptach", 150);
+  await page.getByRole("button", { name: "Wykonane", exact: true }).click();
+  await expect(task(page, "Porządek w promptach").locator(".check.done")).toBeVisible();
+  await swipe(page, "Porządek w promptach", 150);
+  await expect(page.getByRole("button", { name: "Przywróć", exact: true })).toBeVisible();
+});
+
+test("pełne przesunięcie w prawo odhacza, Cofnij przywraca", async ({ page }) => {
+  await open(page, /Inbox/);
+  await swipe(page, "Sprawdzić narzędzia", 300);
+  // wykonane zostaje jeszcze 4 s, potem znika
   await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
   await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toHaveCount(0);
@@ -217,7 +226,7 @@ test("nowa lista w miejscu, zmiana nazwy i koloru, usunięcie", async ({ page })
 
 test("wyszukiwanie i otwarcie wyniku", async ({ page }) => {
   await page.getByRole("textbox", { name: "Szukaj" }).click();
-  await page.getByRole("textbox", { name: "Szukaj zadań" }).fill("płytki");
+  await page.getByRole("textbox", { name: "Szukaj zadań" }).fill("zarowke");
   await expect(page.locator(".task")).toHaveCount(1);
   await page.locator(".task .title").first().click();
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toBeVisible();

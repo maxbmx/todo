@@ -14,11 +14,14 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 - **Listy z kolorem i systemową ikoną**, jako lista albo tablica (kanban). Nowa lista powstaje w miejscu (jak nowe zadanie), nazwę zmienia się w miejscu (dwuklik w pasku bocznym, na iPhonie przytrzymanie), kolor i ikonę – dwuklikiem w ikonę listy (na iPhonie stuknięciem w ikonę w nagłówku). Kolor, ikona i widok zapisują się w nagłówku pliku.
 - **Przeciąganie jak w Trello:** karta jedzie za kursorem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, docelowa kolumna ma niebieską obwódkę, liczniki zmieniają się w trakcie, a przy krawędzi widok sam się przewija. Tak samo przenosi się sekcje (kolumny tablicy, nagłówki sekcji) i listy w pasku bocznym. Na iPhonie element podnosi przytrzymanie.
 - **Ostatnio usunięte:** usunięte zadanie (także z usuniętej listy) trafia do Inboxu jako anulowane (`- [-] … ❌ data`); można je przywrócić albo usunąć na zawsze, a całość opróżnić.
-- **Wykonane zadanie** zostaje na liście 10 s, potem powoli znika przez 4 s. Nowe zadanie jest przez chwilę podświetlone na żółto.
+- **Wykonane zadanie** zostaje na liście 4 s, potem znika (gdy wykonane są ukryte).
+- **Stany zadania** według jednej specyfikacji: najechanie, zaznaczenie (to samo tło w wierszu i na karcie), edycja w miejscu, przeciąganie z lekkim obrotem karty, cel upuszczenia z niebieską obwódką, fokus klawiatury i znak ⚠, gdy zmiana nie zapisała się w pliku. Kolory, grubości i czasy pochodzą z jednej tabeli tokenów (`src/ui/styles.css`).
+- **Jasny i ciemny motyw** według ustawienia systemu.
+- **Nowy folder** bez żadnej listy dostaje na start trzy listy: Dom, Praca i Hobby.
 - **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu. Zadanie upuszczone na listę w pasku bocznym przenosi się do niej.
 - **Edycja w miejscu:** dwuklik na tytule zadania, kliknięcie w nazwę listy lub sekcji.
 - **Cofanie wszystkiego:** ⌘Z / Ctrl+Z cofa kolejne zmiany (do 100 kroków), ⇧⌘Z ponawia. Usuwanie zawsze z potwierdzeniem i przyciskiem „Cofnij”.
-- **Gesty na telefonie:** przesunięcie w prawo = wykonane, w lewo = usuń. Stuknij dwa razy w puste miejsce = nowe zadanie.
+- **Gesty na telefonie:** jak w iOS – przesunięcie w prawo odsłania „Wykonane” (dla wykonanego „Przywróć”), w lewo „Usuń”; pełne przesunięcie od razu wykonuje akcję. Przytrzymanie (400 ms) podnosi zadanie do przeciągania. Stuknij dwa razy w puste miejsce = nowe zadanie.
 - **Zmiany z zewnątrz:** gdy zmienisz plik w Obsidianie albo przyjdzie zmiana z iCloud, aplikacja od razu ją pokazuje. Jeśli plik zmienił się w trakcie zapisu, obie wersje są łączone (nic nie ginie).
 
 ## Instalacja
