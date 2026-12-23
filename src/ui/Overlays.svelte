@@ -96,6 +96,13 @@
   .confirm .muted { font-size: 12px; overflow-wrap: anywhere; }
   .actions { display: flex; gap: 8px; margin-top: 12px; }
   .actions .btn { flex: 1; min-height: 32px; }
+  /* Dotyk: wymiary alertu iOS – większe pola do stuknięcia i tekst. */
+  @media (pointer: coarse) {
+    .confirm { width: 280px; padding: 20px 16px 16px; gap: 4px; }
+    .confirm strong { font-size: 17px; }
+    .confirm .muted { font-size: 13px; }
+    .actions .btn { min-height: 44px; font-size: 17px; border-radius: 12px; }
+  }
   .red { background: var(--danger); }
   @media (hover: hover) { .red:hover { filter: brightness(1.08); } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }

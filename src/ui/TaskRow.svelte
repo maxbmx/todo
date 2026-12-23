@@ -1,3 +1,15 @@
+<script lang="ts" module>
+  // Czy palec / przycisk myszy jest wciśnięty – zamknięcie edycji w miejscu czeka na jego puszczenie,
+  // żeby wiersz pod palcem nie przesunął się przed kliknięciem (stuknięcie w inne zadanie edytuje właśnie je).
+  let pointerIsDown = false;
+  if (typeof window !== "undefined") {
+    window.addEventListener("pointerdown", () => (pointerIsDown = true), true);
+    const up = () => (pointerIsDown = false);
+    window.addEventListener("pointerup", up, true);
+    window.addEventListener("pointercancel", up, true);
+  }
+</script>
+
 <script lang="ts">
   import { dnd } from "../app/dnd.svelte";
   import type { UiTask } from "../app/model";
@@ -20,6 +32,8 @@
   let taskEl = $state<HTMLElement | null>(null);
   let draft = $state("");
   let input = $state<HTMLInputElement | null>(null);
+  /** Telefon: tytuł w edycji w miejscu zawija się jak w Przypomnieniach (pole wieloliniowe, Enter = notatki). */
+  let titleEl = $state<HTMLTextAreaElement | null>(null);
   let swipe = $state(0);
   let revealed = $state<"left" | "right" | null>(null);
   let wrapEl = $state<HTMLElement | null>(null);
@@ -39,9 +53,18 @@
   // MVP: bez dat i tagów; w wynikach wyszukiwania widać, z której listy jest zadanie.
   const meta = $derived(list?.name ?? "");
 
+  let editStarted = 0;
+  /** Drugie kliknięcie dwukliku trafia już w pole i przeglądarka zaznacza słowo – S-04: kursor zostaje na końcu. */
+  function keepCaretAtEnd(e: Event) {
+    e.stopPropagation();
+    if (Date.now() - editStarted > 600) return;
+    const n = input?.value.length ?? 0;
+    input?.setSelectionRange(n, n);
+  }
   function startEdit() {
     draft = t.title;
     editing = true;
+    editStarted = Date.now();
     // S-04: kursor na końcu tytułu
     queueMicrotask(() => {
       input?.focus();
@@ -61,25 +84,36 @@
     inline = true;
     editing = true;
     queueMicrotask(() => {
-      input?.focus();
-      const n = input?.value.length ?? 0;
-      input?.setSelectionRange(n, n);
+      titleEl?.focus();
+      const n = titleEl?.value.length ?? 0;
+      titleEl?.setSelectionRange(n, n);
       grow();
     });
   }
   function grow() {
-    if (!notesEl) return;
-    notesEl.style.height = "auto";
-    notesEl.style.height = `${notesEl.scrollHeight}px`;
+    for (const el of [titleEl, notesEl]) {
+      if (!el) continue;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    }
   }
   /** Koniec edycji w miejscu, gdy fokus wychodzi poza wiersz (stuknięcie obok, Gotowe na klawiaturze). */
   async function inlineOut(e: FocusEvent) {
     if (!inline) return;
     const next = e.relatedTarget as Node | null;
     if (next && taskEl?.contains(next)) return;
+    if (pointerIsDown) {
+      window.addEventListener("pointerup", () => setTimeout(() => void closeInline(), 0), { once: true });
+      return;
+    }
+    // Na dotyku fokus przechodzi przy puszczeniu palca, a kliknięcie przychodzi zaraz po nim – zamykamy po kliknięciu.
+    setTimeout(() => void closeInline(), 0);
+  }
+  async function closeInline() {
+    if (!inline) return;
     inline = false;
     editing = false;
-    const title = draft.trim();
+    const title = draft.replace(/\s*\n\s*/g, " ").trim(); // tytuł to jedna linia w pliku
     const patch: { title?: string; notes?: string } = {};
     if (title && title !== t.title) patch.title = title;
     if (notesDraft.trim() !== (t.notes ?? "").trim()) patch.notes = notesDraft.trim();
@@ -195,10 +229,10 @@
     {/if}
     <div class="text">
       {#if inline}
-        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" enterkeyhint="next" bind:value={draft} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); notesEl?.focus(); } }} />
+        <textarea bind:this={titleEl} class="edit-input title-area" aria-label="Tytuł zadania" rows="1" autocomplete="off" enterkeyhint="next" bind:value={draft} oninput={grow} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); notesEl?.focus(); } }}></textarea>
         <textarea bind:this={notesEl} class="notes-input" aria-label="Notatki" placeholder="Notatki" rows="1" bind:value={notesDraft} oninput={grow} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}></textarea>
       {:else if editing}
-        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
+        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={keepCaretAtEnd} onmouseup={keepCaretAtEnd} ondblclick={keepCaretAtEnd} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
       {:else}
         <span class="title" class:done={t.done || t.deleted} class:strike={t.done && !t.deleted} ondblclick={(e) => { e.stopPropagation(); if (!t.deleted) startEdit(); }} role="presentation">{t.title}</span>
       {/if}
@@ -245,7 +279,8 @@
   .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }
   .phone .edit-input { height: 24px; line-height: 24px; font-size: 17px; }
-  .phone .notes-input { font-size: 15px; }
+  .title-area { display: block; width: 100%; min-height: 24px; resize: none; overflow: hidden; overflow-wrap: anywhere; }
+  .phone .notes-input { font-size: 16px; line-height: 22px; }
   .phone .notes, .phone .meta { font-size: 14px; }
   .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }

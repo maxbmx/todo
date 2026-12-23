@@ -319,3 +319,16 @@ test("lista: przeciąganie palcem przetrwa pointercancel (jak w iOS Safari)", as
   await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
   await expect(page.locator(".under")).toHaveCount(0);
 });
+
+test("edycja w miejscu: stuknięcie w inne zadanie zapisuje pierwsze i edytuje drugie", async ({ page }) => {
+  await open(page, /Praca/);
+  await task(page, "Oferta dla klienta").locator(".title").click();
+  const title = page.getByRole("textbox", { name: "Tytuł zadania" });
+  await expect(title).toBeFocused();
+  await title.press("End");
+  await page.keyboard.type(" v2");
+  await task(page, "Umowa – poprawki").locator(".title").click();
+  await expect(task(page, "Oferta dla klienta – MVP v2")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toHaveValue("Umowa – poprawki");
+  await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toBeFocused();
+});

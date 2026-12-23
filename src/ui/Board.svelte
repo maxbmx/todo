@@ -107,7 +107,7 @@
   h2 { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px; font-size: 13px; }
   .name { cursor: grab; }
   .count { color: var(--muted); font-weight: 400; }
-  .col-input { flex: 1; min-width: 0; margin: -3px 8px -3px -6px; padding: 2px 6px; border-radius: 6px; font-weight: 600; background: var(--card); box-shadow: 0 0 0 3px var(--bg-selected); }
+  .col-input { flex: 1; min-width: 0; margin: 0 8px 0 0; padding: 0; font: inherit; font-weight: 600; background: none; }
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: rgba(120, 120, 128, 0.1); } }
   .newcol { min-height: 44px; border-radius: 14px; }

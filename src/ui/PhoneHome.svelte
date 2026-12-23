@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { flushSync } from "svelte";
   import { reo } from "../app/reo.svelte";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
@@ -6,13 +7,21 @@
   import NewListRow from "./NewListRow.svelte";
 
   /** Ekran „Listy” na iPhonie – to samo co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte. */
+  /** Szukaj: ekran wyszukiwania z klawiaturą od razu (fokus w tym samym stuknięciu – inaczej iOS nie pokaże klawiatury). */
+  function openSearch() {
+    store.search("");
+    store.view = "search";
+    store.phoneScreen = "list";
+    flushSync();
+    document.querySelector<HTMLInputElement>('input[aria-label="Szukaj zadań"]')?.focus();
+  }
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
 <!-- Ten sam układ co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte, stopka „Nowa lista” + ustawienia. -->
 <div class="home">
   <h1 class="sr">Listy</h1>
-  <button class="row" onclick={() => { store.search(""); store.view = "search"; store.phoneScreen = "list"; }}>
+  <button class="row" onclick={openSearch}>
     <span class="ico"><Icon name="search" size={24} /></span>
     <span class="grow">Szukaj</span>
   </button>

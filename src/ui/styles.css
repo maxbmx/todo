@@ -123,7 +123,10 @@
 
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { background: var(--bg); font-size: 14px; overscroll-behavior: none; }
+/* iOS powiększa stronę przy polu z czcionką < 16 px – na dotyku pola mają co najmniej 16 px. */
+@media (pointer: coarse) { input, textarea, select { font-size: max(16px, 1em); } }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
 input, textarea { font: inherit; color: inherit; border: 0; outline: 0; background: none; padding: 0; resize: none; min-width: 0; }
 input::placeholder, textarea::placeholder { color: var(--text-muted); }
@@ -167,9 +170,8 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .phone .check, .phone .slot-check { width: 24px; height: 24px; }
 
 /* Pola edycji w miejscu */
-.edit { border-radius: 6px; padding: 2px 6px; margin-left: -6px; }
-@media (hover: hover) { .edit:hover { background: var(--bg-hover); } }
-.edit:focus { background: var(--card); box-shadow: 0 0 0 3px var(--bg-selected); }
+/* Jeden wygląd edycji w miejscu wszędzie (zadanie, lista, sekcja, kolumna): sam kursor, bez ramki i tła – tekst nie skacze. */
+.edit { border-radius: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
 
 .badge { flex: none; display: inline-grid; place-items: center; border-radius: 50%; line-height: 1; }
 .muted { color: var(--muted); }
@@ -180,7 +182,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 @media (hover: hover) { .menu > button:hover { background: var(--bg-hover); } }
 .menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
 .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.25); display: grid; place-items: center; animation: fade 0.15s ease; }
-.dialog { background: var(--pop); border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100vh - 40px); overflow: auto; }
+.dialog { background: var(--pop); border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100dvh - 40px); overflow: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .card { background: var(--card); border-radius: 12px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--toast); color: #fff; white-space: nowrap; animation: fade 0.2s ease; }

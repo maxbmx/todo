@@ -70,6 +70,9 @@
   {#if phone}
     <div class="phonebar">
       <button class="back" onclick={() => (store.phoneScreen = "home")}><Icon name="back" size={22} />Listy</button>
+      {#if trash && store.trash.length}
+        <button class="btn link danger tall" onclick={() => (store.confirm = { kind: "trash" })}>Opróżnij</button>
+      {/if}
       {#if store.isList}
         <button class="ibtn big" aria-label="Więcej" onclick={() => (menu = !menu)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="18.5" cy="12" r="1.8" /></svg></button>
       {/if}
@@ -100,7 +103,7 @@
       {/if}
       <h1 class="title ellipsis">{title}</h1>
     {/if}
-    {#if trash && store.trash.length}
+    {#if trash && store.trash.length && !phone}
       <button class="btn link danger tall" onclick={() => (store.confirm = { kind: "trash" })}>Opróżnij</button>
     {/if}
     {#if store.isList && !phone}

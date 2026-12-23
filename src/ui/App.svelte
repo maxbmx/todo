@@ -35,6 +35,11 @@
     const t = store.settings.theme ?? "system";
     if (t === "system") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
+    // Kolor paska systemu (iOS, Android, PWA) zgodny z wybranym motywem, nie tylko z systemowym.
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+      if (!m.dataset.media) m.dataset.media = m.media;
+      m.media = t === "system" ? m.dataset.media : m.dataset.media.includes(t) ? "all" : "not all";
+    });
   });
 
   const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;

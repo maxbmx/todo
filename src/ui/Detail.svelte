@@ -91,12 +91,12 @@
         </select>
       </label>
       <div class="actions">
-        <button class="btn" onclick={() => store.toggle(t.id)}>{t.done ? "Przywróć jako niewykonane" : "Oznacz jako wykonane"}</button>
+        <button class="btn accent" onclick={() => store.toggle(t.id)}>{t.done ? "Przywróć jako niewykonane" : "Oznacz jako wykonane"}</button>
         <button class="btn destroy" onclick={() => (store.confirm = { kind: "task", id: t.id })}>Usuń zadanie</button>
       </div>
     {:else}
       <div class="actions">
-        <button class="btn" onclick={() => store.restore(t.id)}>Przywróć</button>
+        <button class="btn accent" onclick={() => store.restore(t.id)}>Przywróć</button>
         <button class="btn destroy" onclick={() => (store.confirm = { kind: "task", id: t.id })}>Usuń na zawsze</button>
       </div>
     {/if}
@@ -124,6 +124,8 @@
   .move { position: relative; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; }
   .move select { flex: 1; min-width: 0; appearance: none; background: none; border: 0; font: inherit; color: inherit; cursor: default; }
   .btn { min-height: 34px; }
+  /* Akcja główna: tekst w kolorze akcentu – tak samo na Macu i iPhonie. */
+  .btn.accent { color: var(--accent); }
   /* Usuwanie: cały przycisk czerwony, żeby było jasne, że to operacja usuwająca. */
   .btn.destroy, .sheet .actions .btn.destroy { background: var(--danger); color: #fff; font-weight: 600; }
   @media (hover: hover) { .btn.destroy:hover { filter: brightness(1.08); } }
