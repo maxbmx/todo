@@ -9,16 +9,16 @@
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
+<!-- Ten sam układ co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte, stopka „Nowa lista” + ustawienia. -->
 <div class="home">
-  <h1>Listy</h1>
-  <label class="search">
-    <Icon name="search" size={16} />
-    <input placeholder="Szukaj" aria-label="Szukaj" autocomplete="off" onfocus={() => { store.search(""); store.view = "search"; store.phoneScreen = "list"; }} />
-  </label>
+  <h1 class="sr">Listy</h1>
+  <button class="row" onclick={() => { store.search(""); store.view = "search"; store.phoneScreen = "list"; }}>
+    <span class="ico"><Icon name="search" size={24} /></span>
+    <span class="grow">Szukaj</span>
+  </button>
   <button class="row" onclick={() => store.go("inbox")}>
     <span class="ico"><Icon name="inbox" size={24} stroke="var(--accent)" /></span>
     <span class="grow">Inbox</span><span class="count">{store.count("inbox") || ""}</span>
-    <Icon name="chevron" size={16} stroke="var(--circle)" />
   </button>
   <div class="gap" aria-hidden="true"></div>
   {#each lists as l (l.path)}
@@ -30,22 +30,19 @@
     <button class="row" onclick={() => store.go("trash")}>
       <span class="ico"><Icon name="trash" size={24} stroke="var(--muted)" /></span>
       <span class="grow">Ostatnio usunięte</span><span class="count">{store.trash.length}</span>
-      <Icon name="chevron" size={16} stroke="var(--circle)" />
     </button>
   {/if}
 </div>
+<button class="fab" aria-label="Nowe zadanie w Inbox" onclick={() => { store.go("inbox"); store.openInline(""); }}><Icon name="plus" size={26} /></button>
 <div class="foot">
   <button class="btn link tall" onclick={() => (store.newList = true)}><Icon name="plus" size={20} />Nowa lista</button>
   <span class="grow"></span>
   <button class="ibtn tall" aria-label="Ustawienia" onclick={() => (store.settingsOpen = true)}><Icon name="gear" size={20} /></button>
-  <button class="ibtn tall blue" aria-label="Nowe zadanie w Inbox" onclick={() => { store.go("inbox"); store.openInline(""); }}><Icon name="plus" size={20} /></button>
 </div>
 
 <style>
-  .home { padding: calc(16px + env(safe-area-inset-top)) 16px 120px; display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
-  h1 { margin: 24px 0 8px; font-size: 34px; line-height: 40px; }
-  .search { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 8px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
-  .search input { flex: 1; }
+  .home { min-height: 100dvh; box-sizing: border-box; background: var(--side); padding: calc(56px + env(safe-area-inset-top)) 16px 160px; display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .row { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; text-align: left; }
   .row:active { background: var(--bg-hover); }
   .ico { flex: none; width: 32px; display: grid; place-items: center; }
@@ -56,6 +53,5 @@
   .tall { height: 40px; }
   .ibtn.tall { width: 40px; border-radius: 10px; }
   .btn.tall { border-radius: 10px; padding: 0 12px 0 8px; }
-  .blue { background: var(--blue); color: #fff; }
-  @media (hover: hover) { .blue:hover { filter: brightness(1.1); } }
+  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; box-shadow: 0 4px 14px rgba(0, 122, 255, 0.4); display: grid; place-items: center; z-index: 10; }
 </style>

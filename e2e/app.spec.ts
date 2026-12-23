@@ -4,6 +4,13 @@ import { expect, test, type Page } from "@playwright/test";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1000) <= 700;
 
+/** Otwiera szczegóły zadania: na Macu klik, na telefonie stuknięcie (edycja w miejscu) i ⓘ „Szczegóły”. */
+async function openTask(page: Page, text: string) {
+  await page.locator(".task", { hasText: text }).first().locator(".title, .edit-input").first().click();
+  const info = page.getByRole("button", { name: "Szczegóły", exact: true });
+  if (isPhone(page) && (await info.count())) await info.click();
+}
+
 async function start(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -58,7 +65,7 @@ test("aplikacja nie pokazuje dat ani list inteligentnych (MVP)", async ({ page }
 test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
   await start(page);
   await openList(page, /^Praca/);
-  await page.getByText("Oferta dla klienta").click();
+  await openTask(page, "Oferta dla klienta");
   const ttl = page.getByRole("textbox", { name: "Tytuł", exact: true });
   await ttl.fill("Oferta dla klienta – wersja 2");
   // opis z treścią pokazuje podgląd Markdown; klik przełącza na edycję
@@ -72,7 +79,7 @@ test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
 test("usuwanie z potwierdzeniem i przycisk Cofnij", async ({ page }) => {
   await start(page);
   await openList(page, /Dom/);
-  await page.getByText("Wymienić żarówkę w garderobie").click();
+  await openTask(page, "Wymienić żarówkę w garderobie");
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
   await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toHaveCount(0);
@@ -83,17 +90,17 @@ test("usuwanie z potwierdzeniem i przycisk Cofnij", async ({ page }) => {
 test("usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżnianie", async ({ page }) => {
   await start(page);
   await openList(page, /Dom/);
-  await page.getByText("Wymienić żarówkę w garderobie").click();
+  await openTask(page, "Wymienić żarówkę w garderobie");
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
   await openList(page, /^Ostatnio usunięte/);
   await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
-  await page.getByText("Wymienić żarówkę w garderobie").click();
+  await openTask(page, "Wymienić żarówkę w garderobie");
   await page.getByRole("button", { name: "Przywróć", exact: true }).click();
   // wraca na swoje miejsce: lista Dom
   await openList(page, /^Dom/);
   await expect(page.locator(".task", { hasText: "Wymienić żarówkę w garderobie" })).toBeVisible();
-  await page.getByText("Wymienić żarówkę w garderobie").click();
+  await openTask(page, "Wymienić żarówkę w garderobie");
   await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
   await openList(page, /^Ostatnio usunięte/);
@@ -284,7 +291,7 @@ test("stany zadania: zaznaczenie tłem, czerwony przycisk usuwania, wykonane zni
   await start(page);
   await openList(page, /^Dom/);
   const row = page.locator(".task", { hasText: "Kupić ręcznik papierowy" });
-  await row.locator(".title").click();
+  await openTask(page, "Kupić ręcznik papierowy");
   if (!isPhone(page)) await expect(row).toHaveClass(/sel/);
   const del = page.getByRole("button", { name: "Usuń zadanie" });
   const bg = await del.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -327,7 +334,7 @@ test("⌘N dodaje zadanie na liście, ⌘⇧N tworzy nową listę", async ({ pag
 test("Przenieś do… przenosi zadanie z opisem do innej listy i sekcji", async ({ page }) => {
   await start(page);
   await openList(page, /^Praca/);
-  await page.getByText("Raport tygodniowy").click();
+  await openTask(page, "Raport tygodniowy");
   await page.getByRole("combobox", { name: "Przenieś do…" }).selectOption({ label: "Dom" });
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Dom");
   await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
@@ -338,7 +345,7 @@ test("Przenieś do… przenosi zadanie z opisem do innej listy i sekcji", async 
 test("opis w Markdown: pogrubienie i link w podglądzie, HTML nie działa", async ({ page }) => {
   await start(page);
   await openList(page, /^Dom/);
-  await page.getByText("Kupić ręcznik papierowy").click();
+  await openTask(page, "Kupić ręcznik papierowy");
   const notes = page.getByRole("textbox", { name: "Notatki" });
   await notes.fill("**Ważne** <b>x</b> [sklep](https://example.com)");
   await notes.blur();
@@ -357,7 +364,7 @@ test("usunięcie listy i przywrócenie jej zadania przywraca listę", async ({ p
   if (isPhone(page) && (await page.getByRole("button", { name: "Listy" }).isVisible())) await page.getByRole("button", { name: "Listy" }).click();
   await expect(page.getByRole("button", { name: /^Hobby/ })).toHaveCount(0);
   await openList(page, /^Ostatnio usunięte/);
-  await page.getByText("Przegląd roweru przed sezonem").click();
+  await openTask(page, "Przegląd roweru przed sezonem");
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("z listy Hobby");
   await page.getByRole("button", { name: "Przywróć", exact: true }).click();
   await openList(page, /^Hobby/);

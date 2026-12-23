@@ -28,13 +28,14 @@ class Dnd {
     }
   }
 
-  down(id: string, e: PointerEvent): void {
+  /** hold: start dopiero po przytrzymaniu także myszą (wiersz na telefonie, gdzie ruch w bok to przesunięcie). */
+  down(id: string, e: PointerEvent, hold = false): void {
     if (e.button) return;
     const el = e.target as HTMLElement;
     if (el.closest("input, textarea, .check, [data-nodrag]")) return;
     const card = e.currentTarget as HTMLElement;
     const r = card.getBoundingClientRect();
-    const touch = e.pointerType === "touch";
+    const touch = e.pointerType === "touch" || hold;
     this.pending = { id, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, h: r.height, touch, armed: !touch };
     clearTimeout(this.hold);
     if (touch) {

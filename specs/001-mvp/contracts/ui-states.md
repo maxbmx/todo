@@ -35,8 +35,8 @@ Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąga
 | --- | --- | --- | --- |
 | S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; notatki `text-muted`, jedna linia | – |
 | S-02 Najechanie | Kursor (Mac) / dotknięcie (iPhone; dłużej niż `dur-hold` → S-07) | Tło `bg-hover` | Kursor odchodzi, palec puszcza |
-| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania | Tło `bg-selected`; panel (Mac) / ekran (iPhone) szczegółów | Esc, „Zamknij”, inne zadanie |
-| S-04 Edycja tytułu | Dwuklik w tytuł, Enter | Pole tekstowe, kursor na końcu | Enter / klik obok zapisuje; Esc anuluje |
+| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania (Mac); ⓘ (iPhone) | Tło `bg-selected`; panel (Mac) / arkusz (iPhone) szczegółów | Esc, „Zamknij”, inne zadanie |
+| S-04 Edycja w miejscu | Dwuklik w tytuł, Enter (Mac); stuknięcie (iPhone) | Pole tekstowe, kursor na końcu; na iPhonie także pole „Notatki” pod tytułem i ⓘ po prawej | Enter / klik obok zapisuje; Esc anuluje |
 | S-05 Wykonane | Kółko, Spacja, akcja „Wykonane” | Kółko `success` z ✓, tytuł `text-muted` przekreślony; przy ukrytych wykonanych znika po `dur-done` w `dur-anim` | Ponowny klik w kółko |
 | S-06 Nowe | ⌘N, +, dwuklik w puste miejsce | Przerywane kółko `stroke` w `accent`, pole „Nowe zadanie” | Enter zapisuje i otwiera kolejne; klik obok zapisuje; Esc anuluje |
 | S-07 Uniesione | Ruch o 6 px (Mac) / przytrzymanie `dur-hold` (dotyk) | Kopia na `card`, `shadow-lift`, obrót 2,5° narastający w `dur-tilt` i cofany przy upuszczeniu; w miejscu docelowym kopia 40%; sąsiedzi rozsuwają się w `dur-anim` | Puszczenie zapisuje; Esc przywraca |

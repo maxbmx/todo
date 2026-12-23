@@ -25,6 +25,21 @@
       : "",
   );
   let menu = $state(false);
+  // Menu zamyka stuknięcie gdziekolwiek poza nim (także gdy rodzic tworzy własny kontekst dla position: fixed) i Esc.
+  $effect(() => {
+    if (!menu) return;
+    const out = (e: Event) => {
+      const el = e.target as Element | null;
+      if (!el?.closest(".listmenu, [aria-label='Więcej']")) menu = false;
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && (menu = false);
+    window.addEventListener("pointerdown", out, true);
+    window.addEventListener("keydown", esc, true);
+    return () => {
+      window.removeEventListener("pointerdown", out, true);
+      window.removeEventListener("keydown", esc, true);
+    };
+  });
   let look = $state(false);
 
   async function rename(e: Event) {

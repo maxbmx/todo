@@ -80,7 +80,6 @@
       <span class="ico" role="presentation" title="Kliknij dwa razy, aby zmienić kolor i ikonę" ondblclick={(e) => { e.stopPropagation(); look = true; }}><Badge color={l.color} icon={l.icon} size={phone ? 32 : 20} /></span>
       <span class="grow ellipsis" role="presentation" title={phone ? undefined : "Kliknij dwa razy, aby zmienić nazwę"} ondblclick={(e) => { if (phone) return; e.stopPropagation(); startRename(); }}>{l.name}</span>
       <span class="count">{store.count(l.path) || ""}</span>
-      {#if phone}<Icon name="chevron" size={16} stroke="var(--circle)" />{/if}
     </button>
   {/if}
   {#if look}<LookPicker {l} onclose={() => (look = false)} />{/if}

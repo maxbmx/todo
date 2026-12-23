@@ -13,6 +13,11 @@
   let { t, card = false, phone = false, showList = false }: { t: UiTask; card?: boolean; phone?: boolean; showList?: boolean } = $props();
 
   let editing = $state(false);
+  /** Telefon: edycja w miejscu jak w Przypomnieniach – tytuł, notatki pod spodem i ⓘ do szczegółów. */
+  let inline = $state(false);
+  let notesDraft = $state("");
+  let notesEl = $state<HTMLTextAreaElement | null>(null);
+  let taskEl = $state<HTMLElement | null>(null);
   let draft = $state("");
   let input = $state<HTMLInputElement | null>(null);
   let swipe = $state(0);
@@ -50,9 +55,49 @@
     const v = draft.trim();
     if (save && v && v !== t.title) await store.update(t.id, { title: v });
   }
+  function startInline() {
+    draft = t.title;
+    notesDraft = t.notes ?? "";
+    inline = true;
+    editing = true;
+    queueMicrotask(() => {
+      input?.focus();
+      const n = input?.value.length ?? 0;
+      input?.setSelectionRange(n, n);
+      grow();
+    });
+  }
+  function grow() {
+    if (!notesEl) return;
+    notesEl.style.height = "auto";
+    notesEl.style.height = `${notesEl.scrollHeight}px`;
+  }
+  /** Koniec edycji w miejscu, gdy fokus wychodzi poza wiersz (stuknięcie obok, Gotowe na klawiaturze). */
+  async function inlineOut(e: FocusEvent) {
+    if (!inline) return;
+    const next = e.relatedTarget as Node | null;
+    if (next && taskEl?.contains(next)) return;
+    inline = false;
+    editing = false;
+    const title = draft.trim();
+    const patch: { title?: string; notes?: string } = {};
+    if (title && title !== t.title) patch.title = title;
+    if (notesDraft.trim() !== (t.notes ?? "").trim()) patch.notes = notesDraft.trim();
+    if (patch.title !== undefined || patch.notes !== undefined) await store.update(t.id, patch);
+  }
+  function openInfo(e: Event) {
+    e.stopPropagation();
+    const el = document.activeElement as HTMLElement | null;
+    el?.blur();
+    store.selected = t.id;
+  }
   function click() {
     if (dnd.justDropped || swiping) return;
     if (revealed) return void (revealed = null);
+    if (phone && !t.deleted) {
+      if (!inline) startInline();
+      return;
+    }
     const now = Date.now();
     if (now - lastClick < 450 && store.selected === t.id) {
       lastClick = 0;
@@ -66,10 +111,11 @@
     sy = e.clientY;
     swiping = false;
     pressed = e.pointerId;
-    if ((!phone || card) && !t.deleted) dnd.down(t.id, e);
+    // Przeciąganie wszędzie: Mac – ruch o 6 px; telefon – przytrzymanie dur-hold (ruch w bok przed nim to przesunięcie).
+    if (!t.deleted && !inline) dnd.down(t.id, e, phone && !card);
   }
   function move(e: PointerEvent) {
-    if (!phone || card || pressed !== e.pointerId) return;
+    if (!phone || card || inline || dnd.drag || pressed !== e.pointerId) return;
     const dx = e.clientX - sx;
     if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
       swiping = true;
@@ -138,6 +184,9 @@
     onpointercancel={() => { swipe = 0; swiping = false; pressed = null; }}
     onclick={click}
     onkeydown={key}
+    onfocusout={inlineOut}
+    bind:this={taskEl}
+    class:inline
   >
     {#if !t.deleted}
       <button class="check" class:done={t.done} tabindex="-1" aria-label={t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
@@ -145,14 +194,20 @@
       </button>
     {/if}
     <div class="text">
-      {#if editing}
+      {#if inline}
+        <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" enterkeyhint="next" bind:value={draft} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); notesEl?.focus(); } }} />
+        <textarea bind:this={notesEl} class="notes-input" aria-label="Notatki" placeholder="Notatki" rows="1" bind:value={notesDraft} oninput={grow} onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}></textarea>
+      {:else if editing}
         <input bind:this={input} class="edit-input" aria-label="Tytuł zadania" autocomplete="off" bind:value={draft} onblur={() => finish(true)} onclick={(e) => e.stopPropagation()} onkeydown={(e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); input?.blur(); } if (e.key === "Escape") { e.preventDefault(); void finish(false); } }} />
       {:else}
         <span class="title" class:done={t.done || t.deleted} class:strike={t.done && !t.deleted} ondblclick={(e) => { e.stopPropagation(); if (!t.deleted) startEdit(); }} role="presentation">{t.title}</span>
       {/if}
-      {#if t.notes && !card}<span class="notes ellipsis">{plainText(t.notes)}</span>{/if}
+      {#if t.notes && !card && !inline}<span class="notes ellipsis">{plainText(t.notes)}</span>{/if}
       {#if meta}<span class="meta">{meta}</span>{/if}
     </div>
+    {#if inline}
+      <button class="info" aria-label="Szczegóły" data-nodrag onpointerdown={(e) => e.preventDefault()} onclick={openInfo}><Icon name="info" size={22} /></button>
+    {/if}
     {#if attention}
       <span class="warn" title="Nie zapisano w pliku" aria-label="Wymaga uwagi: nie zapisano w pliku"><Icon name="alert" size={16} /></span>
     {/if}
@@ -173,6 +228,10 @@
   .title.strike { text-decoration: line-through; }
   .notes { font-size: 12px; color: var(--text-muted); }
   .meta { font-size: 12px; color: var(--text-muted); }
+  .notes-input { width: 100%; min-height: 20px; margin: 2px 0 0; padding: 0; border: 0; resize: none; overflow: hidden; font: inherit; font-size: 14px; line-height: 20px; color: var(--text-muted); background: none; }
+  .notes-input:focus, .edit-input:focus { outline: none; }
+  .info { flex: none; display: grid; place-items: center; width: 32px; height: 24px; margin-right: -4px; color: var(--accent); }
+  .phone .task.inline { cursor: text; }
   .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0; padding: 0; color: var(--text); }
   .warn { flex: none; display: grid; place-items: center; height: 20px; color: var(--warning); }
   /* Karta tablicy: te same stany co wiersz (tło nakładane na kartę). */
@@ -185,6 +244,8 @@
   .phone .task:active { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); }
   .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }
+  .phone .edit-input { height: 24px; line-height: 24px; font-size: 17px; }
+  .phone .notes-input { font-size: 15px; }
   .phone .notes, .phone .meta { font-size: 14px; }
   .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }

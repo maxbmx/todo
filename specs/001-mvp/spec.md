@@ -136,9 +136,17 @@ Użytkownik tworzy listy, nadaje im ikonę i kolor, dzieli na sekcje i ogląda j
 - **FR-008** Listy: tworzenie (⌘⇧N, „Nowa lista”), zmiana nazwy w miejscu, ikona z 8 i kolor z 8, usuwanie z potwierdzeniem, zmiana kolejności przeciąganiem.
 - **FR-009** Sekcje (`##`): dodawanie, zmiana nazwy w miejscu, usuwanie, zmiana kolejności; na tablicy sekcje to kolumny, zadania bez sekcji w kolumnie „Bez sekcji”.
 - **FR-010** Widok lista / tablica per lista (`view: board`).
-- **FR-011** Przeciąganie zadań, sekcji i list według kontraktu stanów (`contracts/ui-states.md`).
+- **FR-011** Przeciąganie zadań, sekcji i list według kontraktu stanów (`contracts/ui-states.md`), wszędzie tak samo:
+
+  | Co | Gdzie | Mac | iPhone |
+  | --- | --- | --- | --- |
+  | Zadanie | lista (w sekcji, do innej sekcji), tablica (w kolumnie, do innej kolumny), na listę w pasku bocznym | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok przed nim to akcje przesunięcia |
+  | Sekcja | nagłówek kolumny na tablicy | ruch o 6 px | przytrzymanie `dur-hold` |
+  | Lista | pasek boczny / ekran „Listy” | ruch o 6 px | przytrzymanie `dur-hold` |
+
+  Po upuszczeniu zadanie płynnie wjeżdża na nowe miejsce, a przesunięte sąsiednie zadania dojeżdżają w `dur-anim`. Zadań w „Ostatnio usuniętych” nie przeciąga się.
 - **FR-012** „Przenieś do…” w szczegółach: wybór listy i sekcji; ⌘↑ / ⌘↓ zmienia kolejność zaznaczonego zadania.
-- **FR-013** Szczegóły zadania: tytuł, opis (podgląd Markdown / edycja), miejsce (Lista › Sekcja), „Przenieś do…”, „Oznacz jako wykonane”, czerwony „Usuń zadanie”. Zapis od razu.
+- **FR-013** iPhone: stuknięcie w zadanie edytuje je w miejscu (tytuł i notatki pod nim, jak w Przypomnieniach); ⓘ otwiera szczegóły. Szczegóły zadania: tytuł, opis (podgląd Markdown / edycja), miejsce (Lista › Sekcja), „Przenieś do…”, „Oznacz jako wykonane”, czerwony „Usuń zadanie”. Zapis od razu.
 - **FR-014** Kosz: usunięte zadanie zostaje w swoim pliku jako `- [-] … ❌ data`; przywrócenie w tym samym miejscu; usunięta lista zostaje jako plik oznaczony `deleted: <data>` i wraca przy przywróceniu zadania; czyszczenie po 30 dniach; „Opróżnij” z potwierdzeniem.
 - **FR-015** Wyszukiwanie: okno ⌘K (Mac) / pole „Szukaj” (iPhone), bez wielkości liter i polskich znaków, tytuły, opisy, nazwy list; bez kosza.
 - **FR-016** Skróty Mac: ⌘N, ⌘⇧N, ⌘K, ⌘Z, ⌘⇧Z, ⌘\, ⌘,, ↑ ↓, ⌘↑ ⌘↓, Spacja, Enter, Delete, Esc, ?.

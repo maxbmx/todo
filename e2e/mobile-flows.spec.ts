@@ -27,6 +27,12 @@ const open = async (page: Page, name: RegExp) => {
   await home(page);
   await rowOf(page, name).first().click();
 };
+/** Otwiera szczegóły zadania: na Macu klik, na telefonie stuknięcie (edycja w miejscu) i ⓘ „Szczegóły”. */
+async function openTask(page: Page, text: string) {
+  await page.locator(".task", { hasText: text }).first().locator(".title, .edit-input").first().click();
+  const info = page.getByRole("button", { name: "Szczegóły", exact: true });
+  if (isPhone(page) && (await info.count())) await info.click();
+}
 const task = (page: Page, text: string) => page.locator(".task", { hasText: text });
 
 async function swipe(page: Page, text: string, dx: number) {
@@ -115,7 +121,7 @@ test("stuknięcie w odsłonięty wiersz chowa Usuń, nie otwiera szczegółów",
 
 test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
   await open(page, /Inbox/);
-  await task(page, "Sprawdzić narzędzia").locator(".title").click();
+  await openTask(page, "Sprawdzić narzędzia");
   const sheet = page.getByRole("complementary", { name: "Szczegóły zadania" });
   await expect(sheet).toBeVisible();
   await expect(sheet).toContainText("Inbox");
@@ -130,7 +136,7 @@ test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
 
 test("szczegóły: oznacz jako wykonane i usuń", async ({ page }) => {
   await open(page, /Inbox/);
-  await task(page, "Sprawdzić narzędzia").locator(".title").click();
+  await openTask(page, "Sprawdzić narzędzia");
   const sheet = page.getByRole("complementary", { name: "Szczegóły zadania" });
   await sheet.getByRole("button", { name: "Oznacz jako wykonane" }).click();
   await expect(sheet.getByRole("button", { name: "Przywróć jako niewykonane" })).toBeVisible();
@@ -225,10 +231,10 @@ test("nowa lista w miejscu, zmiana nazwy i koloru, usunięcie", async ({ page })
 });
 
 test("wyszukiwanie i otwarcie wyniku", async ({ page }) => {
-  await page.getByRole("textbox", { name: "Szukaj" }).click();
+  await page.getByRole("button", { name: "Szukaj", exact: true }).click();
   await page.getByRole("textbox", { name: "Szukaj zadań" }).fill("zarowke");
   await expect(page.locator(".task")).toHaveCount(1);
-  await page.locator(".task .title").first().click();
+  await openTask(page, "Wymienić żarówkę");
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toBeVisible();
 });
 
@@ -254,4 +260,17 @@ test("zmiana nazwy listy w nagłówku", async ({ page }) => {
   await t.press("Enter");
   await home(page);
   await expect(rowOf(page, "Dom i ogród")).toBeVisible();
+});
+
+test("lista: przytrzymanie i przeciągnięcie zmienia kolejność zadań", async ({ page }) => {
+  await open(page, /Dom/);
+  const src = (await task(page, "Wymienić żarówkę").boundingBox())!;
+  const dst = (await task(page, "Posprzątać kuchnię").boundingBox())!;
+  await page.mouse.move(src.x + 80, src.y + src.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  await page.mouse.move(src.x + 80, dst.y + 4, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
+  await expect(page.getByRole("textbox", { name: "Notatki" })).toHaveCount(0);
 });

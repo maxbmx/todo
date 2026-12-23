@@ -156,11 +156,16 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
     await page.locator(".task").first().click();
   });
   await page.waitForTimeout(300);
+  // Stuknięcie edytuje w miejscu (tytuł + notatki), ⓘ otwiera szczegóły.
+  if (!(await page.getByRole("textbox", { name: "Notatki" }).isVisible())) problems.push("[edycja-w-miejscu] stuknięcie nie edytuje zadania w miejscu");
+  await shot("edycja-w-miejscu");
+  if (await page.getByRole("button", { name: "Szczegóły", exact: true }).isVisible()) await page.getByRole("button", { name: "Szczegóły", exact: true }).click();
+  await page.waitForTimeout(300);
   if (await page.locator(".sheet").isVisible()) {
     await shot("szczegoly");
     await closeSheet();
     if (await page.locator(".sheet").isVisible()) await closeSheet();
-  } else problems.push("[szczegoly] stuknięcie w zadanie nie otwiera szczegółów");
+  } else problems.push("[szczegoly] ⓘ nie otwiera szczegółów");
 
   // Przesunięcie w lewo pokazuje Usuń.
   await expect(page.locator(".sheet")).toHaveCount(0);
@@ -185,7 +190,7 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   await page.keyboard.press("Escape");
 
   // Wyszukiwanie.
-  await page.getByRole("textbox", { name: "Szukaj" }).click();
+  await page.getByRole("button", { name: "Szukaj", exact: true }).click();
   await page.getByRole("textbox", { name: "Szukaj zadań" }).fill("a");
   await shot("szukaj");
   await back();
