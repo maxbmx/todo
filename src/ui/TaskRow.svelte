@@ -141,7 +141,7 @@
   >
     {#if !t.deleted}
       <button class="check" class:done={t.done} tabindex="-1" aria-label={t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
-        {#if t.done}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
+        {#if t.done}<svg width={phone ? 19 : 16} height={phone ? 19 : 16} viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width={phone ? 1.26 : 1.5} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
       </button>
     {/if}
     <div class="text">
@@ -186,7 +186,7 @@
   .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }
   .phone .notes, .phone .meta { font-size: 14px; }
-  .phone .check { margin-top: 2px; }
+  .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
