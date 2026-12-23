@@ -62,7 +62,7 @@
 {/if}
 
 {#if store.toast}
-  <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} role="status"><span>{store.toast.text}</span><button onclick={() => store.undo()}>Cofnij</button></div>
+  <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} class:nofab={phone && store.phoneScreen !== "home" && (store.view === "trash" || store.view === "search")} role="status"><span>{store.toast.text}</span><button onclick={() => store.undo()}>Cofnij</button></div>
 {/if}
 
 {#if store.shortcutsOpen}
@@ -107,6 +107,7 @@
   /* Telefon: komunikat z lewej, obok pływającego +, nigdy pod nim; na ekranie list nad stopką. */
   .toast.phone { left: 16px; right: 92px; transform: none; justify-content: space-between; white-space: normal; }
   .toast.phone.home { bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .toast.phone.nofab { right: 16px; }
   .red { background: var(--danger); }
   @media (hover: hover) { .red:hover { filter: brightness(1.08); } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }

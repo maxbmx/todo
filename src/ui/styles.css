@@ -215,6 +215,9 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 17px; }
 .sheetbar .btn.link { background: var(--fill); font-weight: 600; }
 
+/* Pola edycji w miejscu: bez obwódki fokusu na każdej platformie – widać kursor, tekst się nie przesuwa. */
+.edit:focus-visible, .edit-input:focus-visible, .col-input:focus-visible, .rename:focus-visible, .notes-input:focus-visible, [data-inline-input]:focus-visible, input[aria-label="Nazwa nowej listy"]:focus-visible, [data-search-input]:focus-visible, .psearch input:focus-visible { outline: none; }
+
 /* Dotyk (iPhone): bez obwódek fokusu na polach tekstowych – jak w iOS */
 @media (pointer: coarse) {
   input:focus-visible, textarea:focus-visible { outline: none; }

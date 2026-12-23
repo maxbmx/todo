@@ -66,7 +66,7 @@ Zadanie w „Ostatnio usuniętych” to S-01 z tytułem `text-muted`, bez kółk
 
 ## Spójność (decyzje)
 
-- **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki i tła, tekst nie przesuwa się. Nowa sekcja/lista ma zaznaczoną nazwę domyślną; istniejąca – kursor na końcu (także po dwukliku).
+- **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki i tła, tekst nie przesuwa się. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
 - **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⓘ = szczegóły). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
 - **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
 - **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius`; akcja niszcząca – tekst `danger` (w pasku) albo całe tło `danger` (w szczegółach). Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
