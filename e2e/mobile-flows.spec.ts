@@ -290,3 +290,13 @@ test("lista: palcem przytrzymanie podnosi zadanie, potem przeciąganie", async (
   await touch("touchEnd");
   await expect(page.locator(".task .title").first()).toHaveText("Wymienić żarówkę w garderobie");
 });
+
+test("lista: upuszczenie pod ostatnim zadaniem przenosi na koniec", async ({ page }) => {
+  await open(page, /Dom/);
+  const src = (await task(page, "Posprzątać kuchnię").boundingBox())!;
+  await page.mouse.move(src.x + 80, src.y + src.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(src.x + 80, src.y + 400, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.locator(".task .title").last()).toHaveText("Posprzątać kuchnię");
+});

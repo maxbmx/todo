@@ -168,6 +168,17 @@ class Dnd {
       });
       if (best && bd <= 24) group = best;
     }
+    if (!group && el?.closest("main") && !document.querySelector(".board")) {
+      // Widok listy: pod ostatnim zadaniem, między sekcjami albo nad pierwszą – najbliższa grupa w pionie.
+      let best: HTMLElement | null = null;
+      let bd = Infinity;
+      document.querySelectorAll<HTMLElement>("main [data-drop]").forEach((g) => {
+        const r = g.getBoundingClientRect();
+        const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
+        if (d < bd) { bd = d; best = g; }
+      });
+      group = best;
+    }
     if (!group) return { before: null, drop: null, list: null };
     const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
     const next = cards.find((c) => {

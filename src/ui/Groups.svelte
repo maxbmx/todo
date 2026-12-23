@@ -82,7 +82,9 @@
 
 <style>
   .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: 10px; transition: box-shadow var(--dur-anim); }
-  .group.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
+  /* Ramka celu jako warstwa nad wierszami (wiersze mają własne tło i warstwę, które zasłaniały obwódkę). */
+  :global(.phone) .group.over::after { inset: 0 -8px; }
+  .group.over::after { content: ""; position: absolute; inset: 0; border: var(--stroke-target) solid var(--accent); border-radius: inherit; pointer-events: none; z-index: 3; }
   .group.lifted { z-index: 3; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; box-shadow: inset 0 -0.5px 0 var(--sep); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
   .hdr.sec { font-size: 15px; line-height: 20px; color: var(--text); cursor: grab; }
