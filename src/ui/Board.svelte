@@ -5,14 +5,13 @@
   import type { Group } from "../app/groups";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
+  import InlineAdd from "./InlineAdd.svelte";
   import TaskRow from "./TaskRow.svelte";
 
   /** Tablica (kanban): kolumny = sekcje. Karty się przeciąga, nowe dodaje na dole kolumny. */
   let { groups, phone = false }: { groups: Group[]; phone?: boolean } = $props();
   const path = $derived(store.currentPath);
 
-  let adding = $state<string | null>(null);
-  let text = $state("");
   let editingCol = $state<string | null>(null);
   let lastClick = { key: "", at: 0 };
   const cols = $derived(reo.arrange("sections", groups, (g) => (g.section ? g.section : `#${g.key}`)));
@@ -38,12 +37,6 @@
     });
   }
 
-  async function submit(sec: string) {
-    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    if (!lines.length || !path) return;
-    text = "";
-    await store.addTasks({ title: lines.join("\n"), notes: "", tags: "", date: "", time: "", list: path, section: sec });
-  }
   function colClick(sec: string) {
     if (!sec) return;
     const now = Date.now();
@@ -88,16 +81,10 @@
         <TaskRow {t} card {phone} />
       {/each}
       {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot onboard" style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{dragTask?.title}</span></div>{/if}
-      {#if adding === g.key}
-        <!-- Nowe zadanie jak zwykły wiersz: Enter albo kliknięcie obok zapisuje, Esc anuluje. -->
-        <div class="inline">
-          <span class="dash" aria-hidden="true"></span>
-          <input use:focus aria-label="Tytuł nowego zadania" autocomplete="off" enterkeyhint="done" placeholder="Nowe zadanie" bind:value={text}
-            onblur={() => { const sec = g.section ?? ""; if (adding === g.key) { adding = null; void submit(sec); } }}
-            onkeydown={(e) => { if (e.key === "Enter") { e.preventDefault(); void submit(g.section ?? ""); } if (e.key === "Escape") { e.preventDefault(); text = ""; adding = null; } }} />
-        </div>
+      {#if store.inline === g.key}
+        <InlineAdd card {phone} />
       {:else}
-        <button class="add" onclick={() => { adding = g.key; text = ""; }}><Icon name="plus" size={16} />Dodaj zadanie</button>
+        <button class="add" onclick={() => store.openInline(g.section ?? "")}><Icon name="plus" size={16} />Dodaj zadanie</button>
       {/if}
     </section>
   {/each}
@@ -118,9 +105,6 @@
   .col-input { flex: 1; min-width: 0; margin: -3px 8px -3px -6px; padding: 2px 6px; border-radius: 6px; font-weight: 600; background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: rgba(120, 120, 128, 0.1); } }
-  .inline { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: #fff; }
-  .inline input { flex: 1; min-width: 0; }
-  .dash { flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: 1.5px dashed var(--blue); }
   .newcol { min-height: 44px; border-radius: 14px; }
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 290px; scroll-snap-align: start; }

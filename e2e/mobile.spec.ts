@@ -130,15 +130,9 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   await expect(page.locator(".app")).toBeVisible();
   await shot("listy");
 
-  // Listy inteligentne są domyślnie ukryte – na potrzeby przeglądu włączamy je w Ustawieniach.
-  await page.getByRole("button", { name: "Ustawienia" }).click();
-  for (const n of ["Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) await page.getByRole("switch", { name: n }).click();
-  await page.getByRole("button", { name: "Gotowe" }).click();
-  for (const name of ["Inbox", "Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) {
-    await page.getByRole("button", { name: new RegExp(`^${name}`) }).first().click();
-    await shot(`smart-${name}`);
-    await back();
-  }
+  await page.getByRole("button", { name: /^Inbox/ }).first().click();
+  await shot("inbox");
+  await back();
 
   // Lista z sekcjami.
   await page.getByRole("button", { name: /Praca/ }).first().click();
@@ -152,13 +146,10 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: "Pokaż jako listę" }).click();
 
-  // Nowe zadanie i wybór daty.
+  // Nowe zadanie w miejscu.
   await page.getByRole("button", { name: "Nowe zadanie", exact: true }).click();
   await shot("nowe-zadanie");
-  await page.getByRole("button", { name: /Data/ }).first().click();
-  await shot("nowe-zadanie-data");
-  await closeSheet();
-  if (await page.locator(".sheet").isVisible()) await closeSheet();
+  await page.keyboard.press("Escape");
 
   // Szczegóły zadania.
   await page.locator(".task").first().locator(".title, .ttl, .text").first().click({ force: true }).catch(async () => {
@@ -167,11 +158,6 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   await page.waitForTimeout(300);
   if (await page.locator(".sheet").isVisible()) {
     await shot("szczegoly");
-    const date = page.locator(".sheet").getByRole("button", { name: /Data|Dziś|Jutro|Bez daty|Dodaj datę/ }).first();
-    if (await date.isVisible()) {
-      await date.click();
-      await shot("szczegoly-data");
-    }
     await closeSheet();
     if (await page.locator(".sheet").isVisible()) await closeSheet();
   } else problems.push("[szczegoly] stuknięcie w zadanie nie otwiera szczegółów");

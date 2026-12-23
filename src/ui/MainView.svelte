@@ -4,7 +4,6 @@
   import { store } from "../app/store.svelte";
   import Badge from "./Badge.svelte";
   import Board from "./Board.svelte";
-  import Composer from "./Composer.svelte";
   import Groups from "./Groups.svelte";
   import Icon from "./Icon.svelte";
   import LookPicker from "./LookPicker.svelte";
@@ -16,7 +15,7 @@
   const smart = $derived(SMART.find((s) => s.id === store.view));
   const board = $derived(store.isList && list?.view === "board");
   const groups = $derived(groupsFor(store, board));
-  const canAdd = $derived(store.view !== "done" && store.view !== "search" && store.view !== "trash");
+  const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
   const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
   const compact = $derived(!!store.selected && !phone);
@@ -24,7 +23,7 @@
   const empty = $derived(
     !groups.some((g) => g.items.length) && !board
       ? ({ today: "Na dziś nic nie zostało.", upcoming: "Brak zaplanowanych zadań.", anytime: "Brak zadań bez daty.", done: "Brak wykonanych zadań.", trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
-          (phone ? "Brak zadań. Stuknij dwa razy, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
+          (store.inline ? "" : phone ? "Brak zadań. Stuknij dwa razy, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
       : "",
   );
   let menu = $state(false);
@@ -34,10 +33,21 @@
     const el = e.target as HTMLInputElement;
     if (list && !list.inbox) await store.renameList(list.path, el.value);
   }
+  /** Sekcja, do której dodaje „+”: bez sekcji, a na tablicy bez kolumny „Bez sekcji” – pierwsza kolumna. */
+  const topSec = () => {
+    const secs = store.currentPath ? store.sectionsOf(store.currentPath) : [];
+    return !board || secs.includes("") || !secs.length ? "" : (secs[0] ?? "");
+  };
+  const addHere = () => store.openInline(topSec());
+  /** Dwuklik w puste miejsce: nowe zadanie w sekcji pod kursorem, a pod wszystkimi – w ostatniej. */
   function dbl(e: MouseEvent) {
-    if (!canAdd || board || store.composer) return;
-    if ((e.target as HTMLElement).closest("button, input, textarea, [role=button], h1, h2, .composer")) return;
-    store.startCompose();
+    if (!canAdd || board) return;
+    const el = e.target as HTMLElement;
+    if (el.closest("button, input, textarea, [role=button], h1, h2")) return;
+    const g = el.closest<HTMLElement>("[data-drop^='sec:']");
+    if (g) return store.openInline((g.dataset.drop ?? "sec:").slice(4));
+    const secs = store.currentPath ? store.sectionsOf(store.currentPath).filter(Boolean) : [];
+    store.openInline(secs[secs.length - 1] ?? "");
   }
   const setView = (b: boolean) => list && store.setBoard(list.path, b);
 </script>
@@ -81,7 +91,7 @@
       <button class="ibtn tall" aria-label="Więcej" title="Więcej" onclick={() => (menu = !menu)}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18.5" cy="12" r="1.6" /></svg></button>
     {/if}
     {#if canAdd && !phone}
-      <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (N)" onclick={() => store.startCompose()}><Icon name="plus" size={16} /></button>
+      <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (N)" onclick={addHere}><Icon name="plus" size={16} /></button>
     {/if}
     {#if menu}
       <div class="scrim" role="presentation" onclick={() => (menu = false)}></div>
@@ -102,8 +112,6 @@
     <label class="psearch"><Icon name="search" size={16} /><input aria-label="Szukaj zadań" placeholder="Szukaj zadań" autocomplete="off" value={store.query} oninput={(e) => store.search((e.target as HTMLInputElement).value)} /></label>
   {/if}
 
-  {#if store.composer && !phone}<Composer />{/if}
-
   {#if board}
     <Board {groups} {phone} />
   {:else}
@@ -111,7 +119,7 @@
     {#if empty}<p class="empty">{empty}</p>{/if}
   {/if}
   {#if phone && canAdd}
-    <button class="fab" aria-label="Nowe zadanie" onclick={() => store.startCompose()}><Icon name="plus" size={26} /></button>
+    <button class="fab" aria-label="Nowe zadanie" onclick={addHere}><Icon name="plus" size={26} /></button>
   {/if}
 </main>
 

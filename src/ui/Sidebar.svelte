@@ -1,6 +1,5 @@
 <script lang="ts">
   import { dnd } from "../app/dnd.svelte";
-  import { SMART } from "../app/model";
   import { reo } from "../app/reo.svelte";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
@@ -11,7 +10,6 @@
    * Pasek boczny (Mac/Windows): szukaj, Inbox, własne listy (przeciąganie, zmiana nazwy w miejscu),
    * Ostatnio usunięte i stopka z nową listą i ustawieniami.
    */
-  const smart = $derived(SMART.filter((s) => s.id !== "inbox" && !store.settings.hiddenSmart[s.id]));
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
@@ -26,13 +24,6 @@
     <span class="grow">Inbox</span>
     <span class="count">{store.count("inbox") || ""}</span>
   </button>
-  {#each smart as s (s.id)}
-    <button class="nav" class:active={store.view === s.id} onclick={() => store.go(s.id)}>
-      <Icon name={s.id} size={20} stroke={s.id === "today" ? "none" : s.color} fill={s.id === "today" ? s.color : "none"} />
-      <span class="grow">{s.label}</span>
-      <span class="count">{store.count(s.id) || ""}</span>
-    </button>
-  {/each}
   <div class="gap" aria-hidden="true"></div>
   {#each lists as l (l.path)}
     <ListRow {l} />

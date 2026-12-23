@@ -97,7 +97,7 @@
   .ico { display: inline-grid; }
   .grow { flex: 1; min-width: 0; }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }
-  .rename { flex: 1; width: 0; min-width: 0; height: 20px; font: inherit; color: inherit; }
+  .rename { flex: 1; width: 0; min-width: 0; height: 20px; font: inherit; color: inherit; outline: none; }
   .nav.phone { gap: 8px; min-height: 56px; margin: 0 -8px; width: calc(100% + 16px); padding: 0 8px; border-radius: 10px; font-size: 17px; -webkit-touch-callout: none; }
   .nav.phone:active { background: #f2f2f7; }
   .nav.phone .count { font-size: 17px; color: var(--faint); }

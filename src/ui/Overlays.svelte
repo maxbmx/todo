@@ -17,9 +17,9 @@
   const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
-    ["Nowe zadanie", "N"], ["Szukaj", `/  ${mod}F`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj tytuł", "Enter"],
-    ["Wykonane", `Spacja  ${mod}K`], ["Usuń", "Delete"], ["Na dziś / jutro", "T  ⇧T"], ["Bez daty", "0"],
-    ["Przesuń wyżej / niżej", `${mod}↑  ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`], ["Listy", `${mod}1…${mod}5`], ["Ustawienia", `${mod},`], ["Szybkie dodawanie (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")],
+    ["Nowe zadanie", "N"], ["Szukaj", `/  ${mod}F`], ["Poprzednie / następne", "↑ ↓"], ["Przesuń wyżej / niżej", `${mod}↑  ${mod}↓`],
+    ["Edytuj tytuł", "Enter"], ["Wykonane", `Spacja  ${mod}K`], ["Usuń", "Delete"], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
+    ["Ustawienia", `${mod},`], ["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")],
   ];
 </script>
 

@@ -1,12 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { addDays } from "../core/dates";
   import { dnd } from "../app/dnd.svelte";
   import { groupsFor } from "../app/groups";
-  import { SMART } from "../app/model";
   import { store } from "../app/store.svelte";
   import { isDesktop } from "../platform/os";
-  import Composer from "./Composer.svelte";
   import Detail from "./Detail.svelte";
   import MainView from "./MainView.svelte";
   import Overlays from "./Overlays.svelte";
@@ -25,7 +22,7 @@
     void store.init().then(async () => {
       if (isDesktop(store.platform)) {
         const { registerQuickEntryShortcut } = await import("../platform/shortcut");
-        await registerQuickEntryShortcut(() => store.startCompose({ list: store.inboxPath, date: "" })).catch(() => undefined);
+        await registerQuickEntryShortcut(() => { store.go("inbox"); store.openInline(""); }).catch(() => undefined);
       }
       (window as unknown as { __appStarted?: boolean }).__appStarted = true;
     });
@@ -54,10 +51,6 @@
       e.preventDefault();
       return focusSearch();
     }
-    if (mod(e) && /^[1-5]$/.test(e.key)) {
-      e.preventDefault();
-      return store.go(SMART[Number(e.key) - 1]!.id);
-    }
     if (typing) {
       if (e.key === "Escape") (el as HTMLElement).blur();
       return;
@@ -69,7 +62,7 @@
     const k = e.key;
     if (k === "Escape") {
       if (dnd.drag) return dnd.cancel();
-      store.composer = null;
+      store.inline = null;
       store.selected = null;
       store.shortcutsOpen = false;
       return;
@@ -79,9 +72,11 @@
       e.preventDefault();
       return focusSearch();
     }
-    if ((k === "n" || k === "N") && !mod(e) && store.view !== "done" && store.view !== "search" && store.view !== "trash") {
+    if ((k === "n" || k === "N") && !mod(e) && store.isList) {
       e.preventDefault();
-      return store.startCompose();
+      const secs = store.currentPath ? store.sectionsOf(store.currentPath) : [];
+      const board = store.currentList()?.view === "board";
+      return store.openInline(!board || secs.includes("") || !secs.length ? "" : (secs[0] ?? ""));
     }
     const board = store.isList && store.currentList()?.view === "board";
     const groups = groupsFor(store, board);
@@ -120,9 +115,6 @@
       e.preventDefault();
       return document.querySelector<HTMLTextAreaElement>(".aside .ttl, .sheet .ttl")?.focus();
     }
-    if (k === "t") return void store.update(id, { date: store.day });
-    if (k === "T") return void store.update(id, { date: addDays(store.day, 1) });
-    if (k === "0") return void store.update(id, { date: "" });
   }
   function focusSearch() {
     if (phone) {
@@ -143,7 +135,6 @@
 {:else if phone}
   <div class="phone app">
     {#if store.phoneScreen === "home"}<PhoneHome />{:else}<MainView phone />{/if}
-    {#if store.composer}<Composer phone />{/if}
     {#if store.selected}<Detail phone />{/if}
   </div>
 {:else}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { dnd } from "../app/dnd.svelte";
-  import { dateInfo, shortTime, type UiTask } from "../app/model";
+  import type { UiTask } from "../app/model";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
 
@@ -21,12 +21,12 @@
   let swiping = $state(false);
   let pressed: number | null = null; // id wskaźnika wciśniętego na tym wierszu
 
-  const info = $derived(t.date ? dateInfo(t.date, store.day) : null);
   const list = $derived(showList ? store.listOf(t.path) : undefined);
   const selected = $derived(store.selected === t.id);
   const fading = $derived(store.recentDone[t.id] === "fade");
   const fresh = $derived(store.justAdded === t.id);
-  const meta = $derived([info?.label, shortTime(t.time), t.tags.join(" "), list?.name].filter(Boolean).join(" · "));
+  // MVP: bez dat i tagów; w wynikach wyszukiwania widać, z której listy jest zadanie.
+  const meta = $derived(list?.name ?? "");
 
   function startEdit() {
     draft = t.title;
@@ -119,22 +119,10 @@
       {:else}
         <span class="title" class:done={t.done} ondblclick={(e) => { e.stopPropagation(); startEdit(); }} role="presentation">{t.title}</span>
       {/if}
-      {#if card || phone}
-        {#if t.notes && !card}<span class="notes ellipsis">{t.notes}</span>{/if}
-        {#if meta}<span class="meta" class:late={info?.overdue && !t.done} class:today={info?.isToday && !t.done}>{meta}</span>{/if}
-      {:else if t.notes}
-        <span class="notes ellipsis">{t.notes}</span>
-      {/if}
+      {#if t.notes && !card}<span class="notes ellipsis">{t.notes}</span>{/if}
+      {#if meta}<span class="meta">{meta}</span>{/if}
     </div>
-    {#if !card && !phone}
-      <span class="right">
-        {#if t.tags.length}<span class="tag">{t.tags.join(" ")}</span>{/if}
-        {#if list}<span class="faint">{list.name}</span>{/if}
-        {#if info}<span class="date" class:late={info.overdue && !t.done} class:today={info.isToday && !t.done}><Icon name="cal" size={13} />{info.label}</span>{/if}
-        {#if t.time}<span class="date"><Icon name="clock" size={13} />{shortTime(t.time)}</span>{/if}
-        {#if t.recurring}<Icon name="repeat" size={13} />{/if}
-      </span>
-    {/if}
+
   </div>
 </div>
 
@@ -153,12 +141,6 @@
   .title.done { color: #aeaeb2; text-decoration: line-through; }
   .notes { font-size: 12px; color: var(--faint); }
   .meta { font-size: 12px; color: var(--faint); }
-  .right { flex: 0 1 auto; min-width: 0; display: flex; gap: 8px; align-items: center; height: 20px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-  .tag { padding: 1px 8px; border-radius: 99px; background: var(--fill); color: var(--text-2); }
-  .faint { color: var(--faint); }
-  .date { display: inline-flex; align-items: center; gap: 3px; }
-  .late { color: var(--red); }
-  .today { color: var(--orange); }
   .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.35); }
   .check { margin-top: 0; }
   /* Karta tablicy */

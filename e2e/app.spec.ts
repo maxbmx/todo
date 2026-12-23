@@ -12,14 +12,6 @@ async function start(page: Page) {
   return errors;
 }
 
-/** Listy inteligentne (Dziś, Nadchodzące…) są domyślnie ukryte – włącza je się w Ustawieniach. */
-async function showSmart(page: Page, ...names: string[]) {
-  if (isPhone(page) && (await page.getByRole("button", { name: "Listy" }).isVisible())) await page.getByRole("button", { name: "Listy" }).click();
-  await page.getByRole("button", { name: "Ustawienia" }).click();
-  for (const n of names) await page.getByRole("switch", { name: new RegExp(n) }).click();
-  await page.getByRole("button", { name: "Gotowe" }).click();
-}
-
 async function openList(page: Page, name: RegExp) {
   if (isPhone(page) && (await page.getByRole("button", { name: "Listy" }).isVisible())) await page.getByRole("button", { name: "Listy" }).click();
   await page.getByRole("button", { name }).first().click();
@@ -33,39 +25,46 @@ test("ekran startowy prosi o folder vaulta i pozwala wypróbować", async ({ pag
   await expect(page.locator(".app")).toBeVisible();
 });
 
-test("dodawanie zadania, odhaczanie i cofanie", async ({ page }) => {
+test("dodawanie zadania w miejscu, odhaczanie i cofanie", async ({ page }) => {
   const errors = await start(page);
   await openList(page, /^Inbox/);
   await page.getByRole("button", { name: /^(Nowe zadanie|Dodaj nowe zadanie)$/ }).first().click();
-  const title = page.getByRole("textbox", { name: "Tytuł zadania" });
+  const title = page.getByRole("textbox", { name: "Tytuł nowego zadania" });
+  await expect(title).toBeFocused();
   await title.fill("Kupić mleko");
-  await page.getByRole("textbox", { name: "Tagi" }).fill("zakupy");
-  if (isPhone(page)) await page.getByRole("button", { name: "Dodaj", exact: true }).click();
-  else await title.press("Enter");
+  await title.press("Enter");
   await expect(page.locator(".task", { hasText: "Kupić mleko" })).toBeVisible();
-  if (!isPhone(page)) await page.keyboard.press("Escape");
+  // po Enter od razu kolejny wiersz; Esc zamyka
+  await expect(title).toBeFocused();
+  await title.press("Escape");
+  await expect(title).toHaveCount(0);
   const row = page.locator(".task", { hasText: "Kupić mleko" });
   await row.getByRole("button", { name: "Oznacz jako wykonane" }).click();
   // Wykonane zostaje jeszcze 10 s (potem powoli znika), żeby było widać, co się stało.
   await expect(row.locator(".check.done")).toBeVisible();
   await page.keyboard.press(process.platform === "darwin" ? "Meta+z" : "Control+z");
-  if (!isPhone(page)) await expect(page.locator(".task", { hasText: "Kupić mleko" })).toBeVisible();
+  await expect(row.locator(".check.done")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
-test("szczegóły: zmiana tytułu i daty z kalendarza przenosi zadanie do Nadchodzących", async ({ page }) => {
+test("aplikacja nie pokazuje dat ani list inteligentnych (MVP)", async ({ page }) => {
   await start(page);
-  await showSmart(page, "Nadchodzące");
-  await openList(page, /^Inbox/);
-  await page.getByText("Sprawdzić narzędzia do zadań").click();
+  await openList(page, /^Praca/);
+  await expect(page.locator(".task", { hasText: "Telefon do zespołu" })).not.toContainText("9:00");
+  await expect(page.getByText("Wczoraj")).toHaveCount(0);
+  for (const n of ["Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) await expect(page.getByRole("button", { name: new RegExp(`^${n}`) })).toHaveCount(0);
+});
+
+test("szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  await page.getByText("Oferta dla klienta").click();
   const ttl = page.getByRole("textbox", { name: "Tytuł", exact: true });
-  await ttl.fill("Sprawdzić narzędzia open source");
-  await page.getByRole("button", { name: "Następny tydzień" }).click();
-  await page.getByRole("button", { name: "12:00" }).click();
+  await ttl.fill("Oferta dla klienta – wersja 2");
+  await page.getByRole("textbox", { name: "Notatki" }).fill("Do piątku");
+  await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Praca › Sprzedaż");
   await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
-  await openList(page, /^Nadchodzące/);
-  await expect(page.locator(".task", { hasText: "Sprawdzić narzędzia open source" })).toBeVisible();
-  await expect(page.locator(".task", { hasText: "Sprawdzić narzędzia open source" })).toContainText("12:00");
+  await expect(page.locator(".task", { hasText: "Oferta dla klienta – wersja 2" })).toContainText("Do piątku");
 });
 
 test("usuwanie z potwierdzeniem i przycisk Cofnij", async ({ page }) => {
@@ -174,17 +173,17 @@ test("klawiatura: strzałki, spacja, ? i N", async ({ page }) => {
   await expect(page.getByRole("dialog", { name: "Skróty klawiszowe" })).toBeVisible();
   await page.keyboard.press("Escape");
   await page.keyboard.press("n");
-  await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toBeFocused();
+  await expect(page.getByRole("textbox", { name: "Tytuł nowego zadania" })).toBeFocused();
 });
 
-test("ustawienia: folder z listami i listy inteligentne", async ({ page }) => {
+test("ustawienia: folder z listami, bez powiadomień i list inteligentnych", async ({ page }) => {
   await start(page);
   await page.getByRole("button", { name: "Ustawienia" }).click();
   await expect(page.getByText("Folder z listami")).toBeVisible();
   await expect(page.getByText("Pomoc")).toHaveCount(0);
-  await page.getByRole("switch", { name: /Kiedykolwiek/ }).click();
+  await expect(page.getByText("Powiadomienia")).toHaveCount(0);
+  await expect(page.getByRole("switch")).toHaveCount(0);
   await page.getByRole("button", { name: "Gotowe" }).click();
-  await expect(page.getByRole("button", { name: /^Kiedykolwiek/ })).toBeVisible();
 });
 
 test("lista: zmiana nazwy w miejscu i kolejność przeciąganiem", async ({ page }) => {
@@ -225,12 +224,3 @@ test("tablica: kolumnę przenosi się za nagłówek", async ({ page }) => {
   await expect.poll(names).toEqual(start1);
 });
 
-test("dziś: zaległe na czerwono, nadchodzące po dniach", async ({ page }) => {
-  await start(page);
-  await showSmart(page, "Dziś", "Nadchodzące");
-  await openList(page, /^Dziś/);
-  await expect(page.getByRole("heading", { name: "Zaległe" })).toBeVisible();
-  await expect(page.locator(".task", { hasText: "Umowa – poprawki" })).toBeVisible();
-  await openList(page, /^Nadchodzące/);
-  await expect(page.locator("h2.day").first()).toContainText("Jutro");
-});

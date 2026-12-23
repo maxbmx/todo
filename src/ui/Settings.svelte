@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { SMART } from "../app/model";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
 
-  /** Ustawienia: folder z listami (jak w Obsidianie), skrót dnia, listy inteligentne na pasku bocznym. */
+  /** Ustawienia (MVP): folder z listami jak w Obsidianie, stan zapisu, ostatnio otwierane foldery. */
   let { phone = false }: { phone?: boolean } = $props();
   const close = () => (store.settingsOpen = false);
   const vaultName = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowe listy");
   const folderName = $derived(store.settings.folder ? `${store.vault?.name ?? ""} › ${store.settings.folder}` : (store.vault?.name ?? "Nie wybrano"));
+  const others = $derived(store.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(store.vault?.saved())));
   const status = $derived(store.error ? "Błąd zapisu" : store.saving ? "Zapisywanie…" : store.vault?.kind === "demo" ? "Tryb pokazowy (bez zapisu)" : "Zapisano w plikach");
 </script>
 
@@ -32,32 +32,18 @@
       {#if store.support !== "none"}
         <button class="item" onclick={() => store.chooseFolder()}>Otwórz inny folder<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
       {/if}
-      {#each store.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(store.vault?.saved())) as r, i (i)}
-        <button class="item plain" onclick={() => store.reopen(r)}>{vaultName(r)}<span class="muted small">ostatnio otwierany</span></button>
-      {/each}
     </div>
+    {#if others.length}
+      <p class="caps sect">Ostatnio otwierane</p>
+      <div class="card group">
+        {#each others as r, i (i)}
+          <button class="item plain" onclick={() => store.reopen(r)}>{vaultName(r)}<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
+        {/each}
+      </div>
+    {/if}
     <p class="note">Każdy plik .md w tym folderze to jedna lista – na przykład folder todo w vaultcie Obsidiana. Aplikacja zapisuje zadania prosto w tych plikach (format Obsidian Tasks); synchronizację robi iCloud Drive albo Obsidian Sync.</p>
 
-    <p class="caps sect">Powiadomienia</p>
-    <div class="card group">
-      <label class="item plain">
-        <span class="row"><Icon name="bell" size={20} stroke="#ff9500" />Skrót dnia</span>
-        <input type="time" aria-label="Godzina skrótu dnia" value={store.settings.digestTime} onchange={(e) => { store.settings.digestTime = (e.target as HTMLInputElement).value; void store.saveSettings(); }} />
-      </label>
-    </div>
-    <p class="note">Codzienne podsumowanie zadań na dziś. Wyczyść godzinę, żeby wyłączyć. Przypomnienia o godzinie ustawiasz w zadaniu.</p>
 
-    <p class="caps sect">Listy inteligentne</p>
-    <div class="card group">
-      {#each SMART.filter((x) => x.id !== "inbox") as s (s.id)}
-        {@const on = !store.settings.hiddenSmart[s.id]}
-        <button class="item plain" role="switch" aria-checked={on} onclick={() => { store.settings.hiddenSmart[s.id] = on; void store.saveSettings(); }}>
-          <span class="row"><Icon name={s.id} size={20} stroke={s.id === "today" ? "none" : s.color} fill={s.id === "today" ? s.color : "none"} />{s.label}</span>
-          <span class="switch" class:on><span></span></span>
-        </button>
-      {/each}
-    </div>
-    <p class="note">Włączone listy pojawiają się pod Inboxem. Zadania zostają na swoich listach.</p>
   </div>
 </div>
 
@@ -76,13 +62,7 @@
   .item:last-child { border-bottom: 0; }
   .item.plain { color: var(--text); }
   .bad { color: var(--red); }
-  .row { display: flex; align-items: center; gap: 8px; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
-  input[type="time"] { padding: 4px 10px; border-radius: 7px; background: var(--fill); }
-  .switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 99px; background: rgba(120, 120, 128, 0.24); transition: background 0.2s; }
-  .switch.on { background: var(--green); }
-  .switch span { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: left 0.2s; }
-  .switch.on span { left: 20px; }
   .set > * { flex-shrink: 0; }
   .phone { gap: 0; padding-left: 16px; padding-right: 16px; }
   .phone .group { border-radius: 26px; }
@@ -91,9 +71,5 @@
   .phone .small { font-size: 15px; }
   .phone .sect { margin: 22px 18px 8px; font-size: 17px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--faint); }
   .phone .note { margin: 8px 18px 0; font-size: 15px; }
-  .phone .switch { width: 63px; height: 28px; }
-  .phone .switch span { width: 37px; height: 24px; border-radius: 99px; }
-  .phone .switch.on span { left: 24px; }
-  .phone input[type="time"] { -webkit-appearance: none; appearance: none; flex: none; height: 34px; line-height: 34px; padding: 0 12px; border-radius: 99px; font-size: 17px; }
   .phone { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; padding-top: calc(12px + env(safe-area-inset-top)); }
 </style>

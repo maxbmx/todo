@@ -5,10 +5,8 @@ import {
 } from "../core/document";
 import { mergeText } from "../core/merge";
 import { joinTags, writeMeta } from "../core/meta";
-import { dailyDigests, taskReminders } from "../core/reminders";
 import { parseTask, type Task } from "../core/task";
 import { createKV } from "../platform/kv";
-import { Notifier } from "../platform/notifications";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
 import { buildLists, buildTasks, fold, LIST_COLORS, slug, type SmartId, type UiList, type UiTask } from "./model";
@@ -76,12 +74,14 @@ class Store {
   saving = $state(false);
 
   // ---- interfejs ----
-  view = $state<ViewId>("today");
-  prevView = $state<ViewId>("today");
+  view = $state<ViewId>("inbox");
+  prevView = $state<ViewId>("inbox");
   query = $state("");
   showDone = $state(false);
   selected = $state<string | null>(null);
   composer = $state<Composer | null>(null);
+  /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji). */
+  inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
   toast = $state<{ id: number; text: string } | null>(null);
   /** Świeżo wykonane zadania: widoczne jeszcze przez chwilę ("show"), potem gasną ("fade"). */
@@ -116,8 +116,6 @@ class Store {
   private typing = { key: "", at: 0 };
   private known: Record<string, string> = {}; // ostatnio zapisana/wczytana treść (baza do scalania)
   private stopWatch: (() => void) | null = null;
-  private notifier: Notifier | null = null;
-  private notifyTimer: ReturnType<typeof setTimeout> | undefined;
   private reloadBusy = false;
 
   currentList(): UiList | null {
@@ -201,7 +199,7 @@ class Store {
     }
     await this.reload(true);
     this.watch();
-    if (!this.lists.length || this.view === "today") this.view = "today";
+    if (!(typeof this.view === "string" && this.view.endsWith(".md") && this.view in this.files) && this.view !== "trash") this.view = "inbox";
   }
 
   private watch(): void {
@@ -214,7 +212,7 @@ class Store {
     this.settings.folder = folder;
     await this.saveSettings();
     this.history = [];
-    this.view = "today";
+    this.view = "inbox";
     await this.reload(true);
     this.watch();
   }
@@ -419,6 +417,7 @@ class Store {
     this.query = "";
     this.selected = null;
     this.composer = null;
+    this.inline = null;
     this.showDone = false;
     this.phoneScreen = "list";
   }
@@ -436,6 +435,28 @@ class Store {
   private ensureFile(path: string): string {
     if (path in this.files) return this.files[path] ?? "";
     return path === this.inboxPath ? newFileContent("Inbox") : newFileContent(path.split("/").pop()?.replace(/\.md$/, "") ?? "Lista");
+  }
+
+  /** Otwiera wiersz nowego zadania na końcu sekcji bieżącej listy (na iPhonie i Macu tak samo). */
+  openInline(section = ""): void {
+    if (!this.isList) this.go("inbox");
+    this.selected = null;
+    this.composer = null;
+    this.inline = `sec:${section}`;
+    queueMicrotask(() => requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
+      el?.focus();
+      el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }));
+  }
+
+  /** Zapisuje wiersz nowego zadania (Enter albo kliknięcie obok). */
+  async submitInline(text: string, keepOpen: boolean): Promise<void> {
+    const key = this.inline;
+    if (!keepOpen) this.inline = null;
+    const path = this.currentPath;
+    if (!key || !path || !text.trim()) return;
+    await this.addTasks({ title: text, notes: "", tags: "", date: "", time: "", list: path, section: key.slice(4) });
   }
 
   startCompose(opts: Partial<Composer> = {}): void {
@@ -696,21 +717,8 @@ class Store {
     this.flash(`Usunięto sekcję „${name}”`);
   }
 
-  // ================= powiadomienia =================
-  private scheduleNotifications(): void {
-    clearTimeout(this.notifyTimer);
-    this.notifyTimer = setTimeout(() => void this.reschedule(), 1000);
-  }
-
-  private async reschedule(): Promise<void> {
-    if (!this.vault) return;
-    this.notifier ??= new Notifier(this.platform);
-    const refs = this.tasks.map((t) => t.ref);
-    const now = new Date();
-    const planned = [...taskReminders(refs, now), ...(this.settings.digestTime ? dailyDigests(refs, now, this.day, this.settings.digestTime) : [])];
-    if (planned.length) await this.notifier.ensurePermission().catch(() => false);
-    await this.notifier.replaceAll(planned).catch(() => undefined);
-  }
+  // MVP bez dat: aplikacja nie planuje przypomnień (pola dat w plikach zostają nietknięte).
+  private scheduleNotifications(): void {}
 }
 
 export const store = new Store();

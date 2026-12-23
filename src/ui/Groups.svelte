@@ -5,6 +5,7 @@
   import type { Group } from "../app/groups";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
+  import InlineAdd from "./InlineAdd.svelte";
   import TaskRow from "./TaskRow.svelte";
 
   /** Widok listy: grupy (sekcje, dni, Zaległe) z zadaniami. */
@@ -34,10 +35,7 @@
   async function rename(g: Group, value: string) {
     if (path && g.section && value.trim() && value.trim() !== g.section) await store.renameSection(path, g.section, value);
   }
-  function addIn(g: Group) {
-    if (g.kind === "day") store.startCompose({ date: g.date ?? "" });
-    else store.startCompose({ section: g.section ?? "" });
-  }
+  const addIn = (g: Group) => store.openInline(g.section ?? "");
   /** Nowa sekcja: zaznacza nazwę, żeby od razu wpisać własną. */
   function fresh(el: HTMLInputElement, name: string) {
     const n = store.newSection;
@@ -81,6 +79,7 @@
     {#each g.items as t (t.id)}
       <TaskRow {t} {phone} {showList} />
     {/each}
+    {#if store.inline === g.key}<InlineAdd {phone} />{/if}
     {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
   </section>
 {/each}

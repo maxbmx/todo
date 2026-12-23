@@ -7,19 +7,18 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 ## Najważniejsze cechy
 
 - **Vault jak w Obsidianie:** „Otwórz folder vaulta…”, potem wybór folderu z listami (domyślnie `todo`). Każdy plik `.md` to jedna lista.
-- **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Listy inteligentne (Dziś, Nadchodzące, Kiedykolwiek, Zrobione) można włączyć w Ustawieniach. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
+- **Proste MVP:** zadania z tytułem i notatkami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
+- **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
+- **Nowe zadanie w miejscu:** przycisk +, klawisz N albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem. Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
 - **Listy z kolorem i systemową ikoną**, jako lista albo tablica (kanban). Nowa lista powstaje w miejscu (jak nowe zadanie), nazwę zmienia się w miejscu (dwuklik w pasku bocznym, na iPhonie przytrzymanie), kolor i ikonę – dwuklikiem w ikonę listy (na iPhonie stuknięciem w ikonę w nagłówku). Kolor, ikona i widok zapisują się w nagłówku pliku.
 - **Przeciąganie jak w Trello:** karta jedzie za kursorem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, docelowa kolumna ma niebieską obwódkę, liczniki zmieniają się w trakcie, a przy krawędzi widok sam się przewija. Tak samo przenosi się sekcje (kolumny tablicy, nagłówki sekcji) i listy w pasku bocznym. Na iPhonie element podnosi przytrzymanie.
 - **Ostatnio usunięte:** usunięte zadanie (także z usuniętej listy) trafia do Inboxu jako anulowane (`- [-] … ❌ data`); można je przywrócić albo usunąć na zawsze, a całość opróżnić.
 - **Wykonane zadanie** zostaje na liście 10 s, potem powoli znika przez 4 s. Nowe zadanie jest przez chwilę podświetlone na żółto.
-- **Nowe zadanie:** tytuł, notatki, tagi, data z kalendarza i godzina w jednym okienku, wybór listy. Kilka linii wklejonych naraz = kilka zadań.
-- **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu.
-- **Przeciąganie zadań** także na listę w pasku bocznym (przeniesienie do innej listy) i na inny dzień w Nadchodzących.
+- **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu. Zadanie upuszczone na listę w pasku bocznym przenosi się do niej.
 - **Edycja w miejscu:** dwuklik na tytule zadania, kliknięcie w nazwę listy lub sekcji.
 - **Cofanie wszystkiego:** ⌘Z / Ctrl+Z cofa kolejne zmiany (do 100 kroków), ⇧⌘Z ponawia. Usuwanie zawsze z potwierdzeniem i przyciskiem „Cofnij”.
 - **Gesty na telefonie:** przesunięcie w prawo = wykonane, w lewo = usuń. Stuknij dwa razy w puste miejsce = nowe zadanie.
 - **Zmiany z zewnątrz:** gdy zmienisz plik w Obsidianie albo przyjdzie zmiana z iCloud, aplikacja od razu ją pokazuje. Jeśli plik zmienił się w trakcie zapisu, obie wersje są łączone (nic nie ginie).
-- **Przypomnienia** o godzinie z zadania i poranny skrót dnia.
 
 ## Instalacja
 
@@ -131,13 +130,11 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `Enter` | edytuj tytuł w szczegółach |
 | `Spacja`, `⌘K` | wykonane |
 | `Delete` | usuń (z potwierdzeniem) |
-| `T`, `⇧T`, `0` | na dziś, na jutro, bez daty |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
-| `⌘1`…`⌘5` | Inbox, Dziś, Nadchodzące, Kiedykolwiek, Zrobione (gdy włączone) |
 | `⌘,` | ustawienia |
 | `?` | lista skrótów |
-| `⌘⇧Spacja` | szybkie dodawanie z dowolnego miejsca (globalnie) |
+| `⌘⇧Spacja` | szybkie dodawanie do Inboxu z dowolnego miejsca (globalnie) |
 
 Na Windows zamiast `⌘` jest `Ctrl`.
 
@@ -176,6 +173,5 @@ Zobacz [SECURITY.md](SECURITY.md).
 
 ## Ograniczenia
 
-- Przypomnienia na Mac/Windows przychodzą, gdy aplikacja działa (także zminimalizowana).
 - Wersja webowa potrzebuje Chrome lub Edge; Safari nie daje stronom dostępu do folderów.
 - Obsługiwany podzbiór reguł powtarzania: `every [N] day/week/month/year`, `every weekday`. Inne reguły zostają w pliku bez zmian.

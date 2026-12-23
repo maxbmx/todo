@@ -1,13 +1,11 @@
 <script lang="ts">
-  import { SMART } from "../app/model";
   import { reo } from "../app/reo.svelte";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
   import ListRow from "./ListRow.svelte";
   import NewListRow from "./NewListRow.svelte";
 
-  /** Ekran „Listy” na iPhonie – to samo co pasek boczny na Macu. */
-  const smart = $derived(SMART.filter((s) => s.id !== "inbox" && !store.settings.hiddenSmart[s.id]));
+  /** Ekran „Listy” na iPhonie – to samo co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte. */
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
@@ -22,13 +20,6 @@
     <span class="grow">Inbox</span><span class="count">{store.count("inbox") || ""}</span>
     <Icon name="chevron" size={16} stroke="#c7c7cc" />
   </button>
-  {#each smart as s (s.id)}
-    <button class="row" onclick={() => store.go(s.id)}>
-      <span class="ico"><Icon name={s.id} size={24} stroke={s.id === "today" ? "none" : s.color} fill={s.id === "today" ? s.color : "none"} /></span>
-      <span class="grow">{s.label}</span><span class="count">{store.count(s.id) || ""}</span>
-      <Icon name="chevron" size={16} stroke="#c7c7cc" />
-    </button>
-  {/each}
   <div class="gap" aria-hidden="true"></div>
   {#each lists as l (l.path)}
     <ListRow {l} phone />
@@ -47,7 +38,7 @@
   <button class="btn link tall" onclick={() => (store.newList = true)}><Icon name="plus" size={20} />Nowa lista</button>
   <span class="grow"></span>
   <button class="ibtn tall" aria-label="Ustawienia" onclick={() => (store.settingsOpen = true)}><Icon name="gear" size={20} /></button>
-  <button class="ibtn tall blue" aria-label="Nowe zadanie w Inbox" onclick={() => store.startCompose({ list: store.inboxPath, date: "" })}><Icon name="plus" size={20} /></button>
+  <button class="ibtn tall blue" aria-label="Nowe zadanie w Inbox" onclick={() => { store.go("inbox"); store.openInline(""); }}><Icon name="plus" size={20} /></button>
 </div>
 
 <style>
