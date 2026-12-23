@@ -130,6 +130,10 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   await expect(page.locator(".app")).toBeVisible();
   await shot("listy");
 
+  // Listy inteligentne są domyślnie ukryte – na potrzeby przeglądu włączamy je w Ustawieniach.
+  await page.getByRole("button", { name: "Ustawienia" }).click();
+  for (const n of ["Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) await page.getByRole("switch", { name: n }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
   for (const name of ["Inbox", "Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) {
     await page.getByRole("button", { name: new RegExp(`^${name}`) }).first().click();
     await shot(`smart-${name}`);
@@ -139,13 +143,13 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   // Lista z sekcjami.
   await page.getByRole("button", { name: /Praca/ }).first().click();
   await shot("lista-praca");
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await shot("menu-listy");
   await page.getByRole("menuitem", { name: /tablic/ }).click();
   await shot("tablica");
   await page.locator(".board").evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await shot("tablica-koniec");
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: "Pokaż jako listę" }).click();
 
   // Nowe zadanie i wybór daty.
@@ -187,22 +191,12 @@ test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
     await page.mouse.click(5, 5);
   }
 
-  // Informacje o liście.
-  await page.getByRole("button", { name: "Więcej" }).click();
-  await page.getByRole("menuitem", { name: /Informacje/ }).click();
-  await shot("informacje-o-liscie");
-  await closeSheet();
   await back();
 
-  // Nowa lista, szablony.
+  // Nowa lista w miejscu.
   await page.getByRole("button", { name: "Nowa lista" }).click();
   await shot("nowa-lista");
-  const tpl = page.getByRole("button", { name: /Szablon/ }).first();
-  if (await tpl.isVisible()) {
-    await tpl.click();
-    await shot("nowa-lista-szablony");
-  }
-  await closeSheet();
+  await page.keyboard.press("Escape");
 
   // Wyszukiwanie.
   await page.getByRole("textbox", { name: "Szukaj" }).click();

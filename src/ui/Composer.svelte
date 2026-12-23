@@ -67,7 +67,7 @@
       <input class="tags" aria-label="Tagi" autocomplete="off" placeholder="Dodaj tagi" bind:value={c.tags} onkeydown={key} />
       <div class="chipwrap">
       <div class="chips">
-        <button type="button" class="chip" class:on={!!c.date} onclick={() => (menu = menu === "date" ? null : "date")}><Icon name="cal" size={14} width={2} />{dateLabel}</button>
+        <button type="button" class="chip" class:on={!!c.date} onclick={() => (menu = menu === "date" ? null : "date")}><Icon name="cal" size={14} />{dateLabel}</button>
         <button type="button" class="chip" aria-label="Dodaj tag" onclick={() => (c.tags = c.tags ? `${c.tags.replace(/\s*$/, "")} #` : "#")}>#</button>
         <button type="button" class="chip" onclick={() => (menu = menu === "list" ? null : "list")}>
           {#if target}<Badge color={target.color} icon={target.icon} size={14} />{/if}{listName}

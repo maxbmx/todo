@@ -1,5 +1,7 @@
 <script lang="ts">
   import { dnd } from "../app/dnd.svelte";
+  import { reo } from "../app/reo.svelte";
+  import { reorderDown } from "../app/reorder";
   import type { Group } from "../app/groups";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
@@ -9,6 +11,25 @@
   let { groups, phone = false }: { groups: Group[]; phone?: boolean } = $props();
   const showList = $derived(!store.isList);
   const path = $derived(store.currentPath);
+  const shown = $derived(reo.arrange("sections", groups, (g) => (g.kind === "section" ? (g.section ?? "") : `#${g.key}`)));
+  let secMenu = $state<string | null>(null);
+
+  /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
+  function secDown(e: PointerEvent, g: Group) {
+    if (g.kind !== "section" || !g.section || !path || (e.target as HTMLElement).closest("button")) return;
+    const el = (e.currentTarget as HTMLElement).closest<HTMLElement>("section");
+    if (!el) return;
+    const p = path;
+    const sec = g.section;
+    reorderDown(e, {
+      key: sec, axis: "y", el, selector: "section[data-sec]", attr: "data-sec",
+      hold: e.pointerType === "touch" || phone ? 300 : 0,
+      keys: () => store.sectionsOf(p).filter(Boolean),
+      onLift: () => reo.set("sections", sec, store.sectionsOf(p).filter(Boolean), 0),
+      apply: (order, offset) => reo.set("sections", sec, order, offset),
+      commit: (order) => void store.reorderSections(p, order),
+    });
+  }
 
   async function rename(g: Group, value: string) {
     if (path && g.section && value.trim() && value.trim() !== g.section) await store.renameSection(path, g.section, value);
@@ -31,40 +52,54 @@
   }
 </script>
 
-{#each groups as g (g.key)}
-  <section class="group" class:over={dnd.isOver(g.key)} data-drop={g.key}>
+{#each shown as g (g.key)}
+  {@const lifted = g.kind === "section" && reo.isDragged("sections", g.section ?? "")}
+  <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" ? g.section : undefined}
+    style:transform={lifted ? `translateY(${reo.offset}px)` : undefined}>
     {#if g.kind === "day"}
       <h2 class="day"><span class="num">{g.num}</span><span class="grow">{g.title}</span>
-        <button class="ibtn" aria-label="Dodaj zadanie na ten dzień" title="Dodaj zadanie na ten dzień" onclick={() => addIn(g)}><Icon name="plus" size={14} width={2.2} /></button>
+        <button class="ibtn" aria-label="Dodaj zadanie na ten dzień" title="Dodaj zadanie na ten dzień" onclick={() => addIn(g)}><Icon name="plus" size={14} /></button>
       </h2>
     {:else if g.kind === "header"}
       <h2 class="hdr" class:danger={g.danger}>{g.title}</h2>
     {:else if g.kind === "section"}
-      <h2 class="hdr sec">
-        <input use:fresh={g.section ?? ""} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę"
+      <h2 class="hdr sec" onpointerdown={(e) => secDown(e, g)}>
+        <input use:fresh={g.section ?? ""} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę, przeciągnij, aby przenieść"
           onblur={(e) => rename(g, (e.target as HTMLInputElement).value)}
           onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = g.title; el.blur(); } }} />
-        <button class="ibtn" aria-label="Dodaj do sekcji" title="Dodaj zadanie do sekcji" onclick={() => addIn(g)}><Icon name="plus" size={14} width={2.2} /></button>
-        <button class="ibtn" aria-label="Usuń sekcję" title="Usuń sekcję (zadania zostają)" onclick={() => path && store.removeSection(path, g.section ?? "")}><Icon name="trash" size={14} /></button>
+        <button class="ibtn plain" aria-label="Więcej: {g.title}" title="Więcej" onclick={() => (secMenu = secMenu === g.key ? null : g.key)}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="18.5" cy="12" r="1.6" /></svg></button>
+        {#if secMenu === g.key}
+          <div class="scrim" role="presentation" onclick={() => (secMenu = null)}></div>
+          <div class="menu secmenu" role="menu">
+            <button role="menuitem" onclick={() => { secMenu = null; addIn(g); }}>Dodaj zadanie</button>
+            <hr />
+            <button role="menuitem" class="danger" onclick={() => { secMenu = null; if (path) void store.removeSection(path, g.section ?? ""); }}>Usuń sekcję</button>
+          </div>
+        {/if}
       </h2>
     {/if}
     {#each g.items as t (t.id)}
       <TaskRow {t} {phone} {showList} />
     {/each}
-    {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"></div>{/if}
+    {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
   </section>
 {/each}
 
 <style>
-  .group { margin: 0 -8px 10px; padding: 0 8px 2px; border-radius: 10px; transition: background 0.15s; }
-  .group.over { background: rgba(0, 122, 255, 0.07); box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.35); }
-  h2 { display: flex; align-items: center; gap: 4px; margin: 18px 0 4px; padding-bottom: 4px; border-bottom: 0.5px solid var(--sep); font-size: 12px; font-weight: 600; color: var(--muted); }
+  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: 10px; transition: background 0.15s, box-shadow 0.15s; }
+  .group.over { background: rgba(0, 122, 255, 0.05); box-shadow: inset 0 0 0 2px rgba(0, 122, 255, 0.45); }
+  .group.lifted { z-index: 3; background: #fff; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22); transition: none; cursor: grabbing; }
+  h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; box-shadow: inset 0 -0.5px 0 var(--sep); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
+  .hdr.sec { font-size: 15px; line-height: 20px; color: var(--text); cursor: grab; }
+  .secmenu { right: 0; top: calc(100% + 4px); }
+  .secmenu .danger { color: var(--red); }
+  .scrim { position: fixed; inset: 0; z-index: 19; }
   .hdr.danger { color: var(--red); }
   .day { align-items: baseline; gap: 8px; margin-top: 22px; font-size: 14px; color: var(--text); }
   .num { font-size: 24px; font-weight: 700; }
   .grow { flex: 1; min-width: 0; }
   .sec input { font-weight: 600; }
-  :global(.phone) h2 { font-size: 15px; border-bottom: 0; }
+  :global(.phone) h2 { font-size: 17px; line-height: 24px; box-shadow: none; }
   :global(.phone) .day { font-size: 17px; }
   :global(.phone) .num { font-size: 26px; }
   :global(.phone) .group { margin: 0; padding: 0; }

@@ -84,7 +84,10 @@ svg { flex: none; }
 .card { background: #fff; border-radius: 12px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: rgba(29, 29, 31, 0.92); color: #fff; white-space: nowrap; animation: fade 0.2s ease; }
 .toast button { color: #ffd60a; font-weight: 600; padding: 6px 10px; }
-.slot { border-radius: 10px; background: rgba(9, 30, 66, 0.1); flex: none; }
+/* Miejsce upuszczenia: przygaszona kopia przenoszonej karty (jak w Trello). */
+.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: rgba(120, 120, 128, 0.08); flex: none; opacity: 0.5; color: var(--text); overflow: hidden; }
+.slot.onboard { background: #fff; padding: 0 12px; }
+.slot-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #c7c7cc; }
 [data-dragged="true"] { display: none !important; }
 .row { transition: background 0.12s; }
 @media (hover: hover) { .row:hover { background: #f5f5f7; } }

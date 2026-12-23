@@ -3,102 +3,61 @@
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
 
-  /** Ustawienia: vault (jak w Obsidianie), folder z listami, skrót dnia, widoczne listy. */
+  /** Ustawienia: folder z listami (jak w Obsidianie), skrót dnia, listy inteligentne na pasku bocznym. */
   let { phone = false }: { phone?: boolean } = $props();
-  let screen = $state<"main" | "folder">("main");
-  let folders = $state<string[]>([]);
-  let advanced = $state(false);
-
-  async function openFolder() {
-    folders = (await store.vault?.folders().catch(() => [])) ?? [];
-    screen = "folder";
-  }
-  async function pick() {
-    if (await store.chooseVault()) await openFolder();
-  }
-  async function setFolder(f: string) {
-    await store.setFolder(f);
-    screen = "main";
-  }
   const close = () => (store.settingsOpen = false);
-  const vaultName = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowy vault");
+  const vaultName = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowe listy");
+  const folderName = $derived(store.settings.folder ? `${store.vault?.name ?? ""} › ${store.settings.folder}` : (store.vault?.name ?? "Nie wybrano"));
+  const status = $derived(store.error ? "Błąd zapisu" : store.saving ? "Zapisywanie…" : store.vault?.kind === "demo" ? "Tryb pokazowy (bez zapisu)" : "Zapisano w plikach");
 </script>
 
 <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
   <div class="dialog set" class:phone role="dialog" aria-label="Ustawienia">
     <div class="bar" class:sheetbar={phone}>
-      {#if screen !== "main"}<button class="btn link" onclick={() => (screen = "main")}><Icon name="back" size={16} width={2.2} />Wstecz</button>{:else}<span></span>{/if}
-      <strong>{screen === "main" ? "Ustawienia" : "Folder z listami"}</strong>
+      <span></span>
+      <strong>Ustawienia</strong>
       <button class="btn link" onclick={close}>Gotowe</button>
     </div>
 
-    {#if screen === "main"}
-      <p class="caps sect">Vault</p>
-      <div class="card group">
-        <div class="vault">
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#5ac8fa" /></svg>
-          <div class="col">
-            <strong>{store.vault?.name ?? "Nie wybrano"}</strong>
-            <span class="muted small ellipsis" title={store.vault?.location}>{store.vault?.location ?? ""}</span>
-            <span class="muted small">Listy zadań w folderze: {store.settings.folder || "(główny folder vaulta)"}</span>
-          </div>
+    <p class="caps sect">Folder z listami</p>
+    <div class="card group">
+      <div class="vault">
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#5ac8fa" /></svg>
+        <div class="col">
+          <strong class="ellipsis">{folderName}</strong>
+          <span class="muted small ellipsis" title={store.vault?.location}>{store.vault?.location ?? ""}</span>
         </div>
-        {#if store.support !== "none"}
-          <button class="item" onclick={pick}>Otwórz inny vault…<Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
-        {/if}
-        {#each store.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(store.vault?.saved())) as r, i (i)}
-          <button class="item plain" onclick={() => store.reopen(r)}>{vaultName(r)}<span class="muted small">ostatnio otwierany</span></button>
-        {/each}
-        <button class="item" onclick={openFolder}>Zmień folder z listami…<Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
       </div>
-      <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
-
-      <p class="caps sect">Powiadomienia</p>
-      <div class="card group">
-        <label class="item plain">
-          <span class="row"><Icon name="bell" size={18} stroke="#ff9500" width={2} />Skrót dnia</span>
-          <input type="time" aria-label="Godzina skrótu dnia" value={store.settings.digestTime} onchange={(e) => { store.settings.digestTime = (e.target as HTMLInputElement).value; void store.saveSettings(); }} />
-        </label>
-      </div>
-      <p class="note">Codzienne podsumowanie zadań na dziś. Wyczyść godzinę, żeby wyłączyć. Przypomnienia o godzinie ustawiasz w zadaniu.</p>
-
-      <p class="caps sect">Listy na pasku bocznym</p>
-      <div class="card group">
-        {#each SMART as s (s.id)}
-          {@const on = !store.settings.hiddenSmart[s.id]}
-          <button class="item plain" role="switch" aria-checked={on} onclick={() => { store.settings.hiddenSmart[s.id] = on; void store.saveSettings(); }}>
-            <span class="row"><Icon name={s.id} size={20} stroke={s.id === "today" ? "none" : s.color} fill={s.id === "today" ? s.color : "none"} />{s.label}</span>
-            <span class="switch" class:on><span></span></span>
-          </button>
-        {/each}
-      </div>
-      <p class="note">Wyłączone listy znikają z paska bocznego. Zadania zostają na swoich listach.</p>
-
-      <button class="caps sect adv" onclick={() => (advanced = !advanced)}>Zaawansowane {advanced ? "▴" : "▾"}</button>
-      {#if advanced}
-        <div class="card group">
-          <div class="item plain"><span>Format zadań</span><span class="muted">Obsidian Tasks</span></div>
-          <div class="item plain"><span>Zmiany plików z zewnątrz</span><span class="muted">Odświeżane od razu</span></div>
-          <button class="item plain" onclick={() => store.openDemo()}><span>Otwórz przykładowy vault</span><span class="muted">bez zapisu</span></button>
-        </div>
+      <div class="item plain"><span>Zapis</span><span class="muted" class:bad={!!store.error}>{status}</span></div>
+      {#if store.support !== "none"}
+        <button class="item" onclick={() => store.chooseFolder()}>Otwórz inny folder<Icon name="chevron" size={16} stroke="#c7c7cc" /></button>
       {/if}
-      {#if !phone}
-        <p class="caps sect">Pomoc</p>
-        <div class="card group"><button class="item plain" onclick={() => { close(); store.shortcutsOpen = true; }}><span class="row"><Icon name="keyboard" size={18} stroke="#6e6e73" />Skróty klawiszowe</span><span class="muted">?</span></button></div>
-      {/if}
-    {:else}
-      <p class="lead">W którym folderze vaulta trzymać listy zadań?</p>
-      <div class="card group">
-        {#each [...new Set([store.settings.folder, "todo", ...folders])].filter((f) => f !== "") as f (f)}
-          <button class="item plain" class:sel={store.settings.folder === f} onclick={() => setFolder(f)}>
-            <span class="col"><strong>{f}</strong><small class="muted">{folders.includes(f) ? "istniejący folder" : "utworzę nowy folder"}</small></span>
-            {#if store.settings.folder === f}<Icon name="check" size={16} />{/if}
-          </button>
-        {/each}
-        <button class="item plain" class:sel={store.settings.folder === ""} onclick={() => setFolder("")}><span class="col"><strong>(główny folder vaulta)</strong><small class="muted">każdy plik .md w vaulcie to lista</small></span></button>
-      </div>
-      <p class="note">Każdy plik .md w tym folderze to jedna lista (np. inbox.md → Inbox). Inne pliki vaulta zostają nietknięte.</p>
-    {/if}
+      {#each store.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(store.vault?.saved())) as r, i (i)}
+        <button class="item plain" onclick={() => store.reopen(r)}>{vaultName(r)}<span class="muted small">ostatnio otwierany</span></button>
+      {/each}
+    </div>
+    <p class="note">Każdy plik .md w tym folderze to jedna lista – na przykład folder todo w vaultcie Obsidiana. Aplikacja zapisuje zadania prosto w tych plikach (format Obsidian Tasks); synchronizację robi iCloud Drive albo Obsidian Sync.</p>
+
+    <p class="caps sect">Powiadomienia</p>
+    <div class="card group">
+      <label class="item plain">
+        <span class="row"><Icon name="bell" size={20} stroke="#ff9500" />Skrót dnia</span>
+        <input type="time" aria-label="Godzina skrótu dnia" value={store.settings.digestTime} onchange={(e) => { store.settings.digestTime = (e.target as HTMLInputElement).value; void store.saveSettings(); }} />
+      </label>
+    </div>
+    <p class="note">Codzienne podsumowanie zadań na dziś. Wyczyść godzinę, żeby wyłączyć. Przypomnienia o godzinie ustawiasz w zadaniu.</p>
+
+    <p class="caps sect">Listy inteligentne</p>
+    <div class="card group">
+      {#each SMART.filter((x) => x.id !== "inbox") as s (s.id)}
+        {@const on = !store.settings.hiddenSmart[s.id]}
+        <button class="item plain" role="switch" aria-checked={on} onclick={() => { store.settings.hiddenSmart[s.id] = on; void store.saveSettings(); }}>
+          <span class="row"><Icon name={s.id} size={20} stroke={s.id === "today" ? "none" : s.color} fill={s.id === "today" ? s.color : "none"} />{s.label}</span>
+          <span class="switch" class:on><span></span></span>
+        </button>
+      {/each}
+    </div>
+    <p class="note">Włączone listy pojawiają się pod Inboxem. Zadania zostają na swoich listach.</p>
   </div>
 </div>
 
@@ -109,7 +68,6 @@
   .bar > :first-child { justify-self: start; }
   .bar strong { font-size: 16px; }
   .sect { margin: 10px 12px 0; text-align: left; }
-  .adv { background: none; }
   .group { overflow: hidden; border-radius: 10px; }
   .vault { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid var(--sep); }
   .col { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
@@ -117,10 +75,9 @@
   .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 0 14px; color: var(--blue); border-bottom: 0.5px solid var(--sep); text-align: left; background: #fff; }
   .item:last-child { border-bottom: 0; }
   .item.plain { color: var(--text); }
-  .item.sel { background: #e8f1ff; }
+  .bad { color: var(--red); }
   .row { display: flex; align-items: center; gap: 8px; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
-  .lead { margin: 4px 2px; font-size: 17px; }
   input[type="time"] { padding: 4px 10px; border-radius: 7px; background: var(--fill); }
   .switch { flex: none; position: relative; width: 44px; height: 26px; border-radius: 99px; background: rgba(120, 120, 128, 0.24); transition: background 0.2s; }
   .switch.on { background: var(--green); }
@@ -134,7 +91,6 @@
   .phone .small { font-size: 15px; }
   .phone .sect { margin: 22px 18px 8px; font-size: 17px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--faint); }
   .phone .note { margin: 8px 18px 0; font-size: 15px; }
-  .phone .lead { margin: 8px 18px; }
   .phone .switch { width: 63px; height: 28px; }
   .phone .switch span { width: 37px; height: 24px; border-radius: 99px; }
   .phone .switch.on span { left: 24px; }

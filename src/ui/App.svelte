@@ -8,7 +8,6 @@
   import { isDesktop } from "../platform/os";
   import Composer from "./Composer.svelte";
   import Detail from "./Detail.svelte";
-  import ListDialog from "./ListDialog.svelte";
   import MainView from "./MainView.svelte";
   import Overlays from "./Overlays.svelte";
   import PhoneHome from "./PhoneHome.svelte";
@@ -63,8 +62,8 @@
       if (e.key === "Escape") (el as HTMLElement).blur();
       return;
     }
-    if (store.listDialog || store.settingsOpen || store.confirm) {
-      if (e.key === "Escape") store.listDialog = store.confirm = null, (store.settingsOpen = false);
+    if (store.settingsOpen || store.confirm) {
+      if (e.key === "Escape") store.confirm = null, (store.settingsOpen = false);
       return;
     }
     const k = e.key;
@@ -80,12 +79,25 @@
       e.preventDefault();
       return focusSearch();
     }
-    if ((k === "n" || k === "N") && !mod(e) && store.view !== "done" && store.view !== "search") {
+    if ((k === "n" || k === "N") && !mod(e) && store.view !== "done" && store.view !== "search" && store.view !== "trash") {
       e.preventDefault();
       return store.startCompose();
     }
     const board = store.isList && store.currentList()?.view === "board";
-    const flat = groupsFor(store, board).flatMap((g) => g.items.map((t) => t.id));
+    const groups = groupsFor(store, board);
+    const flat = groups.flatMap((g) => g.items.map((t) => t.id));
+    // ⌘↑ / ⌘↓ przesuwa zaznaczone zadanie w obrębie jego sekcji
+    if (mod(e) && (k === "ArrowDown" || k === "ArrowUp") && store.selected && store.isList) {
+      e.preventDefault();
+      const g = groups.find((x) => x.items.some((t) => t.id === store.selected));
+      const ids = g?.items.map((t) => t.id) ?? [];
+      const i = ids.indexOf(store.selected);
+      if (!g || i < 0) return;
+      const drop = `sec:${g.section ?? ""}`;
+      if (k === "ArrowUp" && i > 0) return void store.move(store.selected, { drop, before: ids[i - 1] ?? null, list: null });
+      if (k === "ArrowDown" && i < ids.length - 1) return void store.move(store.selected, { drop, before: ids[i + 2] ?? null, list: null });
+      return;
+    }
     if ((k === "ArrowDown" || k === "ArrowUp") && flat.length) {
       e.preventDefault();
       const i = flat.indexOf(store.selected ?? "");
@@ -143,7 +155,6 @@
 {/if}
 
 {#if store.vault && store.welcomeDone}
-  {#if store.listDialog}<ListDialog {phone} />{/if}
   {#if store.settingsOpen}<Settings {phone} />{/if}
   <Overlays />
   {#if store.error}<div class="err" role="alert">{store.error}</div>{/if}

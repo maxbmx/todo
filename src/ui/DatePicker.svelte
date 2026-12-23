@@ -51,9 +51,9 @@
   {/if}
   <div class="cal">
     <div class="head">
-      <button type="button" class="ibtn" aria-label="Poprzedni miesiąc" onclick={() => shift(-1)}><Icon name="back" size={14} width={2.4} /></button>
+      <button type="button" class="ibtn" aria-label="Poprzedni miesiąc" onclick={() => shift(-1)}><Icon name="back" size={14} /></button>
       <strong>{MONTHS[month.m]} {month.y}</strong>
-      <button type="button" class="ibtn" aria-label="Następny miesiąc" onclick={() => shift(1)}><Icon name="chevron" size={14} width={2.4} /></button>
+      <button type="button" class="ibtn" aria-label="Następny miesiąc" onclick={() => shift(1)}><Icon name="chevron" size={14} /></button>
     </div>
     <div class="grid dow">{#each ["Pn", "Wt", "Śr", "Cz", "Pt", "So", "Nd"] as d (d)}<span>{d}</span>{/each}</div>
     {#each weeks as w, i (i)}
@@ -69,7 +69,7 @@
     {/each}
   </div>
   <div class="time">
-    <span class="lbl"><Icon name="clock" size={13} width={2} />Godzina</span>
+    <span class="lbl"><Icon name="clock" size={13} />Godzina</span>
     <div class="opts">
       <button type="button" class="opt" class:on={!time} onclick={() => onTime("")}>Bez godziny</button>
       {#each TIMES as t (t)}

@@ -117,3 +117,17 @@ describe("notatki pod zadaniem", () => {
     expect(deleteTask(content, ref)).toBe("# A\n- [ ] Inne\n");
   });
 });
+
+describe("reorderSections", () => {
+  it("przestawia sekcje razem z zadaniami i zostawia część bez sekcji na górze", async () => {
+    const { reorderSections } = await import("../src/core/document");
+    const md = "# Praca\n\n- [ ] Luźne\n\n## A\n- [ ] a1\n  notatka\n\n## B\n- [ ] b1\n\n## C\n- [ ] c1\n";
+    expect(reorderSections(md, ["C", "A", "B"])).toBe("# Praca\n\n- [ ] Luźne\n\n## C\n- [ ] c1\n\n## A\n- [ ] a1\n  notatka\n\n## B\n- [ ] b1\n");
+    expect(reorderSections(md, ["A", "B", "C"])).toBe(md);
+  });
+  it("zachowuje CRLF", async () => {
+    const { reorderSections } = await import("../src/core/document");
+    const md = "# X\r\n\r\n## A\r\n- [ ] a\r\n\r\n## B\r\n- [ ] b\r\n";
+    expect(reorderSections(md, ["B", "A"])).toBe("# X\r\n\r\n## B\r\n- [ ] b\r\n\r\n## A\r\n- [ ] a\r\n");
+  });
+});

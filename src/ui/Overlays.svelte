@@ -6,22 +6,31 @@
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
   const confirmTask = $derived(store.confirm?.kind === "task" ? store.task(store.confirm.id) : undefined);
   const confirmList = $derived(store.confirm?.kind === "list" ? store.listOf(store.confirm.path) : undefined);
+  const confirmTrash = $derived(store.confirm?.kind === "trash");
+  const listCount = $derived(confirmList ? store.tasks.filter((t) => t.path === confirmList.path).length : 0);
+  const heading = $derived(confirmTrash ? "Opróżnić Ostatnio usunięte?" : confirmList ? `Usunąć listę „${confirmList.name}”?` : confirmTask?.deleted ? "Usunąć na zawsze?" : "Usunąć zadanie?");
+  const detail = $derived(
+    confirmTrash ? `Zadania do usunięcia na zawsze: ${store.trash.length}.`
+    : confirmList ? (listCount ? `Zadania (${listCount}) trafią do Ostatnio usuniętych. Możesz to cofnąć.` : "Lista jest pusta. Możesz to cofnąć.")
+    : (confirmTask?.title ?? ""),
+  );
+  const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
     ["Nowe zadanie", "N"], ["Szukaj", `/  ${mod}F`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj tytuł", "Enter"],
     ["Wykonane", `Spacja  ${mod}K`], ["Usuń", "Delete"], ["Na dziś / jutro", "T  ⇧T"], ["Bez daty", "0"],
-    ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`], ["Listy", `${mod}1…${mod}5`], ["Ustawienia", `${mod},`], ["Szybkie dodawanie (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")],
+    ["Przesuń wyżej / niżej", `${mod}↑  ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`], ["Listy", `${mod}1…${mod}5`], ["Ustawienia", `${mod},`], ["Szybkie dodawanie (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")],
   ];
 </script>
 
-{#if store.confirm && (confirmTask || confirmList)}
+{#if store.confirm && (confirmTask || confirmList || confirmTrash)}
   <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && (store.confirm = null)}>
-    <div class="dialog confirm" role="alertdialog" aria-label={confirmList ? `Usunąć listę „${confirmList.name}”?` : "Usunąć zadanie?"}>
-      <strong>{confirmList ? `Usunąć listę „${confirmList.name}”?` : "Usunąć zadanie?"}</strong>
-      <span class="muted">{confirmList ? `Plik ${confirmList.path} z zadaniami (${store.tasks.filter((t) => t.path === confirmList.path).length}) zostanie usunięty z vaulta. Możesz to cofnąć.` : confirmTask?.title}</span>
+    <div class="dialog confirm" role="alertdialog" aria-label={heading}>
+      <strong>{heading}</strong>
+      <span class="muted">{detail}</span>
       <div class="actions">
         <button class="btn" onclick={() => (store.confirm = null)}>Anuluj</button>
-        <button class="btn primary red" onclick={() => (confirmList ? store.deleteList(confirmList.path) : confirmTask && store.remove(confirmTask.id))}>{confirmList ? "Usuń listę" : "Usuń zadanie"}</button>
+        <button class="btn primary red" onclick={() => (confirmTrash ? store.emptyTrash() : confirmList ? store.deleteList(confirmList.path) : confirmTask && store.remove(confirmTask.id))}>{button}</button>
       </div>
     </div>
   </div>

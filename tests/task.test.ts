@@ -30,3 +30,14 @@ describe("parseTask", () => {
     expect(t?.due).toBe("2026-12-20");
   });
 });
+
+describe("Ostatnio usunięte (anulowane zadania)", () => {
+  it("zapisuje i czyta zadanie anulowane z datą ❌", () => {
+    const t = parseTask("- [-] Stare zadanie ❌ 2026-12-22");
+    expect(t?.status).toBe("-");
+    expect(t?.done).toBe(true);
+    expect(t?.cancelledDate).toBe("2026-12-22");
+    expect(serializeTask({ ...t!, status: " ", done: false, cancelledDate: undefined })).toBe("- [ ] Stare zadanie");
+    expect(serializeTask({ indent: "", done: true, status: "-", text: "Nowe", cancelledDate: "2026-12-23" })).toBe("- [-] Nowe ❌ 2026-12-23");
+  });
+});

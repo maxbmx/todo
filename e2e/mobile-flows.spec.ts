@@ -22,9 +22,17 @@ const home = async (page: Page) => {
   if (await b.isVisible()) await b.click();
   await expect(page.getByRole("heading", { name: "Listy" })).toBeVisible();
 };
+const rowOf = (page: Page, name: RegExp | string) => page.locator(".home .row, .home [data-lrow] .nav", { hasText: name });
 const open = async (page: Page, name: RegExp) => {
   await home(page);
-  await page.locator(".home .row", { hasText: name }).first().click();
+  await rowOf(page, name).first().click();
+};
+/** Listy inteligentne (Dziś, Nadchodzące, Zrobione…) są domyślnie ukryte – włącza je się w Ustawieniach. */
+const showSmart = async (page: Page, ...names: string[]) => {
+  await home(page);
+  await page.getByRole("button", { name: "Ustawienia" }).click();
+  for (const n of names) await page.getByRole("switch", { name: n }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
 };
 const task = (page: Page, text: string) => page.locator(".task", { hasText: text });
 
@@ -80,9 +88,10 @@ test("Anuluj i stuknięcie w tło zamykają nowe zadanie bez zapisu", async ({ p
 test("przesunięcie w prawo odhacza, Cofnij przywraca", async ({ page }) => {
   await open(page, /Inbox/);
   await swipe(page, "Sprawdzić narzędzia", 150);
-  await expect(task(page, "Sprawdzić narzędzia")).toHaveCount(0, { timeout: 3000 });
+  // wykonane zostaje jeszcze 10 s, potem powoli znika
+  await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
-  await expect(task(page, "Sprawdzić narzędzia")).toBeVisible();
+  await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toHaveCount(0);
 });
 
 test("przesunięcie w lewo i Usuń, z potwierdzeniem i cofnięciem", async ({ page }) => {
@@ -126,6 +135,7 @@ test("szczegóły: tytuł, notatki, tagi, przeniesienie do innej listy", async (
 });
 
 test("szczegóły: data z kalendarza przenosi do Nadchodzących", async ({ page }) => {
+  await showSmart(page, "Nadchodzące");
   await open(page, /Inbox/);
   await task(page, "Sprawdzić narzędzia").locator(".title").click();
   const sheet = page.getByRole("complementary", { name: "Szczegóły zadania" });
@@ -152,7 +162,8 @@ test("szczegóły: oznacz jako wykonane i usuń", async ({ page }) => {
 test("odhaczenie kółkiem", async ({ page }) => {
   await open(page, /Inbox/);
   await task(page, "Sprawdzić narzędzia").getByRole("button", { name: "Oznacz jako wykonane" }).click();
-  await expect(task(page, "Sprawdzić narzędzia")).toHaveCount(0, { timeout: 3000 });
+  await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toBeVisible();
+  await showSmart(page, "Zrobione");
   await open(page, /Zrobione/);
   await expect(task(page, "Sprawdzić narzędzia")).toBeVisible();
 });
@@ -165,24 +176,27 @@ test("dwa stuknięcia w puste miejsce otwierają nowe zadanie", async ({ page })
 
 test("sekcje: nowa, zmiana nazwy, usunięcie", async ({ page }) => {
   await open(page, /Dom/);
-  await page.getByRole("button", { name: "+ Nowa sekcja" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Dodaj nową sekcję" }).click();
   const name = page.getByRole("textbox", { name: "Nazwa sekcji" }).last();
   await expect(name).toBeFocused();
   await name.fill("Ogród");
   await name.press("Enter");
   await expect(page.getByRole("textbox", { name: "Nazwa sekcji" }).last()).toHaveValue("Ogród");
-  await page.getByRole("button", { name: "Dodaj do sekcji" }).last().click();
+  await page.getByRole("button", { name: "Więcej: Ogród" }).click();
+  await page.getByRole("menuitem", { name: "Dodaj zadanie" }).click();
   await page.getByRole("textbox", { name: "Tytuł zadania" }).fill("Skosić trawę");
   await page.getByRole("button", { name: "Dodaj", exact: true }).click();
   await expect(page.locator(".group").last().locator(".task", { hasText: "Skosić trawę" })).toBeVisible();
-  await page.getByRole("button", { name: "Usuń sekcję" }).last().click();
+  await page.getByRole("button", { name: "Więcej: Ogród" }).click();
+  await page.getByRole("menuitem", { name: "Usuń sekcję" }).click();
   await expect(page.getByRole("textbox", { name: "Nazwa sekcji" })).toHaveCount(0);
   await expect(task(page, "Skosić trawę")).toBeVisible();
 });
 
 test("tablica: przełączenie, dodanie w kolumnie, przeciągnięcie karty", async ({ page }) => {
   await open(page, /Praca/);
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: "Pokaż jako tablicę" }).click();
   await expect(page.locator(".board")).toBeVisible();
   const col = page.locator(".col", { hasText: "W toku" });
@@ -204,33 +218,33 @@ test("tablica: przełączenie, dodanie w kolumnie, przeciągnięcie karty", asyn
   await page.mouse.up();
   await expect(page.locator(".col", { hasText: "Sprzedaż" }).locator(".task", { hasText: "Nowa karta" })).toBeVisible();
   // z powrotem na listę
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: "Pokaż jako listę" }).click();
   await expect(page.locator(".board")).toHaveCount(0);
 });
 
-test("nowa lista z szablonu, zmiana nazwy i koloru, usunięcie", async ({ page }) => {
+test("nowa lista w miejscu, zmiana nazwy i koloru, usunięcie", async ({ page }) => {
   await page.getByRole("button", { name: "Nowa lista" }).click();
-  await page.getByRole("button", { name: "Szablony" }).click();
-  await page.getByRole("button", { name: /Projekt/ }).click();
-  await page.getByRole("textbox", { name: "Nazwa listy" }).last().fill("Remont");
-  await page.getByRole("button", { name: "OK" }).click();
-  await expect(page.locator(".board")).toBeVisible();
-  await expect(page.locator(".col")).toHaveCount(3);
-  await page.getByRole("button", { name: "Więcej" }).click();
-  await page.getByRole("menuitem", { name: /Informacje/ }).click();
-  await page.getByRole("textbox", { name: "Nazwa listy" }).last().fill("Remont łazienki");
-  await page.getByRole("button", { name: "Kolor #ff9500" }).click();
-  await page.getByRole("button", { name: "OK" }).click();
-  await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Remont łazienki");
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).fill("Remont");
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).press("Enter");
+  const title = page.getByRole("textbox", { name: "Nazwa listy" });
+  await expect(title).toHaveValue("Remont");
+  await title.fill("Remont łazienki");
+  await title.press("Enter");
+  // stuknięcie w ikonę listy w nagłówku: kolor i ikona
+  await page.getByRole("button", { name: "Zmień kolor i ikonę" }).click();
+  await page.getByRole("dialog", { name: "Kolor i ikona listy" }).getByRole("button", { name: "Kolor #ff9500" }).click();
+  await page.getByRole("dialog", { name: "Kolor i ikona listy" }).getByRole("button", { name: "Dom", exact: true }).click();
+  await page.mouse.click(5, 5);
+  await expect(page.getByRole("dialog", { name: "Kolor i ikona listy" })).toHaveCount(0);
   await home(page);
-  await expect(page.locator(".home .row", { hasText: "Remont łazienki" })).toBeVisible();
+  await expect(rowOf(page, "Remont łazienki")).toBeVisible();
   await open(page, /Remont łazienki/);
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: /Usuń listę/ }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: /Usuń/ }).click();
   await expect(page.getByRole("heading", { name: "Listy" })).toBeVisible();
-  await expect(page.locator(".home .row", { hasText: "Remont" })).toHaveCount(0);
+  await expect(rowOf(page, "Remont")).toHaveCount(0);
 });
 
 test("wyszukiwanie i otwarcie wyniku", async ({ page }) => {
@@ -241,17 +255,17 @@ test("wyszukiwanie i otwarcie wyniku", async ({ page }) => {
   await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toBeVisible();
 });
 
-test("ustawienia: ukrycie listy inteligentnej", async ({ page }) => {
+test("ustawienia: włączenie listy inteligentnej", async ({ page }) => {
   await page.getByRole("button", { name: "Ustawienia" }).click();
   await page.getByRole("switch", { name: "Kiedykolwiek" }).click();
   await page.getByRole("button", { name: "Gotowe" }).click();
-  await expect(page.locator(".home .row", { hasText: "Kiedykolwiek" })).toHaveCount(0);
+  await expect(page.locator(".home .row", { hasText: "Kiedykolwiek" })).toBeVisible();
 });
 
 test("pokaż wykonane w liście", async ({ page }) => {
   await open(page, /Praca/);
   await expect(task(page, "Nowa umowa wysłana")).toHaveCount(0);
-  await page.getByRole("button", { name: "Więcej" }).click();
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
   await page.getByRole("menuitem", { name: /Pokaż wykonane/ }).click();
   await expect(task(page, "Nowa umowa wysłana")).toBeVisible();
 });
@@ -262,5 +276,5 @@ test("zmiana nazwy listy w nagłówku", async ({ page }) => {
   await t.fill("Dom i ogród");
   await t.press("Enter");
   await home(page);
-  await expect(page.locator(".home .row", { hasText: "Dom i ogród" })).toBeVisible();
+  await expect(rowOf(page, "Dom i ogród")).toBeVisible();
 });

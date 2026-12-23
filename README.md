@@ -7,8 +7,11 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 ## Najważniejsze cechy
 
 - **Vault jak w Obsidianie:** „Otwórz folder vaulta…”, potem wybór folderu z listami (domyślnie `todo`). Każdy plik `.md` to jedna lista.
-- **Widoki:** Inbox, Dziś (z grupą „Zaległe”), Nadchodzące (po dniach), Kiedykolwiek, Zrobione, wyszukiwanie. Listy inteligentne można ukryć w Ustawieniach.
-- **Listy z kolorem i ikoną**, typ Standardowa albo Tablica (kanban), szablony (Projekt, Zakupy, Podróż, Tydzień). Kolor, ikona i widok zapisują się w nagłówku pliku, więc są takie same na każdym urządzeniu.
+- **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Listy inteligentne (Dziś, Nadchodzące, Kiedykolwiek, Zrobione) można włączyć w Ustawieniach. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
+- **Listy z kolorem i systemową ikoną**, jako lista albo tablica (kanban). Nowa lista powstaje w miejscu (jak nowe zadanie), nazwę zmienia się w miejscu (dwuklik w pasku bocznym, na iPhonie przytrzymanie), kolor i ikonę – dwuklikiem w ikonę listy (na iPhonie stuknięciem w ikonę w nagłówku). Kolor, ikona i widok zapisują się w nagłówku pliku.
+- **Przeciąganie jak w Trello:** karta jedzie za kursorem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, docelowa kolumna ma niebieską obwódkę, liczniki zmieniają się w trakcie, a przy krawędzi widok sam się przewija. Tak samo przenosi się sekcje (kolumny tablicy, nagłówki sekcji) i listy w pasku bocznym. Na iPhonie element podnosi przytrzymanie.
+- **Ostatnio usunięte:** usunięte zadanie (także z usuniętej listy) trafia do Inboxu jako anulowane (`- [-] … ❌ data`); można je przywrócić albo usunąć na zawsze, a całość opróżnić.
+- **Wykonane zadanie** zostaje na liście 10 s, potem powoli znika przez 4 s. Nowe zadanie jest przez chwilę podświetlone na żółto.
 - **Nowe zadanie:** tytuł, notatki, tagi, data z kalendarza i godzina w jednym okienku, wybór listy. Kilka linii wklejonych naraz = kilka zadań.
 - **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu.
 - **Przeciąganie zadań** także na listę w pasku bocznym (przeniesienie do innej listy) i na inny dzień w Nadchodzących.
@@ -36,7 +39,7 @@ Aplikacja na iPhone'a (natywna, z wyborem folderu z iCloud Drive) jest w przygot
 
 1. **Otwórz folder vaulta…** – wskaż folder z notatkami, np. `iCloud Drive › Obsidian › second-brain`.
 2. **Folder z listami** – wybierz `todo` (podpowiedź) albo inny. Gdy go nie ma, aplikacja go utworzy przy pierwszym zadaniu.
-3. Gotowe. Zmienisz to później w **Ustawienia → Vault**.
+3. Gotowe. Inny folder z listami wskażesz później w **Ustawienia → Folder z listami → Otwórz inny folder** (wybrany folder to od razu folder z listami).
 
 Bez własnego vaulta: **Wypróbuj na przykładowym vaulcie** (nic nie jest zapisywane).
 
@@ -64,7 +67,7 @@ Jeden plik `.md` = jedna lista. Nazwa pliku to tylko identyfikator, a nazwę lis
 praca.md
 ├── ---                        ← nagłówek YAML: wygląd listy
 │   ├── color: "#007aff"       ← kolor listy
-│   ├── icon: list             ← ikona: list albo emoji
+│   ├── icon: list             ← ikona: list, home, briefcase, cart, plane, target, book, heart, star, gift, bulb, flag
 │   └── view: board            ← tablica (bez tego klucza: zwykła lista)
 │   ---
 ├── # Praca                    ← nazwa listy
@@ -77,7 +80,9 @@ praca.md
     └── …
 ```
 
-Kolejność zadań i sekcji w pliku to kolejność w aplikacji: przeciągnięcie zadania przenosi jego linię (razem z notatkami) w pliku.
+Kolejność zadań i sekcji w pliku to kolejność w aplikacji: przeciągnięcie zadania przenosi jego linię (razem z notatkami), a przeciągnięcie sekcji – cały jej blok. Kolejność list w pasku bocznym zapamiętują ustawienia aplikacji (pliki zostają bez zmian).
+
+Usunięte zadania lądują w `inbox.md` jako anulowane, np. `- [-] Stare zadanie ❌ 2026-12-23` – w Obsidianie widać je jako anulowane, w aplikacji w „Ostatnio usuniętych”.
 
 ### Przykład
 
@@ -101,7 +106,8 @@ view: board
 
 | Zapis | Znaczenie |
 | --- | --- |
-| `- [ ]` / `- [x]` / `- [-]` / `- [/]` | do zrobienia / zrobione / anulowane / w toku |
+| `- [ ]` / `- [x]` / `- [-]` / `- [/]` | do zrobienia / zrobione / anulowane (Ostatnio usunięte) / w toku |
+| `❌ RRRR-MM-DD` | kiedy zadanie usunięto (anulowano) |
 | `⏳ RRRR-MM-DD` | kiedy się tym zająć |
 | `📅 RRRR-MM-DD` | termin |
 | `🛫 RRRR-MM-DD` | nie pokazuj przed |
@@ -126,8 +132,9 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `Spacja`, `⌘K` | wykonane |
 | `Delete` | usuń (z potwierdzeniem) |
 | `T`, `⇧T`, `0` | na dziś, na jutro, bez daty |
+| `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
-| `⌘1`…`⌘5` | Inbox, Dziś, Nadchodzące, Kiedykolwiek, Zrobione |
+| `⌘1`…`⌘5` | Inbox, Dziś, Nadchodzące, Kiedykolwiek, Zrobione (gdy włączone) |
 | `⌘,` | ustawienia |
 | `?` | lista skrótów |
 | `⌘⇧Spacja` | szybkie dodawanie z dowolnego miejsca (globalnie) |

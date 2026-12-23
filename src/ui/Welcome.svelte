@@ -37,7 +37,7 @@
           <div class="recent card">
             <span class="caps">Ostatnio otwierane</span>
             {#each store.settings.recent as r, i (i)}
-              <button class="item" onclick={async () => { if (await store.reopen(r)) store.welcomeDone = true; }}>{name(r)}<Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+              <button class="item" onclick={async () => { if (await store.reopen(r)) store.welcomeDone = true; }}>{name(r)}<Icon name="chevron" size={14} stroke="#c7c7cc" /></button>
             {/each}
           </div>
         {/if}
@@ -50,9 +50,9 @@
       <p class="muted">Vault <strong>{store.vault?.name}</strong>. W którym jego folderze trzymać listy zadań? Każdy plik .md tam to jedna lista.</p>
       <div class="recent card">
         {#each [...new Set(["todo", ...folders])] as f (f)}
-          <button class="item" onclick={() => done(f)}><span><strong>{f}</strong> <small class="muted">{folders.includes(f) ? "istniejący folder" : "utworzę nowy"}</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+          <button class="item" onclick={() => done(f)}><span><strong>{f}</strong> <small class="muted">{folders.includes(f) ? "istniejący folder" : "utworzę nowy"}</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" /></button>
         {/each}
-        <button class="item" onclick={() => done("")}><span><strong>Cały vault</strong> <small class="muted">każdy plik .md to lista</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" width={2.5} /></button>
+        <button class="item" onclick={() => done("")}><span><strong>Cały vault</strong> <small class="muted">każdy plik .md to lista</small></span><Icon name="chevron" size={14} stroke="#c7c7cc" /></button>
       </div>
     {/if}
   </div>

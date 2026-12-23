@@ -24,6 +24,8 @@
   const info = $derived(t.date ? dateInfo(t.date, store.day) : null);
   const list = $derived(showList ? store.listOf(t.path) : undefined);
   const selected = $derived(store.selected === t.id);
+  const fading = $derived(store.recentDone[t.id] === "fade");
+  const fresh = $derived(store.justAdded === t.id);
   const meta = $derived([info?.label, shortTime(t.time), t.tags.join(" "), list?.name].filter(Boolean).join(" · "));
 
   function startEdit() {
@@ -80,12 +82,12 @@
 </script>
 
 {#if dnd.slotBefore(t.id)}
-  <div class="slot" data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"></div>
+  <div class="slot" class:onboard={card} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
 {/if}
 <div class="wrap" class:card class:phone>
   {#if phone && !card}
     <div class="under" class:shown={revealed || swipe !== 0} aria-hidden={!revealed && swipe === 0}>
-      <span class="done-bg" style:opacity={swipe > 0 ? 1 : 0}><Icon name="check" size={20} width={2.6} /></span>
+      <span class="done-bg" style:opacity={swipe > 0 ? 1 : 0}><Icon name="check" size={20} /></span>
       <button class="del" data-nodrag onclick={() => { revealed = false; store.confirm = { kind: "task", id: t.id }; }}>Usuń</button>
     </div>
   {/if}
@@ -93,6 +95,8 @@
     class="task"
     class:row={!card}
     class:sel={selected}
+    class:fading
+    class:fresh
     data-tid={t.id}
     data-dragged={dnd.drag?.id === t.id}
     role="button"
@@ -106,8 +110,8 @@
     onclick={click}
     onkeydown={() => {}}
   >
-    <button class="check" class:done={t.done} aria-label={t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
-      {#if t.done}<svg width={phone ? 19 : 16} height={phone ? 19 : 16} viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
+    <button class="check" class:done={t.done && !t.deleted} class:gone={t.deleted} disabled={t.deleted} aria-label={t.deleted ? "Zadanie usunięte" : t.done ? "Przywróć zadanie" : "Oznacz jako wykonane"} onclick={(e) => { e.stopPropagation(); void store.toggle(t.id); }}>
+      {#if t.done && !t.deleted}<svg width={phone ? 19 : 16} height={phone ? 19 : 16} viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width={(16 * 1.5) / (phone ? 19 : 16)} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4l3.1 3.1 6.5-6.8" /></svg>{/if}
     </button>
     <div class="text">
       {#if editing}
@@ -126,9 +130,9 @@
       <span class="right">
         {#if t.tags.length}<span class="tag">{t.tags.join(" ")}</span>{/if}
         {#if list}<span class="faint">{list.name}</span>{/if}
-        {#if info}<span class="date" class:late={info.overdue && !t.done} class:today={info.isToday && !t.done}><Icon name="cal" size={13} width={2} />{info.label}</span>{/if}
-        {#if t.time}<span class="date"><Icon name="clock" size={13} width={2} />{shortTime(t.time)}</span>{/if}
-        {#if t.recurring}<Icon name="repeat" size={13} width={2} />{/if}
+        {#if info}<span class="date" class:late={info.overdue && !t.done} class:today={info.isToday && !t.done}><Icon name="cal" size={13} />{info.label}</span>{/if}
+        {#if t.time}<span class="date"><Icon name="clock" size={13} />{shortTime(t.time)}</span>{/if}
+        {#if t.recurring}<Icon name="repeat" size={13} />{/if}
       </span>
     {/if}
   </div>
@@ -136,6 +140,12 @@
 
 <style>
   .wrap { position: relative; }
+  /* Wykonane zostaje 10 s, potem gaśnie przez 4 s. */
+  .task { transition: opacity 4s linear, background 0.12s; }
+  .task.fading { opacity: 0; }
+  /* Nowe zadanie: krótko żółte tło. */
+  .task.fresh { background: #fff4c2 !important; }
+  .check.gone { border-style: dashed; cursor: default; }
   .wrap.phone:not(.card) { overflow: hidden; }
   .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }

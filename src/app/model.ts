@@ -4,13 +4,26 @@ import { readMeta, splitTags } from "../core/meta";
 
 /** Kolory i ikony list. */
 export const LIST_COLORS = ["#ff3b30", "#ff9500", "#ffcc00", "#34c759", "#5ac8fa", "#007aff", "#5856d6", "#ff2d55", "#af52de", "#a2845e", "#5f6670", "#d4a59a"];
-export const LIST_EMOJI = ["😀", "🏠", "💼", "🛒", "✈️", "🎯", "📚", "💪", "🚴", "🐶", "🎁", "💡"];
-export const TEMPLATES = [
-  { name: "Projekt", color: "#007aff", icon: "🎯", view: "board" as const, sections: ["Do zrobienia", "W toku", "Gotowe"] },
-  { name: "Zakupy", color: "#34c759", icon: "🛒", view: "list" as const, sections: ["Warzywa i owoce", "Nabiał", "Chemia"] },
-  { name: "Podróż", color: "#5ac8fa", icon: "✈️", view: "list" as const, sections: ["Przed wyjazdem", "Pakowanie", "Na miejscu"] },
-  { name: "Tydzień", color: "#ff9500", icon: "💡", view: "board" as const, sections: ["Poniedziałek", "Wtorek", "Środa", "Czwartek", "Piątek"] },
-];
+
+/** Systemowe ikony list (białe na kolorowym kółku). W pliku: `icon: home` itd. */
+export const LIST_ICON: Record<string, string> = {
+  list: "M10 7h8M10 12h8M10 17h8M6 7h.01M6 12h.01M6 17h.01",
+  home: "M4 11l8-6.5 8 6.5 M6 9.5V19h12V9.5 M10 19v-5h4v5",
+  briefcase: "M4 8h16v11H4z M9 8V5.5h6V8 M4 13h16",
+  cart: "M3.5 4.5h2.5l2 10.5h10l2-7.5H7 M9.5 19.5h.01 M17 19.5h.01",
+  plane: "M21 3L3 10.5l7 2.5 2.5 7z M10 13l5-5",
+  target: "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M12 12h.01",
+  book: "M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h10",
+  heart: "M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.6 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z",
+  star: "M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z",
+  gift: "M4 9h16v4H4z M5.5 13v7h13v-7 M12 9v11 M12 9C10 5 7 6 8 8.2 M12 9c2-4 5-3 4-.8",
+  bulb: "M9 18h6 M10 21h4 M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
+  flag: "M5 21V4 M5 4h11l-2 4 2 4H5",
+};
+export const LIST_ICON_NAMES: [string, string][] = [["list", "Lista"], ["home", "Dom"], ["briefcase", "Praca"], ["cart", "Zakupy"], ["plane", "Podróż"], ["target", "Cel"], ["book", "Nauka"], ["heart", "Zdrowie"], ["star", "Ulubione"], ["gift", "Prezenty"], ["bulb", "Pomysły"], ["flag", "Ważne"]];
+const EMOJI_ICON: Record<string, string> = { "🏠": "home", "💼": "briefcase", "🛒": "cart", "✈️": "plane", "🎯": "target", "📚": "book", "🎁": "gift", "💡": "bulb" };
+/** Klucz ikony; starsze listy z emoji dostają najbliższą ikonę systemową. */
+export const iconKey = (icon: string) => (LIST_ICON[icon] ? icon : (EMOJI_ICON[icon] ?? "list"));
 
 export type SmartId = "inbox" | "today" | "upcoming" | "anytime" | "done";
 export const SMART: { id: SmartId; label: string; color: string }[] = [
@@ -43,6 +56,8 @@ export interface UiTask {
   done: boolean;
   section: string;
   recurring: boolean;
+  /** W „Ostatnio usuniętych”: zadanie anulowane (- [-] … ❌ data). */
+  deleted: boolean;
 }
 
 export function buildLists(files: Record<string, string>, inboxPath: string): UiList[] {
@@ -86,6 +101,7 @@ export function buildTasks(files: Record<string, string>): UiTask[] {
         done: ref.task.done,
         section: ref.section,
         recurring: !!ref.task.recurrence,
+        deleted: ref.task.status === "-",
       });
     }
   }
@@ -146,8 +162,9 @@ export const fromTimeInput = (t: string) => (t ? t.replace(/^0(\d):/, "$1:") : "
 export const toStoredTime = (t: string) => (t ? t.padStart(5, "0") : undefined);
 export const shortTime = (t?: string) => (t ? t.replace(/^0(\d):/, "$1:") : "");
 
+/** Do wyszukiwania: bez wielkości liter i polskich znaków („sprawdzic” znajdzie „Sprawdzić”). */
 export function fold(text: string): string {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/ł/g, "l");
 }
 
 export function slug(name: string): string {

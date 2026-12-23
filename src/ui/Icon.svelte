@@ -1,7 +1,9 @@
 <script lang="ts">
   import { ICON, type IconName } from "./icons";
 
-  let { name, size = 16, stroke = "currentColor", fill = "none", width = 1.8 }: { name: IconName; size?: number; stroke?: string; fill?: string; width?: number } = $props();
+  // Ikony hairline: linia zawsze grubości 1 px, niezależnie od rozmiaru.
+  let { name, size = 16, stroke = "currentColor", fill = "none" }: { name: IconName; size?: number; stroke?: string; fill?: string } = $props();
+  const width = $derived(24 / size);
 </script>
 
 <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke={stroke} stroke-width={width} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

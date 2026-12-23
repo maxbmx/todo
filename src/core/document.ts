@@ -302,3 +302,31 @@ export function renameSection(content: string, from: string, to: string): string
 export function newFileContent(title: string): string {
   return `# ${title}\n\n`;
 }
+
+/**
+ * Ustawia sekcje (## …) w podanej kolejności; zadania jadą razem ze swoją sekcją.
+ * Część przed pierwszą sekcją (tytuł, zadania bez sekcji) zostaje na górze. Sekcje spoza listy idą na koniec.
+ */
+export function reorderSections(content: string, order: string[]): string {
+  const eol = eolOf(content);
+  const lines = splitLines(content);
+  const heads = sectionsOf(content);
+  if (heads.length < 2) return content;
+  const pre = lines.slice(0, heads[0]!.line);
+  const blocks = heads.map((h, i) => {
+    const block = lines.slice(h.line, heads[i + 1]?.line ?? lines.length);
+    while (block.length > 1 && (block[block.length - 1] ?? "").trim() === "") block.pop();
+    return { title: h.title, block };
+  });
+  const rank = (t: string) => {
+    const i = order.indexOf(t);
+    return i < 0 ? order.length + blocks.findIndex((b) => b.title === t) : i;
+  };
+  const sorted = [...blocks].sort((a, b) => rank(a.title) - rank(b.title));
+  if (sorted.every((b, i) => b === blocks[i])) return content;
+  while (pre.length && (pre[pre.length - 1] ?? "").trim() === "") pre.pop();
+  const out = [...pre];
+  for (const b of sorted) out.push("", ...b.block);
+  out.push("");
+  return out.join(eol);
+}

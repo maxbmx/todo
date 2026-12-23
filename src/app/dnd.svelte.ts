@@ -1,3 +1,4 @@
+import { flip } from "./reorder";
 import { store, type DropTarget } from "./store.svelte";
 
 /**
@@ -48,9 +49,10 @@ class Dnd {
     const p = this.pending;
     if (!p) return;
     if (!this.drag) document.body.style.cursor = "grabbing";
+    const first = !this.drag;
     this.drag = { id: p.id, x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
     this.last = { x, y };
-    this.target = this.hit(x, y);
+    this.retarget(this.hit(x, y), first);
     this.scroll();
   }
 
@@ -76,7 +78,7 @@ class Dnd {
       const vh = window.innerHeight;
       if (y < 70 && sc.scrollTop > 0) { sc.scrollTop -= 8; moved = true; }
       else if (y > vh - 70 && sc.scrollTop < sc.scrollHeight - sc.clientHeight) { sc.scrollTop += 8; moved = true; }
-      if (moved) this.target = this.hit(x, y);
+      if (moved) this.retarget(this.hit(x, y), false);
       this.auto = requestAnimationFrame(step);
     };
     this.auto = requestAnimationFrame(step);
@@ -120,22 +122,42 @@ class Dnd {
     document.body.style.cursor = "";
   }
 
-  /** Gdzie upuścić: przed którą kartą (po połowie jej wysokości), w której grupie albo na której liście. */
+  /** Nowe miejsce upuszczenia: karty płynnie robią miejsce (FLIP). */
+  private retarget(next: DropTarget, first: boolean): void {
+    const was = this.target;
+    if (!first && next.before === was.before && next.drop === was.drop && next.list === was.list) return;
+    if (first) this.target = next;
+    else flip("[data-tid]:not([data-slot])", "data-tid", this.drag?.id ?? null, () => (this.target = next));
+  }
+
+  /**
+   * Gdzie upuścić (jak w Trello): lista w pasku bocznym, a poza nią grupa pod wskaźnikiem.
+   * Na tablicy kolumnę wybiera położenie poziome – także pod kartami i w odstępach między kolumnami.
+   * Miejsce: przed pierwszą kartą, której środek jest poniżej wskaźnika.
+   */
   private hit(x: number, y: number): DropTarget {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
-    if (!el) return { before: null, drop: null, list: null };
-    const card = el.closest<HTMLElement>("[data-tid]");
-    const group = el.closest<HTMLElement>("[data-drop]");
-    const list = el.closest<HTMLElement>("[data-list]");
-    let before = card?.dataset.tid ?? null;
-    if (card && group && card.dataset.slot === undefined) {
-      const r = card.getBoundingClientRect();
-      if (y > r.top + r.height / 2) {
-        const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")];
-        before = cards[cards.indexOf(card) + 1]?.dataset.tid ?? null;
-      }
+    const list = el?.closest<HTMLElement>("[data-list]");
+    if (list) return { before: null, drop: null, list: list.dataset.list ?? null };
+    let group = el?.closest<HTMLElement>("[data-drop]") ?? null;
+    if (!group && document.querySelector(".board")) {
+      let best: HTMLElement | null = null;
+      let bd = Infinity;
+      document.querySelectorAll<HTMLElement>(".board [data-drop]").forEach((c) => {
+        const r = c.getBoundingClientRect();
+        if (y < r.top - 40) return;
+        const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+        if (d < bd) { bd = d; best = c; }
+      });
+      if (best && bd <= 24) group = best;
     }
-    return { before, drop: group?.dataset.drop ?? null, list: list?.dataset.list ?? null };
+    if (!group) return { before: null, drop: null, list: null };
+    const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
+    const next = cards.find((c) => {
+      const r = c.getBoundingClientRect();
+      return y < r.top + r.height / 2;
+    });
+    return { before: next?.dataset.tid ?? null, drop: group.dataset.drop ?? null, list: null };
   }
 
   /** Grupa jest celem (podświetlenie), gdy kursor jest nad nią i to nie jest pasek boczny. */
