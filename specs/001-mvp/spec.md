@@ -155,7 +155,7 @@ Użytkownik tworzy listy, nadaje im ikonę i kolor, dzieli na sekcje i ogląda j
 - **FR-015** Wyszukiwanie: okno ⌘K (Mac) / pole „Szukaj” (iPhone), bez wielkości liter i polskich znaków, tytuły, opisy, nazwy list; bez kosza.
 - **FR-016** Skróty Mac: ⌘N, ⌘⇧N, ⌘K, ⌘Z, ⌘⇧Z, ⌘\, ⌘,, ↑ ↓, ⌘↑ ⌘↓, Spacja, Enter, Delete, Esc, ?.
 - **FR-017** Ustawienia: folder z listami (z ostatnio otwieranymi) i motyw (system / jasny / ciemny, zapisany na urządzeniu).
-- **FR-018** Stany zadania, kursory i tokeny według `contracts/ui-states.md`; jasny i ciemny motyw.
+- **FR-018** Stany zadania, kursory i tokeny według `contracts/ui-states.md`; jasny i ciemny motyw. Żadnych efektów wizualnych (cień, poświata, gradient, animacja) spoza kontraktu – nowy efekt tylko po ustaleniu z właścicielem produktu i zapisaniu go w kontrakcie.
 - **FR-019** Błędy zapisu widoczne (pasek, ⚠, „Spróbuj ponownie”); niedostępny folder nigdy nie jest traktowany jako pusty.
 - **FR-020** Zmiany plików z zewnątrz pojawiają się w aplikacji; zmiany równoczesne są łączone.
 

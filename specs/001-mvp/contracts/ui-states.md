@@ -6,6 +6,7 @@ Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąga
 
 - Wiersz i karta zachowują się tak samo: te same stany, to samo tło.
 - Jedyny efekt spoza standardowych wzorców to lekki obrót uniesionej karty.
+- Efekty wizualne (cień, poświata, gradient, rozmycie, animacja, kolorowe tło, nowy wygląd elementu) tylko wtedy, gdy są zapisane w tym kontrakcie. Nowy efekt wolno dodać wyłącznie po wspólnym ustaleniu z właścicielem produktu i najpierw zapisać tutaj, nigdy arbitralnie przy okazji innej zmiany.
 - Kolor nigdy nie występuje sam: każdy stan ma też kształt lub znak.
 - Wartości tylko z tokenów (`src/ui/styles.css`); „Ogranicz ruch” = czasy animacji 0.
 
