@@ -230,4 +230,6 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
   button:not(:disabled):active { opacity: 0.55; transition: opacity 0s; }
   button { transition: opacity 0.2s; touch-action: manipulation; }
   .seg > button { min-height: 32px; }
+  /* przytrzymanie przycisku nie zaznacza jego tekstu ani nie otwiera menu systemowego */
+  button, .phonebar, .foot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }

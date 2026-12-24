@@ -67,7 +67,8 @@
   .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--muted); }
   @media (hover: hover) { .sbt:hover { background: rgba(120, 120, 128, 0.12); } }
   kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: var(--fill); color: var(--muted); opacity: 0; transition: opacity 0.12s; }
-  .nav:hover kbd, .nav:focus-visible kbd { opacity: 1; }
+  .nav:focus-visible kbd { opacity: 1; }
+  @media (hover: hover) { .nav:hover kbd { opacity: 1; } }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; }
   @media (hover: hover) { .nav:hover { background: rgba(120, 120, 128, 0.1); } }
   .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }
