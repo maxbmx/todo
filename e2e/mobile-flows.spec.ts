@@ -422,3 +422,17 @@ test("niefunkcjonalny: 300 losowych gestów bez błędów i bez zawieszonych sta
   }));
   expect(stuck).toEqual({ dragged: 0, slots: 0, half: 0 });
 });
+
+test("dźwięki: oderwanie i odłożenie przy sortowaniu, dźwięk wykonania", async ({ page }) => {
+  await open(page, /Dom/);
+  const sounds = () => page.evaluate(() => (globalThis as unknown as { __sounds?: string[] }).__sounds ?? []);
+  await task(page, "Kupić ręcznik papierowy").locator(".check").click();
+  await expect.poll(sounds).toContain("done");
+  const src = (await task(page, "Wymienić żarówkę").boundingBox())!;
+  const dst = (await task(page, "Posprzątać kuchnię").boundingBox())!;
+  await page.mouse.move(src.x + 80, src.y + src.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(src.x + 80, dst.y + 4, { steps: 10 });
+  await page.mouse.up();
+  await expect.poll(sounds).toEqual(expect.arrayContaining(["done", "lift", "drop"]));
+});

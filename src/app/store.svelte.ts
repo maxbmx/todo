@@ -1,4 +1,5 @@
 import { flushSync } from "svelte";
+import { doneSound } from "./sound";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
   addSection as addSectionMd, deleteTask as deleteTaskMd, insertTask, moveTaskBefore, newFileContent, purgeTrash as purgeTrashMd, removeSection as removeSectionMd,
@@ -559,6 +560,7 @@ class Store {
     const willBeDone = !t.done;
     await this.commit({ [t.path]: content });
     if (willBeDone) {
+      doneSound();
       this.flash("Wykonane");
       const nid = this.tasks.find((x) => x.path === t.path && x.done && x.ref.task.text === t.ref.task.text)?.id;
       if (!nid) return;

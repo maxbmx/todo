@@ -1,5 +1,6 @@
 import { tick } from "svelte";
 import { flip } from "./reorder";
+import { dropSound, liftSound, unlockSound } from "./sound";
 import { store, type DropTarget } from "./store.svelte";
 
 /**
@@ -42,6 +43,7 @@ class Dnd {
   /** hold: start dopiero po przytrzymaniu także myszą (wiersz na telefonie, gdzie ruch w bok to przesunięcie). */
   down(id: string, e: PointerEvent, hold = false): void {
     if (e.button) return;
+    unlockSound();
     const el = e.target as HTMLElement;
     if (el.closest("input, textarea, .check, [data-nodrag]")) return;
     const card = e.currentTarget as HTMLElement;
@@ -64,7 +66,10 @@ class Dnd {
   private lift(x: number, y: number): void {
     const p = this.pending;
     if (!p) return;
-    if (!this.drag) document.body.style.cursor = "grabbing";
+    if (!this.drag) {
+      document.body.style.cursor = "grabbing";
+      liftSound();
+    }
     const first = !this.drag;
     this.drag = { id: p.id, x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
     this.last = { x, y };
@@ -134,6 +139,7 @@ class Dnd {
     this.drag = null;
     this.target = { before: null, drop: null, list: null };
     // Plik zmienia się od razu, zapis na dysk trwa w tle – lądowanie startuje bez czekania na zapis.
+    if (target.drop || target.list) dropSound();
     const saving = store.move(d.id, target);
     if (slot) await land(slot, from, target.drop, title);
     if (before) shift(before);

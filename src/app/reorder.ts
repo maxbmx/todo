@@ -1,3 +1,4 @@
+import { dropSound, liftSound, unlockSound } from "./sound";
 /**
  * Zmiana kolejności przeciąganiem: przeciągany element jedzie za wskaźnikiem,
  * a pozostałe płynnie się rozsuwają (animacja FLIP). Używane dla list w pasku bocznym,
@@ -72,6 +73,7 @@ export const wasDragged = () => justDragged;
 
 export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   if (e.button) return;
+  unlockSound();
   const X = o.axis === "x";
   const r = o.el.getBoundingClientRect();
   const d = { sx: e.clientX, sy: e.clientY, off: X ? e.clientX - r.left : e.clientY - r.top, started: false, armed: !o.hold, last: 0, order: null as string[] | null };
@@ -80,12 +82,18 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     ? window.setTimeout(() => {
         d.armed = true;
         navigator.vibrate?.(10);
+        liftSound();
         o.onLift?.();
       }, o.hold)
     : 0;
+  let cancelled = false;
   const noScroll = (ev: TouchEvent) => {
     if (d.armed && ev.cancelable) ev.preventDefault();
+    // iOS Safari: po przytrzymaniu przychodzi pointercancel – dalej prowadzi dotyk.
+    const t = ev.touches[0];
+    if (cancelled && t) move({ clientX: t.clientX, clientY: t.clientY, preventDefault() {} } as PointerEvent);
   };
+  const touchEnd = () => { if (cancelled) end(new Event("pointerup")); };
   const items = () => [...document.querySelectorAll<HTMLElement>(o.selector)].map((el) => ({ el, k: el.getAttribute(o.attr) ?? "" }));
 
   const move = (ev: PointerEvent) => {
@@ -96,6 +104,7 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     if (!d.started) {
       if (!o.hold && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 6) return;
       d.started = true;
+      if (!o.hold) liftSound();
       (document.activeElement as HTMLElement | null)?.blur?.();
       document.body.style.cursor = "grabbing";
     }
@@ -134,7 +143,13 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   };
 
   function end(ev: PointerEvent | Event | null) {
+    if (ev?.type === "pointercancel" && o.hold && d.armed && !cancelled) {
+      cancelled = true;
+      return;
+    }
     clearTimeout(timer);
+    window.removeEventListener("touchend", touchEnd);
+    window.removeEventListener("touchcancel", touchEnd);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", end);
     window.removeEventListener("pointercancel", end);
@@ -154,10 +169,15 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     setTimeout(() => (justDragged = false), 0);
     const order = d.order;
     o.apply(null, 0);
-    if (ev?.type !== "pointercancel" && order) o.commit(order);
+    if (ev?.type !== "pointercancel" && order) {
+      dropSound();
+      o.commit(order);
+    }
   }
 
   window.addEventListener("touchmove", noScroll, { passive: false });
+  window.addEventListener("touchend", touchEnd);
+  window.addEventListener("touchcancel", touchEnd);
   window.addEventListener("pointermove", move, { passive: false });
   window.addEventListener("pointerup", end);
   window.addEventListener("pointercancel", end);
