@@ -16,7 +16,6 @@
   const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
   const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
-  const compact = $derived(!!store.selected && !phone);
   const title = $derived(list?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
   const empty = $derived(
     !groups.some((g) => g.items.length) && !board

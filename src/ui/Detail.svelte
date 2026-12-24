@@ -111,6 +111,10 @@
 
 <style>
   .aside { position: relative; z-index: 1; flex: 0 0 330px; min-width: 0; border-left: 0.5px solid var(--sep); padding: 40px 20px 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); overflow-y: auto; }
+  /* Wąskie okno: szczegóły nachodzą na listę zamiast ją ściskać (lista zachowuje swoją szerokość). */
+  @media (max-width: 1000px) {
+    .aside { position: absolute; top: 0; right: 0; bottom: 0; width: 330px; z-index: 12; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.14); }
+  }
   .sheet { top: 60px; display: flex; flex-direction: column; gap: 14px; }
   .top { display: flex; justify-content: space-between; align-items: center; }
   .box { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 0.5px solid var(--sep); }
