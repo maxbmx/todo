@@ -4,7 +4,7 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 
 ## 1. Jednostkowe (Vitest, `tests/`)
 
-Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
+Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), rozpoznawanie notatek (`notes.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
 
 ## 2. Funkcjonalne (Playwright, `e2e/`)
 

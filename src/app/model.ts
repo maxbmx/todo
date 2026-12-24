@@ -75,9 +75,34 @@ export interface UiTask {
 /** Pliki w folderze, które nie są listami. */
 export const isListFile = (path: string) => !/(^|\/)index\.md$/i.test(path);
 
+const TASK_LINE = /^\s*[-*+]\s+\[.\]/m;
+
+/**
+ * Notatka: plik bez żadnego pola wyboru, który nie jest oznaczony jako lista (frontmatter listy:
+ * `color`, `icon`, `view`, `show_completed`, `deleted` – listy tworzone w aplikacji mają kolor).
+ * Notatka staje się listą, gdy pojawi się w niej pierwsze zadanie; wyczyszczona zostaje notatką.
+ */
+export function isNote(content: string): boolean {
+  if (TASK_LINE.test(content)) return false;
+  const m = readMeta(content);
+  return !(m.color || m.icon || m.view || m.showCompleted || m.deleted);
+}
+
+export interface UiNote {
+  path: string;
+  name: string;
+}
+
+export function buildNotes(files: Record<string, string>, inboxPath: string): UiNote[] {
+  return Object.keys(files)
+    .filter((p) => isListFile(p) && p !== inboxPath && isNote(files[p] ?? ""))
+    .map((path) => ({ path, name: titleOf({ path, content: files[path] ?? "" }) }))
+    .sort((a, b) => a.name.localeCompare(b.name, "pl"));
+}
+
 export function buildLists(files: Record<string, string>, inboxPath: string): UiList[] {
   return Object.keys(files)
-    .filter(isListFile)
+    .filter((p) => isListFile(p) && (p === inboxPath || !isNote(files[p] ?? "")))
     .map((path) => {
       const content = files[path] ?? "";
       const meta = readMeta(content);

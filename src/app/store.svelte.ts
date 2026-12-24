@@ -11,7 +11,7 @@ import { parseTask, type Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
-import { buildLists, buildTasks, fold, isListFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
+import { buildLists, buildNotes, buildTasks, fold, isListFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
 
 /** Po tylu dniach usunięte zadania znikają z plików. */
 const TRASH_DAYS = 30;
@@ -128,6 +128,9 @@ class Store {
   tasks = $derived<UiTask[]>(this.allTasks.filter((t) => !t.deleted));
   trash = $derived<UiTask[]>(this.allTasks.filter((t) => t.deleted));
   current = $derived(this.lists.find((l) => l.path === this.view) ?? null);
+  /** Notatki: pliki .md bez pól wyboru – otwierają się jako notatka, nie lista. */
+  notes = $derived(buildNotes(this.files, this.inboxPath));
+  currentNote = $derived(this.notes.find((n) => n.path === this.view) ?? null);
   isList = $derived(!!this.current || this.view === "inbox");
   currentPath = $derived(this.view === "inbox" ? this.inboxPath : (this.current?.path ?? null));
   board = $derived(!!this.currentList()?.view && this.currentList()?.view === "board");
@@ -468,6 +471,26 @@ class Store {
     this.inline = null;
     this.revealDone = false;
     this.phoneScreen = "list";
+  }
+
+  /** Notatka: frontmatter i tytuł (# …) zostają w pliku, a widok pokazuje i edytuje tylko treść pod nimi. */
+  private noteParts(path: string): { head: string; body: string } {
+    const content = this.files[path] ?? "";
+    const m = content.match(/^(---\r?\n[\s\S]*?\r?\n---\r?\n?)?(#[ \t][^\n]*\n(?:[ \t]*\r?\n)?)?/);
+    const head = m?.[0] ?? "";
+    return { head, body: content.slice(head.length) };
+  }
+
+  noteBody(path: string): string {
+    return this.noteParts(path).body;
+  }
+
+  /** Zapis notatki od razu; pisanie łączy się w jeden krok ⌘Z. */
+  async saveNote(path: string, body: string): Promise<void> {
+    const { head } = this.noteParts(path);
+    const content = head + body;
+    if (content === (this.files[path] ?? "")) return;
+    await this.commit({ [path]: content }, { typingKey: `note|${path}` });
   }
 
   /** Wyniki okna wyszukiwania: tytuł, notatki i nazwa listy, bez polskich znaków i wielkości liter. */

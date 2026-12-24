@@ -157,6 +157,7 @@ Użytkownik tworzy listy, nadaje im ikonę i kolor, dzieli na sekcje i ogląda j
 - **FR-017** Ustawienia: folder z listami (z ostatnio otwieranymi) i motyw (system / jasny / ciemny, zapisany na urządzeniu).
 - **FR-018** Stany zadania, kursory i tokeny według `contracts/ui-states.md`; jasny i ciemny motyw. Żadnych efektów wizualnych (cień, poświata, gradient, animacja) spoza kontraktu – nowy efekt tylko po ustaleniu z właścicielem produktu i zapisaniu go w kontrakcie.
 - **FR-019** Błędy zapisu widoczne (pasek, ⚠, „Spróbuj ponownie”); niedostępny folder nigdy nie jest traktowany jako pusty.
+- **FR-021** Notatki: plik `.md` w folderze bez żadnego pola wyboru i bez oznaczenia listy we frontmatterze (`color`, `icon`, `view`, `show_completed`, `deleted`) otwiera się jako notatka, nie lista – w pasku bocznym / na ekranie „Listy” pod listami, z ikoną dokumentu. Widok notatki: tytuł (`# …` albo nazwa pliku) i treść w Markdown; kliknięcie / stuknięcie – edycja w miejscu, zapis od razu, frontmatter i tytuł zostają w pliku. Pierwsze zadanie w pliku robi z niego listę; wyczyszczona notatka zostaje notatką. Inbox nigdy nie jest notatką.
 - **FR-020** Zmiany plików z zewnątrz pojawiają się w aplikacji; zmiany równoczesne są łączone.
 
 ### Key Entities

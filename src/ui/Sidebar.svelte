@@ -45,6 +45,15 @@
     <ListRow {l} />
   {/each}
   {#if store.newList}<NewListRow />{/if}
+  {#if store.notes.length}
+    <div class="gap" aria-hidden="true"></div>
+    {#each store.notes as n (n.path)}
+      <button class="nav" class:active={store.view === n.path} onclick={() => store.go(n.path)}>
+        <Icon name="note" size={20} stroke="var(--muted)" />
+        <span class="grow ellipsis">{n.name}</span>
+      </button>
+    {/each}
+  {/if}
   <div class="grow"></div>
   {#if store.trash.length || store.view === "trash"}
     <button class="nav" class:active={store.view === "trash"} onclick={() => store.go("trash")}>

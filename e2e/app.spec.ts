@@ -421,3 +421,20 @@ test("przeciąganie sekcji nie rusza zadań bez sekcji (w trakcie i po upuszczen
   await expect(page.locator(".group h2 input").first()).toHaveValue("W toku");
   await page.reload();
 });
+
+test("notatka: plik bez pól wyboru otwiera się jako notatka, edycja w miejscu zapisuje od razu", async ({ page }) => {
+  await start(page);
+  await openList(page, /Pomysły/);
+  await expect(page.getByRole("heading", { name: "Pomysły" })).toBeVisible();
+  await expect(page.locator(".task")).toHaveCount(0);
+  const body = page.getByRole("button", { name: /Treść notatki/ });
+  await expect(body.locator("strong")).toHaveText("wycieczka");
+  await body.click();
+  const area = page.getByRole("textbox", { name: "Treść notatki" });
+  await area.press("End");
+  await area.pressSequentially("\nNowa linia");
+  await area.blur();
+  await expect(page.getByRole("button", { name: /Treść notatki/ })).toContainText("Nowa linia");
+  if (!isPhone(page)) await expect(page.getByRole("button", { name: "Dodaj nowe zadanie" })).toHaveCount(0);
+  else await expect(page.getByRole("button", { name: "Nowe zadanie", exact: true })).toHaveCount(0);
+});

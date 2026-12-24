@@ -6,6 +6,7 @@
   import Groups from "./Groups.svelte";
   import Icon from "./Icon.svelte";
   import LookPicker from "./LookPicker.svelte";
+  import NoteView from "./NoteView.svelte";
 
   /** Środek okna: nagłówek listy, nowe zadanie, lista albo tablica. Ten sam komponent na Macu i iPhonie. */
   let { phone = false }: { phone?: boolean } = $props();
@@ -16,7 +17,8 @@
   const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
   const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
-  const title = $derived(list?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
+  const note = $derived(store.currentNote);
+  const title = $derived(list?.name ?? note?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
   const empty = $derived(
     !groups.some((g) => g.items.length) && !board
       ? ({ trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
@@ -97,6 +99,8 @@
         <Icon name="trash" size={32} stroke="var(--muted)" />
       {:else if list}
         <Icon name="inbox" size={32} stroke="var(--accent)" />
+      {:else if note}
+        <Icon name="note" size={32} stroke="var(--muted)" />
       {:else}
         <Icon name="search" size={32} stroke="var(--muted)" />
       {/if}
@@ -134,7 +138,9 @@
     <label class="psearch"><Icon name="search" size={16} /><input aria-label="Szukaj zadań" placeholder="Szukaj zadań" autocomplete="off" value={store.query} oninput={(e) => store.search((e.target as HTMLInputElement).value)} /></label>
   {/if}
 
-  {#if board}
+  {#if note}
+    <NoteView path={note.path} {phone} />
+  {:else if board}
     <Board {groups} {phone} />
   {:else}
     <Groups {groups} {phone} />
