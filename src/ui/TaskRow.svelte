@@ -2,8 +2,18 @@
   // Czy palec / przycisk myszy jest wciśnięty – zamknięcie edycji w miejscu czeka na jego puszczenie,
   // żeby wiersz pod palcem nie przesunął się przed kliknięciem (stuknięcie w inne zadanie edytuje właśnie je).
   let pointerIsDown = false;
+  /** Jak w iOS: odsłonięte akcje ma najwyżej jeden wiersz; stuknięcie gdziekolwiek indziej je chowa. */
+  let closeRevealed: (() => void) | null = null;
+  let revealedEl: HTMLElement | null = null;
   if (typeof window !== "undefined") {
-    window.addEventListener("pointerdown", () => (pointerIsDown = true), true);
+    window.addEventListener("pointerdown", (e) => {
+      pointerIsDown = true;
+      if (closeRevealed && revealedEl && !revealedEl.contains(e.target as Node)) {
+        closeRevealed();
+        closeRevealed = null;
+        revealedEl = null;
+      }
+    }, true);
     const up = () => (pointerIsDown = false);
     window.addEventListener("pointerup", up, true);
     window.addEventListener("pointercancel", up, true);
@@ -79,6 +89,9 @@
     if (save && v && v !== t.title) await store.update(t.id, { title: v });
   }
   function startInline() {
+    swipe = 0;
+    revealed = null;
+    pressed = null;
     draft = t.title;
     notesDraft = t.notes ?? "";
     inline = true;
@@ -150,18 +163,26 @@
   }
   function move(e: PointerEvent) {
     if (!phone || card || inline || dnd.drag || pressed !== e.pointerId) return;
+    if (e.pointerType !== "touch" && e.buttons === 0) return; // przycisk myszy już puszczony
     const dx = e.clientX - sx;
     if (!swiping && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - sy)) {
       swiping = true;
+      swipeDone = false;
       (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      // Puszczenie poza wierszem (albo utrata przechwycenia) też kończy przesunięcie – wiersz nigdy nie zostaje w pół drogi.
+      const end = () => void up();
+      window.addEventListener("pointerup", end, { once: true });
+      window.addEventListener("pointercancel", end, { once: true });
     }
     const w = wrapEl?.offsetWidth ?? 360;
     const base = revealed === "left" ? -ACTION_W : revealed === "right" ? ACTION_W : 0;
     if (swiping) swipe = Math.max(-w * 0.9, Math.min(w * 0.9, dx + base)) || 0.001;
   }
+  let swipeDone = false;
   async function up() {
     pressed = null;
-    if (!swiping) return;
+    if (!swiping || swipeDone) return;
+    swipeDone = true;
     const dx = swipe;
     const w = wrapEl?.offsetWidth ?? 360;
     swipe = 0;
@@ -172,6 +193,11 @@
     if (dx < -w / 2) return void (store.confirm = { kind: "task", id: t.id });
     if (dx > 50) revealed = "right";
     else if (dx < -50) revealed = "left";
+    if (revealed) {
+      if (closeRevealed && revealedEl !== wrapEl) closeRevealed();
+      closeRevealed = () => (revealed = null);
+      revealedEl = wrapEl;
+    }
   }
   const offset = $derived(swipe || (revealed === "left" ? -ACTION_W : revealed === "right" ? ACTION_W : 0));
   function key(e: KeyboardEvent) {

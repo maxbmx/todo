@@ -351,3 +351,12 @@ test("pola tekstowe na telefonie mają co najmniej 16 px (bez powiększania w iO
   const sizes = await page.locator("input, textarea").evaluateAll((els) => els.filter((e) => (e as HTMLElement).offsetParent).map((e) => parseFloat(getComputedStyle(e).fontSize)));
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
 });
+
+test("akcje przesunięcia ma najwyżej jeden wiersz; stuknięcie obok je chowa", async ({ page }) => {
+  await open(page, /Dom/);
+  await swipe(page, "Posprzątać kuchnię", -150);
+  await swipe(page, "Wymienić żarówkę", -150);
+  await expect(page.getByRole("button", { name: "Usuń", exact: true })).toHaveCount(1);
+  await page.mouse.click(200, 700);
+  await expect(page.getByRole("button", { name: "Usuń", exact: true })).toHaveCount(0);
+});

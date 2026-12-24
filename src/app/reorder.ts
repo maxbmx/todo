@@ -84,7 +84,7 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
       }, o.hold)
     : 0;
   const noScroll = (ev: TouchEvent) => {
-    if (d.armed) ev.preventDefault();
+    if (d.armed && ev.cancelable) ev.preventDefault();
   };
   const items = () => [...document.querySelectorAll<HTMLElement>(o.selector)].map((el) => ({ el, k: el.getAttribute(o.attr) ?? "" }));
 

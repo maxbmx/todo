@@ -26,7 +26,7 @@ class Dnd {
       // Gdy karta jest podniesiona palcem, przeglądarka nie może przewijać strony.
       document.addEventListener("touchmove", (e) => {
         if (!(this.drag || this.pending?.armed)) return;
-        e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         // iOS Safari potrafi przerwać zdarzenia wskaźnika (pointercancel) po przytrzymaniu – dotyk prowadzi przeciąganie dalej.
         const t = e.touches[0];
         if (t && this.pending?.touch) this.move({ clientX: t.clientX, clientY: t.clientY, preventDefault() {} } as PointerEvent);
