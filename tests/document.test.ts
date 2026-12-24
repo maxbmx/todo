@@ -4,7 +4,7 @@ import { parseTask, serializeTask } from "../src/core/task";
 
 const t = (text: string) => ({ indent: "", done: false, text });
 
-describe("format – przypadki brzegowe", () => {
+describe("GEN-08 format – przypadki brzegowe", () => {
   it("zachowuje znacznik, status, identyfikator bloku i anulowanie", () => {
     for (const line of [
       "* [ ] Gwiazdka",
@@ -43,7 +43,7 @@ describe("format – przypadki brzegowe", () => {
   });
 });
 
-describe("sekcje", () => {
+describe("SEC-01 SEC-02 sekcje", () => {
   const content = "# Praca\n\n- [ ] Bez sekcji\n\n## Sprzedaż\n- [ ] Oferta\n\n## Wdrożenia\n- [ ] Deploy\n";
   it("przypisuje zadania do sekcji", () => {
     expect(tasksIn({ path: "a.md", content }).map((r) => [r.task.text, r.section])).toEqual([
@@ -79,7 +79,7 @@ describe("sekcje", () => {
   });
 });
 
-describe("przestawianie, tytuł i usuwanie sekcji", () => {
+describe("SEC-03 TASK-07 przestawianie, tytuł i usuwanie sekcji", () => {
   const content = "# A\n- [ ] Jeden\n- [ ] Dwa\n  - [ ] Pod dwa\n- [ ] Trzy\n\n## S\n- [ ] Cztery\n";
   const refs = tasksIn({ path: "a.md", content });
   const by = (t: string) => refs.find((r) => r.task.text === t)!;
@@ -98,7 +98,7 @@ describe("przestawianie, tytuł i usuwanie sekcji", () => {
   });
 });
 
-describe("notatki pod zadaniem", () => {
+describe("TASK-01 notatki pod zadaniem", () => {
   const content = "# A\n- [ ] Zadanie\n  pierwsza linia\n  druga linia\n  - [ ] Podzadanie\n- [ ] Inne\n";
   it("odczyt notatek, podzadanie nie jest notatką", () => {
     const refs = tasksIn({ path: "a.md", content });
@@ -118,7 +118,7 @@ describe("notatki pod zadaniem", () => {
   });
 });
 
-describe("reorderSections", () => {
+describe("SEC-04 GEN-08 reorderSections", () => {
   it("przestawia sekcje razem z zadaniami i zostawia część bez sekcji na górze", async () => {
     const { reorderSections } = await import("../src/core/document");
     const md = "# Praca\n\n- [ ] Luźne\n\n## A\n- [ ] a1\n  notatka\n\n## B\n- [ ] b1\n\n## C\n- [ ] c1\n";
@@ -132,7 +132,7 @@ describe("reorderSections", () => {
   });
 });
 
-describe("kosz: czyszczenie po 30 dniach", () => {
+describe("UNDO-06 kosz: czyszczenie po 30 dniach", () => {
   it("usuwa tylko zadania usunięte co najmniej 30 dni temu", async () => {
     const { purgeTrash } = await import("../src/core/document");
     const src = "# Dom\n\n- [-] Stare ❌ 2026-11-20\n    notatka\n- [-] Świeże ❌ 2026-11-25\n- [-] Bez daty\n- [ ] Zwykłe\n";
@@ -146,7 +146,7 @@ describe("kosz: czyszczenie po 30 dniach", () => {
   });
 });
 
-describe("round-trip pól, których MVP nie pokazuje", () => {
+describe("TASK-01 GEN-08 round-trip pól, których MVP nie pokazuje", () => {
   it("odhaczenie zachowuje datę, tag, powtarzanie i przypomnienie", async () => {
     const { toggleTask } = await import("../src/core/document");
     const src = "# Dom\n\n- [ ] Podlać kwiaty #dom 🔁 every week ⏰ 09:00 📅 2026-12-20\n";

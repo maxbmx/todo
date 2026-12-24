@@ -90,7 +90,7 @@
   .lead { margin: 4px; font-size: 17px; line-height: 24px; }
   .rec { min-height: 56px; }
   .mark { color: var(--blue); font-weight: 600; }
-  .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; }
+  .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: var(--on-accent); font-weight: 600; }
   .theme > button { font-size: 13px; }
   .create { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }

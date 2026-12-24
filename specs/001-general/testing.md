@@ -1,0 +1,52 @@
+# Testy
+
+Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Przed wypchnięciem: `npm run verify`:
+
+1. `svelte-check` – typy,
+2. `vitest` – testy jednostkowe, w tym `tests/tokens.test.ts` (tokeny i skale, [design/tokens.md](./design/tokens.md)),
+3. `node scripts/coverage.mjs` – każde wymaganie (`GEN-01`, `TASK-05`…) ma test albo wpis „Bez testu automatycznego” w `tests.md` swojego obszaru,
+4. `playwright` – e2e na Macu (Chrome) i iPhonie (Chrome); CI dodatkowo Safari (WebKit).
+
+## Pliki testów
+
+| Obszar | e2e | Jednostkowe |
+| --- | --- | --- |
+| 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound` |
+| 002 Zadania | `e2e/tasks.spec.ts` | `task`, `markdown` |
+| 003 Listy | `e2e/lists.spec.ts` | `meta`, `index-file` |
+| 004 Sekcje | `e2e/sections.spec.ts` | `document` |
+| 005 Przeciąganie | `e2e/dnd.spec.ts` | `arrange` |
+| 006 Kosz i cofanie | `e2e/trash-undo.spec.ts` | `document`, `task` |
+| 007 Wyszukiwanie | `e2e/search.spec.ts` | `merge` |
+| 008 Notatki | `e2e/notes.spec.ts` | `notes` |
+| 009 Ustawienia | `e2e/settings.spec.ts` | – |
+
+Wspólne funkcje e2e: `e2e/helpers.ts`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
+
+## Nazwy testów
+
+`<ID wymagań> [Mac|iPhone]: <co sprawdza>`, np. `DND-05 iPhone: przeciąganie palcem przetrwa pointercancel`. Test zgłoszonego błędu: `<ID> regresja: …`.
+
+## 1. Jednostkowe (Vitest, `tests/`)
+
+Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), rozpoznawanie notatek (`notes.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
+
+## 2. Funkcjonalne (Playwright, `e2e/`)
+
+Każdy scenariusz akceptacyjny ze `spec.md` na Macu (Chrome) i iPhonie (Chrome, w CI także Safari): dodawanie, odhaczanie, przeciąganie zadań / sekcji / list, przesunięcia, edycja w miejscu, szczegóły i „Przenieś do…”, kosz, wyszukiwanie, ustawienia, motyw. Sprawdzany jest stan w trakcie interakcji (nie tylko wynik) i elementy obok (zadania bez sekcji, Inbox, inne wiersze).
+
+## 3. Niefunkcjonalne
+
+| Obszar | Kryterium | Test |
+| --- | --- | --- |
+| Wydajność | operacja na liście 1 000 zadań < 50 ms | `perf.test.ts` |
+| Odporność | 300 losowych gestów: brak błędów strony, brak zawieszonych stanów (przeciąganie, przesunięcie) | „niefunkcjonalny: 300 losowych gestów…” |
+| Dotyk / iOS | pola ≥ 16 px, brak menu systemowego przy przytrzymaniu, przeciąganie po `pointercancel` | testy wyżej |
+| Dostępność | etykiety przycisków i pól, fokus klawiatury, VoiceOver czyta tytuł, status, sekcję | e2e używają ról i etykiet |
+| Bezpieczeństwo | HTML w opisie nie jest wykonywany, linki tylko http(s)/mailto | `markdown.test.ts`, e2e Markdown |
+| Dane | niedostępny folder ≠ pusty, scalanie zmian z zewnątrz, nic nie ginie | `merge.test.ts`, `document.test.ts` |
+| Ruch | „Ogranicz ruch” wyłącza animacje | styl globalny, przegląd zrzutów |
+
+## 4. Regresyjne
+
+Rejestr: [regressions.md](./regressions.md).

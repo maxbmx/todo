@@ -101,7 +101,7 @@ async function check(page: Page, label: string, problems: string[], projectName:
   for (const p of await audit(page)) problems.push(`[${label}] ${p}`);
 }
 
-test("przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
+test("GEN-06 iPhone: przegląd wszystkich ekranów na telefonie", async ({ page }, info) => {
   test.skip(!isPhone(page), "tylko telefon");
   test.setTimeout(120_000);
   step = 0;

@@ -1,0 +1,20 @@
+# Testy – Przeciąganie
+
+Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --write`); `npm run verify` sprawdza, że jest aktualna.
+
+<!-- coverage:start -->
+| Wymaganie | Testy |
+| --- | --- |
+| DND-01 | `e2e/dnd.spec.ts`: DND-01: przeciąganie karty między kolumnami<br>`e2e/dnd.spec.ts`: DND-01 iPhone: lista: przytrzymanie i przeciągnięcie zmienia kolejność zadań<br>`e2e/dnd.spec.ts`: DND-01 iPhone: lista: palcem przytrzymanie podnosi zadanie, potem przeciąganie<br>`e2e/lists.spec.ts`: LIST-06 DND-01 SEC-05 iPhone: tablica: przełączenie, dodanie w kolumnie, przeciągnięcie karty |
+| DND-02 | `e2e/dnd.spec.ts`: DND-02 SEC-04: tablica: kolumnę przenosi się za nagłówek<br>`e2e/dnd.spec.ts`: DND-02 SEC-05 regresja: przeciąganie sekcji nie rusza zadań bez sekcji (w trakcie i po upuszczeniu)<br>`tests/arrange.test.ts`: DND-02 arrangeBy – kolejność w trakcie przeciągania (regresja) |
+| DND-03 | `e2e/lists.spec.ts`: LIST-03 DND-03 LIST-07: lista: zmiana nazwy w miejscu i kolejność przeciąganiem |
+| DND-04 | `e2e/dnd.spec.ts`: DND-04 iPhone: regresja: lista: upuszczenie pod ostatnim zadaniem przenosi na koniec |
+| DND-05 | `e2e/dnd.spec.ts`: DND-05 iPhone: regresja: lista: przeciąganie palcem przetrwa pointercancel (jak w iOS Safari) |
+| DND-06 | `e2e/dnd.spec.ts`: DND-06 TASK-10 iPhone: dźwięki: oderwanie i odłożenie przy sortowaniu, dźwięk wykonania<br>`tests/sound.test.ts`: DND-06 TASK-10 dźwięki |
+| DND-07 | — (zob. niżej) |
+| DND-08 | `e2e/dnd.spec.ts`: DND-08: Esc w trakcie przeciągania przywraca kolejność |
+<!-- coverage:end -->
+
+## Bez testu automatycznego
+
+- DND-07: animacja – sprawdzana na zrzutach i nagraniach; test sprawdza tylko wynik upuszczenia.

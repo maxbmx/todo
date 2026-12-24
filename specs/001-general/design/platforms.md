@@ -1,0 +1,26 @@
+# Platformy
+
+Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, co się różni.
+
+| | Mac / Windows (Tauri, przeglądarka) | iPhone (Safari, aplikacja na ekranie początkowym) |
+| --- | --- | --- |
+| Układ | pasek boczny + lista + panel szczegółów | ekran „Listy” (= pasek boczny) → lista → arkusz szczegółów |
+| Edycja zadania | dwuklik w tytuł / Enter | stuknięcie: tytuł i „Notatki” w miejscu, ⓘ = szczegóły |
+| Nowe zadanie | ⌘N (w przeglądarce też N), +, dwuklik w puste miejsce | pływający + , dwa stuknięcia w puste miejsce |
+| Przeciąganie | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok wcześniej = przesunięcie |
+| Akcje na wierszu | Spacja, Delete, menu | przesunięcie w prawo / lewo |
+| Okno węższe niż 1000 px | panel szczegółów nad listą | – |
+
+## Dotyk (iOS Safari / PWA)
+
+- Pola tekstowe ≥ 16 px – inaczej Safari powiększa stronę przy pisaniu.
+- Brak szarego błysku przy stuknięciu; przycisk przygasa pod palcem; efekty najechania tylko dla myszy (`@media (hover: hover)`).
+- Przytrzymanie nie otwiera menu systemowego ani zaznaczania tekstu na przyciskach.
+- Safari przerywa zdarzenia wskaźnika po przytrzymaniu (`pointercancel`): przeciąganie prowadzą dalej zdarzenia dotyku, kończy je podniesienie palca (DND-05).
+- Warstwa akcji przesunięcia istnieje tylko w trakcie przesunięcia (bez kolorowych krawędzi wierszy).
+- Kolor paska systemu (`theme-color`) zgodny z wybranym motywem.
+- Pola i przyciski nie wychodzą poza ekran, nie nachodzą na siebie, zostawiają miejsce na bezpieczne obszary (`env(safe-area-inset-*)`).
+
+## Przeglądarki w testach
+
+Chrome (Mac i telefon) lokalnie; Safari (WebKit) w CI. Szczegóły: [../testing.md](../testing.md).

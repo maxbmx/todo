@@ -313,7 +313,7 @@
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
   /* S-09: akcje przesunięcia jak w iOS */
-  .act { width: 88px; background: var(--success); color: #fff; font-weight: 600; font-size: 15px; transition: opacity 0.15s; }
+  .act { width: 88px; background: var(--success); color: var(--on-accent); font-weight: 600; font-size: 15px; transition: opacity 0.15s; }
   .act.restore { background: var(--accent); }
   .act.del { background: var(--danger); }
 </style>

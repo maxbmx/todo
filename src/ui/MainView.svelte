@@ -159,7 +159,7 @@
   input.title { margin-left: -8px; padding: 0 8px; box-sizing: border-box; }
   .tall { height: 32px; }
   .ibtn.tall { width: 32px; }
-  .ibtn.primary { background: var(--blue); color: #fff; }
+  .ibtn.primary { background: var(--blue); color: var(--on-accent); }
   @media (hover: hover) { .ibtn.primary:hover { filter: brightness(1.1); } }
   .scrim { position: fixed; inset: 0; z-index: 19; }
   .lookwrap { position: relative; display: inline-grid; }
@@ -181,5 +181,5 @@
   .phone .title { height: 40px; font-size: 32px; line-height: 40px; }
   .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .psearch input { flex: 1; color: var(--text); }
-  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
 </style>

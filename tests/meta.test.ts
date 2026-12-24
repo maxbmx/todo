@@ -3,7 +3,7 @@ import { joinTags, readMeta, splitTags, writeMeta } from "../src/core/meta";
 import { renameTitle, insertTask, tasksIn, titleOf } from "../src/core/document";
 import { parseTask } from "../src/core/task";
 
-describe("frontmatter listy", () => {
+describe("LIST-04 LIST-06 frontmatter listy", () => {
   it("czyta kolor, ikonę i widok", () => {
     const c = '---\ncolor: "#ff9500"\nicon: 🏠\nview: board\naliases: [x]\n---\n# Dom\n';
     expect(readMeta(c)).toEqual({ color: "#ff9500", icon: "🏠", view: "board" });
@@ -34,7 +34,7 @@ describe("frontmatter listy", () => {
   });
 });
 
-describe("tagi", () => {
+describe("TASK-01 tagi", () => {
   it("oddziela tagi od tytułu", () => {
     expect(splitTags("Kupić #dom mleko #zakupy/spożywcze")).toEqual({ title: "Kupić mleko", tags: ["#dom", "#zakupy/spożywcze"] });
   });
@@ -44,7 +44,7 @@ describe("tagi", () => {
   });
 });
 
-describe("frontmatter: show_completed i deleted", () => {
+describe("LIST-05 UNDO-05 frontmatter: show_completed i deleted", () => {
   it("zapis i odczyt, nieznane klucze zostają", async () => {
     const { readMeta, writeMeta } = await import("../src/core/meta");
     const src = "---\ntags: projekt\n---\n# Dom\n";

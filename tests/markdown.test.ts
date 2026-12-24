@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "../src/core/markdown";
 
-describe("podgląd Markdown w opisie", () => {
+describe("TASK-08 podgląd Markdown w opisie", () => {
   it("formatowanie, listy i linki", () => {
     const html = renderMarkdown("Sprawdzić **dwa odcienie** i *próbki*\n\n- odcień A\n- [x] odcień B\n\n[sklep](https://example.com/a?b=1&c=2) `kod`");
     expect(html).toContain("<strong>dwa odcienie</strong>");
@@ -24,7 +24,7 @@ describe("podgląd Markdown w opisie", () => {
   });
 });
 
-describe("opis w jednej linii na liście", () => {
+describe("TASK-08 opis w jednej linii na liście", () => {
   it("bez znaczników", async () => {
     const { plainText } = await import("../src/core/markdown");
     expect(plainText("Wersja z **dwoma** _wariantami_\n\n- tani\n- [x] drogi\n[cennik](https://e.com)")).toBe("Wersja z dwoma wariantami tani drogi cennik");

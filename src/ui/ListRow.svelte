@@ -90,8 +90,8 @@
   .lrow.dragged { z-index: 5; }
   .lrow.dragged .nav { background: var(--card); box-shadow: var(--shadow-lift); cursor: grabbing; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; user-select: none; -webkit-user-select: none; }
-  @media (hover: hover) { .nav:not(.editing):hover { background: rgba(120, 120, 128, 0.1); } }
-  .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }
+  @media (hover: hover) { .nav:not(.editing):hover { background: var(--bg-hover); } }
+  .nav.active { background: var(--bg-active); font-weight: 600; }
   .nav.drop { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   .ico { display: inline-grid; }
   .grow { flex: 1; min-width: 0; }

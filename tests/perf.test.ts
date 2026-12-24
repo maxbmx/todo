@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { tasksIn, toggleTask } from "../src/core/document";
 import { mergeText } from "../src/core/merge";
 
-describe("wydajność", () => {
+describe("GEN-09 wydajność", () => {
   const lines = ["# Duża lista"];
   for (let i = 0; i < 5000; i++) lines.push(`- [ ] Zadanie numer ${i} #tag ⏫ 📅 2026-12-${String((i % 28) + 1).padStart(2, "0")}`);
   const content = lines.join("\n") + "\n";

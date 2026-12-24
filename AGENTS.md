@@ -9,12 +9,18 @@ Todo – zadania zapisywane w plikach Markdown (format Obsidian Tasks). Jedna ba
 ## Praca spec-driven (GitHub Spec Kit)
 
 1. Zasady: `.specify/memory/constitution.md` – obowiązują zawsze.
-2. Każda zmiana zachowania zaczyna się w specyfikacji: `specs/<NNN-nazwa>/spec.md` (obecnie `specs/001-mvp/`).
-3. Potem `plan.md`, `tasks.md`, wdrożenie, analiza zgodności.
+2. Każda zmiana zachowania zaczyna się w specyfikacji obszaru: `specs/<NNN-obszar>/spec.md` (mapa obszarów: `specs/README.md`). Wymaganie ma stałe ID (`TASK-05`); nowe wymaganie dostaje kolejny numer w swoim obszarze.
+3. Większa zmiana: plan i zadania w folderze obszaru (`plan.md`, `tasks.md`), potem wdrożenie i analiza zgodności. Stare dokumenty MVP są w `specs/archive/`.
 4. Kroki Spec Kit są umiejętnościami w `.agents/skills/speckit-*/SKILL.md` (constitution, specify, clarify, plan, tasks, analyze, checklist, implement, converge). Agent, który obsługuje skille, wywołuje je po nazwie; inny agent czyta plik `SKILL.md` i wykonuje kroki ręcznie.
 5. Kod sprzeczny ze specyfikacją jest błędem – albo poprawiamy kod, albo najpierw specyfikację (za zgodą właściciela produktu).
 
-Ważne dokumenty: `specs/001-mvp/data-model.md` (format plików), `specs/001-mvp/contracts/ui-states.md` (stany, tokeny, kursory).
+Ważne dokumenty:
+
+- `specs/001-general/data-model.md` – format plików,
+- `specs/001-general/design/tokens.md` – tokeny i gdzie są w kodzie,
+- `specs/001-general/design/states.md` – stany zadania i kursory,
+- `specs/001-general/design/consistency.md` – decyzje spójności i zasada „bez efektów spoza specyfikacji”,
+- `specs/001-general/testing.md` i `regressions.md` – testy i rejestr błędów.
 
 ## Komendy
 
@@ -24,6 +30,8 @@ npm run dev                      # aplikacja w przeglądarce (tryb pokazowy: ?de
 npm test                         # Vitest (rdzeń)
 npx svelte-check --tsconfig ./tsconfig.json
 npx playwright test --project=desktop-chrome --project=iphone-chrome   # e2e
+node scripts/coverage.mjs        # każde wymaganie ma test (--write: odświeża tabele w specs/*/tests.md)
+npm run verify                   # wszystko powyżej
 ```
 
 ## Zasady pracy
@@ -41,9 +49,9 @@ npx playwright test --project=desktop-chrome --project=iphone-chrome   # e2e
 Zmiana jest gotowa, gdy:
 
 - Działa tak samo na komputerze i na iPhonie, w jasnym i ciemnym motywie.
-- Jest zgodna z założonymi stylami: kontraktem stanów (`specs/001-mvp/contracts/ui-states.md`, w tym sekcja „Spójność”) i tokenami w `src/ui/styles.css`. Żadnych wyjątków (własny kolor, cień, odstęp, animacja, inny wygląd tego samego elementu) bez wyraźnego polecenia właściciela produktu; takie polecenie zapisuje się w specyfikacji.
+- Jest zgodna z założonymi stylami: tokenami (`specs/001-general/design/tokens.md` = `src/ui/styles.css`), stanami (`design/states.md`) i decyzjami spójności (`design/consistency.md`). Żadnych wyjątków (własny kolor, cień, odstęp, animacja, inny wygląd tego samego elementu) bez wyraźnego polecenia właściciela produktu; takie polecenie zapisuje się w specyfikacji.
 - Interakcja (przeciąganie zadań, sekcji i list, przesunięcie, edycja w miejscu) nie zmienia niczego poza tym, czego dotyczy: elementy obok (zadania bez sekcji, Inbox, inne wiersze) zostają na swoich miejscach w trakcie i po zakończeniu, na liście i na tablicy. Sprawdza to test e2e stanu w trakcie, nie tylko wyniku.
-- Ma testy według `specs/001-mvp/test-plan.md`: jednostkowe, funkcjonalne, regresyjne i niefunkcjonalne, które jej dotyczą. Każdy zgłoszony błąd ma test „regresja: …” odtwarzający zgłoszony scenariusz, napisany przed poprawką, oraz testy kombinacji akcji, które ten błąd ujawnił.
+- Ma testy według `specs/001-general/testing.md`, z ID wymagań w nazwie testu: jednostkowe, funkcjonalne, regresyjne i niefunkcjonalne, które jej dotyczą. Każdy zgłoszony błąd ma test „<ID> regresja: …” i wpis w `specs/001-general/regressions.md` odtwarzający zgłoszony scenariusz, napisany przed poprawką, oraz testy kombinacji akcji, które ten błąd ujawnił.
 - Przed wypchnięciem przechodzi `npm run verify` (svelte-check, testy jednostkowe, e2e); po wypchnięciu CI jest zielone.
 - Specyfikacja i prototyp opisują to samo co aplikacja.
 

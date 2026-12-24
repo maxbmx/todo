@@ -1,0 +1,16 @@
+# Testy – Sekcje
+
+Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --write`); `npm run verify` sprawdza, że jest aktualna.
+
+<!-- coverage:start -->
+| Wymaganie | Testy |
+| --- | --- |
+| SEC-01 | `e2e/lists.spec.ts`: LIST-03 LIST-06 SEC-01: nowa lista w miejscu, tablica, nowa sekcja i dodawanie w kolumnie<br>`e2e/sections.spec.ts`: SEC-01 SEC-02 SEC-03 iPhone: sekcje: nowa, zmiana nazwy, usunięcie<br>`tests/document.test.ts`: SEC-01 SEC-02 sekcje |
+| SEC-02 | `e2e/sections.spec.ts`: SEC-01 SEC-02 SEC-03 iPhone: sekcje: nowa, zmiana nazwy, usunięcie<br>`tests/document.test.ts`: SEC-01 SEC-02 sekcje |
+| SEC-03 | `e2e/sections.spec.ts`: SEC-01 SEC-02 SEC-03 iPhone: sekcje: nowa, zmiana nazwy, usunięcie<br>`tests/document.test.ts`: SEC-03 TASK-07 przestawianie, tytuł i usuwanie sekcji |
+| SEC-04 | `e2e/dnd.spec.ts`: DND-02 SEC-04: tablica: kolumnę przenosi się za nagłówek<br>`tests/document.test.ts`: SEC-04 GEN-08 reorderSections |
+| SEC-05 | `e2e/dnd.spec.ts`: DND-02 SEC-05 regresja: przeciąganie sekcji nie rusza zadań bez sekcji (w trakcie i po upuszczeniu)<br>`e2e/lists.spec.ts`: LIST-06 DND-01 SEC-05 iPhone: tablica: przełączenie, dodanie w kolumnie, przeciągnięcie karty |
+<!-- coverage:end -->
+
+## Bez testu automatycznego
+ Brak.

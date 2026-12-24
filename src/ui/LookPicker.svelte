@@ -46,5 +46,5 @@
   .sw, .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }
   .sw.on { box-shadow: 0 0 0 2px var(--pop), 0 0 0 4px var(--circle); }
   .ic { background: var(--fill); color: var(--text-2); }
-  .ic.on { color: #fff; }
+  .ic.on { color: var(--on-accent); }
 </style>

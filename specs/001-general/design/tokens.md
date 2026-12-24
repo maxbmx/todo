@@ -1,0 +1,87 @@
+# Tokeny
+
+Wszystkie wartości wyglądu mają jedno źródło: zmienne CSS w `src/ui/styles.css`.
+
+| Gdzie | Co |
+| --- | --- |
+| `src/ui/styles.css`, blok `:root` | motyw jasny (i wartości wspólne) |
+| `src/ui/styles.css`, `@media (prefers-color-scheme: dark)` | ciemny dla „Jak system” |
+| `src/ui/styles.css`, `:root[data-theme="dark"]` | ciemny wybrany w Ustawieniach (te same wartości co wyżej) |
+| `src/ui/styles.css`, `@media (prefers-reduced-motion: reduce)` | „Ogranicz ruch”: czasy animacji = 0 |
+| `src/app/dnd.svelte.ts` (`HOLD_MS`), `src/app/reorder.ts`, `src/app/store.svelte.ts` | czasy używane w kodzie (`dur-hold`, `dur-done`) |
+| `src/app/model.ts` (paleta) | 8 kolorów list – to dane w plikach, nie tokeny wyglądu (`data-model.md`) |
+| `index.html`, `src/ui/App.svelte` | `theme-color` paska systemu: wartości `bg`, przełączane razem z motywem |
+
+Komponenty (`src/ui/*.svelte`) używają tylko `var(--…)`. Test `tests/tokens.test.ts` sprawdza, że:
+
+1. tabela poniżej i `styles.css` mają te same tokeny i wartości (jasny i ciemny),
+2. w stylach komponentów i poza blokami tokenów nie ma kolorów zapisanych wprost (`#…`, `rgb(…)`),
+3. rozmiary tekstu i zaokrąglenia pochodzą ze skal na dole tego pliku.
+
+Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token tylko według GEN-01.
+
+## Kolory i cienie
+
+<!-- tokens:start -->
+| Token | Jasny | Ciemny | Użycie |
+| --- | --- | --- | --- |
+| `accent` | #007aff | #0a84ff | Zaznaczenie, nowe zadanie, cel upuszczenia, fokus, przyciski główne |
+| `blue` | #007aff | #0a84ff | Linki i ikony systemowe (= `accent`) |
+| `blue-soft` | #e3eeff | rgba(10, 132, 255, 0.24) | Tło wybranej opcji |
+| `success` | #34c759 | #30d158 | Wykonane, akcja „Wykonane” |
+| `danger` | #ff3b30 | #ff453a | Usuwanie (tło przycisku, akcja „Usuń”) |
+| `red` | #d70015 | #ff453a | Tekst akcji niszczącej na jasnym tle (kontrast AA) |
+| `warning` | #ff9500 | #ff9f0a | Wymaga uwagi (S-11) |
+| `text` | #1d1d1f | #f5f5f7 | Tytuły, treść |
+| `text-2` | #3a3a3c | #d1d1d6 | Treść drugorzędna |
+| `muted` | #6e6e73 | #98989d | Podpisy, liczniki |
+| `faint` | #8e8e93 | #8e8e93 | Ikony nieaktywne, podpowiedzi |
+| `text-muted` | #8e8e93 | #98989d | Notatki zadania, wykonane, usunięte |
+| `circle` | #c7c7cc | #48484a | Obwódka kółka zadania |
+| `sep` | #e5e5ea | #38383a | Linie oddzielające |
+| `side-line` | #d8d8de | #38383a | Krawędź paska bocznego |
+| `fill` | rgba(120, 120, 128, 0.12) | rgba(120, 120, 128, 0.24) | Tło przycisków w paskach, pól |
+| `fill-2` | rgba(120, 120, 128, 0.22) | rgba(120, 120, 128, 0.36) | Przycisk wciśnięty |
+| `bg` | #ffffff | #1c1c1e | Tło treści |
+| `bg-2` | #f2f2f6 | #000000 | Tło pod treścią (tablica, ekran list) |
+| `side` | #f2f2f6 | #242426 | Pasek boczny |
+| `bar` | rgba(255, 255, 255, 0.94) | rgba(28, 28, 30, 0.94) | Paski górne i dolne na iPhonie |
+| `card` | #ffffff | #2c2c2e | Karta na tablicy, wybrany segment |
+| `pop` | #ffffff | #2c2c2e | Menu, okna, arkusz |
+| `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
+| `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
+| `bg-selected` | rgba(0, 122, 255, 0.12) | rgba(10, 132, 255, 0.24) | Zaznaczone zadanie (S-03) |
+| `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem i arkuszem |
+| `toast` | rgba(29, 29, 31, 0.92) | rgba(72, 72, 74, 0.96) | Tło komunikatu |
+| `toast-action` | #ffd60a | #ffd60a | Przycisk „Cofnij” w komunikacie |
+| `on-accent` | #ffffff | #ffffff | Tekst na `accent`, `danger`, `success`, `toast` |
+| `shadow-card` | 0 1px 3px rgba(0, 0, 0, 0.08) | 0 1px 3px rgba(0, 0, 0, 0.5) | Karta, wybrany segment |
+| `shadow-lift` | 0 12px 32px rgba(0, 0, 0, 0.24) | 0 12px 32px rgba(0, 0, 0, 0.6) | Uniesiony element (S-07) |
+| `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, panel nad listą |
+| `shadow-dlg` | 0 20px 60px rgba(0, 0, 0, 0.3) | 0 20px 60px rgba(0, 0, 0, 0.7) | Okna (potwierdzenie, wyszukiwanie) |
+| `radius` | 8px | 8px | Przyciski w paskach |
+| `stroke` | 1px | 1px | Obwódka kółka |
+| `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
+| `dur-anim` | 200ms | 200ms | Rozsuwanie, zanikanie, wjazd po upuszczeniu |
+| `dur-tilt` | 150ms | 150ms | Obrót uniesionej karty |
+<!-- tokens:end -->
+
+## Czasy w kodzie
+
+| Token | Wartość | Plik |
+| --- | --- | --- |
+| `dur-hold` | 400 ms | `src/app/dnd.svelte.ts` (`HOLD_MS`), `src/app/reorder.ts` |
+| `dur-done` | 4 s | `src/app/store.svelte.ts` |
+| próg przeciągania myszą | 6 px | `src/app/dnd.svelte.ts`, `src/app/reorder.ts` |
+
+## Skale (wartości dozwolone w stylach)
+
+Wartości z tych skal wpisuje się wprost w style komponentów; inna wartość = błąd testu.
+
+<!-- scale:font-size -->
+Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 20, 28, 32; na dotyku pola `max(16px, 1em)`.
+
+<!-- scale:radius -->
+Zaokrąglenie (px): 0, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 24, 26, 99, 50%, `inherit`, `var(--radius)`.
+
+Skala zaokrągleń ma za dużo stopni. Propozycja do ustalenia z właścicielem produktu: 6 (małe), 10 (wiersze, pola, przyciski), 14 (okna, arkusz), 50% / 99 (koła, pigułki). Do tego czasu wartości zostają, a nowych nie dodajemy.

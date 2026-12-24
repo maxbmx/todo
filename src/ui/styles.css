@@ -12,9 +12,7 @@
   --side: #f2f2f6;
   --blue: #007aff;
   --blue-soft: #e3eeff;
-  --green: #34c759;
   --red: #d70015;
-  --orange: #b35900;
   --radius: 8px;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -39,6 +37,10 @@
   --bar: rgba(255, 255, 255, 0.94);
   --side-line: #d8d8de;
   --toast: rgba(29, 29, 31, 0.92);
+  --on-accent: #ffffff;
+  --toast-action: #ffd60a;
+  --bg-active: rgba(120, 120, 128, 0.18);
+  --scrim: rgba(0, 0, 0, 0.25);
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   color: var(--text);
@@ -61,9 +63,7 @@
     --side: #242426;
     --blue: #0a84ff;
     --blue-soft: rgba(10, 132, 255, 0.24);
-    --green: #30d158;
     --red: #ff453a;
-    --orange: #ff9f0a;
     --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.6);
     --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.7);
     --accent: #0a84ff;
@@ -81,6 +81,8 @@
     --bar: rgba(28, 28, 30, 0.94);
     --side-line: #38383a;
     --toast: rgba(72, 72, 74, 0.96);
+    --bg-active: rgba(120, 120, 128, 0.28);
+    --scrim: rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
 }
@@ -97,9 +99,7 @@
   --side: #242426;
   --blue: #0a84ff;
   --blue-soft: rgba(10, 132, 255, 0.24);
-  --green: #30d158;
   --red: #ff453a;
-  --orange: #ff9f0a;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.6);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.7);
   --accent: #0a84ff;
@@ -117,6 +117,8 @@
   --bar: rgba(28, 28, 30, 0.94);
   --side-line: #38383a;
   --toast: rgba(72, 72, 74, 0.96);
+  --bg-active: rgba(120, 120, 128, 0.28);
+  --scrim: rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
 @media (prefers-reduced-motion: reduce) { :root { --dur-anim: 0ms; --dur-tilt: 0ms; } }
@@ -139,10 +141,10 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 /* Przyciski – jeden styl wszędzie */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background 0.15s; }
 @media (hover: hover) { .btn:hover { background: var(--fill-2); } }
-.btn:active { background: rgba(120, 120, 128, 0.3); }
-.btn.primary { background: var(--accent); color: #fff; font-weight: 600; }
-@media (hover: hover) { .btn.primary:hover { background: #0a6fe6; } }
-.btn.primary:disabled { background: rgba(0, 122, 255, 0.35); cursor: default; }
+.btn:active { background: var(--fill-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+@media (hover: hover) { .btn.primary:hover { filter: brightness(0.94); } }
+.btn.primary:disabled { opacity: 0.4; cursor: default; }
 .btn.link { color: var(--blue); }
 .btn.danger { color: var(--red); }
 .btn.dashed { background: transparent; border: 1px dashed var(--circle); color: var(--muted); }
@@ -154,12 +156,12 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--text-2); }
 .chip.on { background: var(--blue-soft); color: var(--blue); }
 .opt { padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
-.opt.on { background: var(--blue); color: #fff; }
+.opt.on { background: var(--accent); color: var(--on-accent); }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
 .seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: 7px; font-weight: 500; white-space: nowrap; color: var(--text); }
-.seg > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
+.seg > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
 .seg.icons > button { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); }
-.seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); }
 
 /* Kółko zadania */
 .check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); display: grid; place-items: center; transition: background var(--dur-anim), border-color var(--dur-anim); }
@@ -179,12 +181,12 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: 8px; }
 @media (hover: hover) { .menu > button:hover { background: var(--bg-hover); } }
 .menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
-.overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.25); display: grid; place-items: center; animation: fade 0.15s ease; }
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center; animation: fade 0.15s ease; }
 .dialog { background: var(--pop); border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100dvh - 40px); overflow: auto; }
 .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .card { background: var(--card); border-radius: 12px; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--toast); color: #fff; white-space: nowrap; animation: fade 0.2s ease; }
-.toast button { color: #ffd60a; font-weight: 600; padding: 6px 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade 0.2s ease; }
+.toast button { color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
 /* Miejsce upuszczenia: przygaszona kopia przenoszonej karty.  */
 .slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
 .slot.onboard { background: var(--card); padding: 0 12px; }

@@ -146,7 +146,7 @@ Na Windows zamiast `⌘` jest `Ctrl`.
 
 ## Specyfikacja (Spec Kit)
 
-Projekt jest prowadzony według specyfikacji (GitHub Spec Kit): zasady w `.specify/memory/constitution.md`, specyfikacja, plan i zadania w `specs/001-mvp/`. Instrukcje dla agentów AI są w `AGENTS.md`, a kroki Spec Kit jako umiejętności w `.agents/skills/`.
+Projekt jest prowadzony według specyfikacji (GitHub Spec Kit): zasady w `.specify/memory/constitution.md`, specyfikacja podzielona na obszary w `specs/` (mapa: `specs/README.md`; tokeny wyglądu: `specs/001-general/design/tokens.md`). Instrukcje dla agentów AI są w `AGENTS.md`, a kroki Spec Kit jako umiejętności w `.agents/skills/`.
 
 ## Rozwój
 

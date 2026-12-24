@@ -29,7 +29,7 @@ Wygląd i zachowanie według Apple Human Interface Guidelines. Wszystkie kolory,
 ### V. Spec-driven
 
 Kolejność pracy: specyfikacja → plan → zadania → wdrożenie → analiza zgodności.
-Dokumenty żyją w `specs/<NNN-nazwa>/`. Kod, który przeczy specyfikacji, jest błędem, albo specyfikację trzeba najpierw zmienić.
+Dokumenty żyją w `specs/<NNN-obszar>/` (mapa: `specs/README.md`); wymagania mają stałe ID, a testy noszą ID wymagań, które sprawdzają. Kod, który przeczy specyfikacji, jest błędem, albo specyfikację trzeba najpierw zmienić.
 Kroki Spec Kit są dostępne jako umiejętności agenta w `.agents/skills/` (format niezależny od narzędzia).
 
 ### VI. Testy przed wydaniem

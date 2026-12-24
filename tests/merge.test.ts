@@ -3,7 +3,7 @@ import { tasksIn } from "../src/core/document";
 import { fold } from "../src/app/model";
 import { mergeText } from "../src/core/merge";
 
-describe("mergeText", () => {
+describe("GEN-07 mergeText", () => {
   const base = "# A\n- [ ] Jeden\n- [ ] Dwa\n";
   it("łączy rozłączne zmiany", () => {
     const local = "# A\n- [x] Jeden ✅ 2026-12-16\n- [ ] Dwa\n";
@@ -19,7 +19,7 @@ describe("mergeText", () => {
   });
 });
 
-describe("mergeText po zadaniach", () => {
+describe("GEN-07 mergeText po zadaniach", () => {
   it("odhaczenie + dopisanie bez duplikatów (obie kolejności)", () => {
     const base = "# Inbox\n- [ ] A\n";
     const done = "# Inbox\n- [x] A ✅ 2026-12-16\n";
@@ -33,7 +33,7 @@ describe("mergeText po zadaniach", () => {
   });
 });
 
-describe("wyszukiwanie", () => {
+describe("SRCH-02 wyszukiwanie", () => {
   it("bez polskich znaków i wielkości liter", () => {
     expect(fold("Wybrać PŁYTKI do łazienki")).toBe("wybrac plytki do lazienki");
     expect(fold("Sprawdzić").includes(fold("sprawdzic"))).toBe(true);

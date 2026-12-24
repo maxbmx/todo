@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLists, buildNotes, isNote } from "../src/app/model";
 
-describe("notatki – plik bez pól wyboru to notatka, nie lista", () => {
+describe("NOTE-01 NOTE-03 notatki – plik bez pól wyboru to notatka, nie lista", () => {
   it("tekst bez zadań → notatka", () => {
     expect(isNote("# Pomysły\n\nJakiś tekst\n- punkt\n")).toBe(true);
     expect(isNote("---\ntags: x\n---\nTekst")).toBe(true);

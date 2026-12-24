@@ -1,0 +1,17 @@
+# Testy – Kosz i cofanie
+
+Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --write`); `npm run verify` sprawdza, że jest aktualna.
+
+<!-- coverage:start -->
+| Wymaganie | Testy |
+| --- | --- |
+| UNDO-01 | `e2e/tasks.spec.ts`: TASK-09 UNDO-01 iPhone: przesunięcie w lewo i Usuń, z potwierdzeniem i cofnięciem<br>`e2e/tasks.spec.ts`: TASK-06 UNDO-01 iPhone: szczegóły: oznacz jako wykonane i usuń<br>`e2e/trash-undo.spec.ts`: UNDO-01: usuwanie z potwierdzeniem i przycisk Cofnij<br>`e2e/trash-undo.spec.ts`: UNDO-01 UNDO-02 UNDO-03: usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżnianie<br>`tests/task.test.ts`: UNDO-01 Ostatnio usunięte (anulowane zadania) |
+| UNDO-02 | `e2e/trash-undo.spec.ts`: UNDO-01 UNDO-02 UNDO-03: usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżnianie<br>`e2e/trash-undo.spec.ts`: UNDO-05 UNDO-02: usunięcie listy i przywrócenie jej zadania przywraca listę |
+| UNDO-03 | `e2e/trash-undo.spec.ts`: UNDO-01 UNDO-02 UNDO-03: usunięte zadanie trafia do Ostatnio usuniętych; przywracanie i opróżnianie |
+| UNDO-04 | `e2e/tasks.spec.ts`: TASK-02 TASK-03 UNDO-04: dodawanie zadania w miejscu, odhaczanie i cofanie<br>`e2e/tasks.spec.ts`: TASK-09 UNDO-04 iPhone: pełne przesunięcie w prawo odhacza, Cofnij przywraca<br>`e2e/trash-undo.spec.ts`: UNDO-04 iPhone: regresja: „Cofnij” po odhaczeniu nie cofa późniejszego przeciągnięcia (komunikat znika po nowej zmianie)<br>`e2e/trash-undo.spec.ts`: UNDO-04 iPhone: regresja: „Cofnij” w komunikacie przywraca zadanie jako niewykonane w tym samym miejscu<br>`e2e/trash-undo.spec.ts`: UNDO-04 iPhone: regresja: dwa komunikaty po sobie – „Cofnij” cofa tylko ostatnią zmianę |
+| UNDO-05 | `e2e/trash-undo.spec.ts`: UNDO-05: usunięcie listy przenosi jej zadania do Ostatnio usuniętych<br>`e2e/trash-undo.spec.ts`: UNDO-05 UNDO-02: usunięcie listy i przywrócenie jej zadania przywraca listę<br>`tests/meta.test.ts`: LIST-05 UNDO-05 frontmatter: show_completed i deleted |
+| UNDO-06 | `tests/document.test.ts`: UNDO-06 kosz: czyszczenie po 30 dniach |
+<!-- coverage:end -->
+
+## Bez testu automatycznego
+ Brak.

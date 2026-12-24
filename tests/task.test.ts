@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseTask, serializeTask } from "../src/core/task";
 
-describe("parseTask", () => {
+describe("TASK-01 GEN-08 parseTask", () => {
   it("parsuje pełną linię Obsidian Tasks", () => {
     const t = parseTask("- [ ] Zadzwonić do klienta #praca ⏰ 09:30 ⏫ 🔁 every week ⏳ 2026-12-18 📅 2026-12-20");
     expect(t).toMatchObject({
@@ -31,7 +31,7 @@ describe("parseTask", () => {
   });
 });
 
-describe("Ostatnio usunięte (anulowane zadania)", () => {
+describe("UNDO-01 Ostatnio usunięte (anulowane zadania)", () => {
   it("zapisuje i czyta zadanie anulowane z datą ❌", () => {
     const t = parseTask("- [-] Stare zadanie ❌ 2026-12-22");
     expect(t?.status).toBe("-");

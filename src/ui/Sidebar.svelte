@@ -72,15 +72,15 @@
 
 <style>
   .side { flex: 0 0 240px; width: 240px; min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
-  .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18); }
+  .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: var(--shadow-pop); }
   .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; color: var(--muted); }
-  @media (hover: hover) { .sbt:hover { background: rgba(120, 120, 128, 0.12); } }
+  @media (hover: hover) { .sbt:hover { background: var(--bg-hover); } }
   kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: var(--fill); color: var(--muted); opacity: 0; transition: opacity 0.12s; }
   .nav:focus-visible kbd { opacity: 1; }
   @media (hover: hover) { .nav:hover kbd { opacity: 1; } }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; }
-  @media (hover: hover) { .nav:hover { background: rgba(120, 120, 128, 0.1); } }
-  .nav.active { background: rgba(120, 120, 128, 0.18); font-weight: 600; }
+  @media (hover: hover) { .nav:hover { background: var(--bg-hover); } }
+  .nav.active { background: var(--bg-active); font-weight: 600; }
   .nav.drop { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }
   .grow { flex: 1; min-width: 0; }

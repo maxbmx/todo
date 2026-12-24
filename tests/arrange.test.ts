@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { arrangeBy } from "../src/app/reo.svelte";
 
-describe("arrangeBy – kolejność w trakcie przeciągania (regresja)", () => {
+describe("DND-02 arrangeBy – kolejność w trakcie przeciągania (regresja)", () => {
   const key = (s: string) => s;
   it("zadania bez sekcji zostają na swoim miejscu, przestawiają się tylko sekcje", () => {
     expect(arrangeBy(["W toku", "Sprzedaż"], ["#bez", "Sprzedaż", "W toku"], key)).toEqual(["#bez", "W toku", "Sprzedaż"]);

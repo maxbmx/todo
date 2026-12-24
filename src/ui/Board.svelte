@@ -109,7 +109,7 @@
   .count { color: var(--muted); font-weight: 400; }
   .col-input { flex: 1; min-width: 0; margin: 0 8px 0 0; padding: 0; font: inherit; font-weight: 600; background: none; }
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
-  @media (hover: hover) { .add:hover { background: rgba(120, 120, 128, 0.1); } }
+  @media (hover: hover) { .add:hover { background: var(--bg-hover); } }
   .newcol { min-height: 44px; border-radius: 14px; }
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 290px; scroll-snap-align: start; }

@@ -1,0 +1,22 @@
+# 005 – Przeciąganie
+
+**Status**: Obowiązuje · Stany S-07 (uniesione) i S-08 (cel): [states.md](../001-general/design/states.md)
+
+Wszędzie tak samo:
+
+| Co | Gdzie | Mac | iPhone |
+| --- | --- | --- | --- |
+| Zadanie | lista (w sekcji, do innej sekcji), tablica (w kolumnie, do innej kolumny), na listę w pasku bocznym | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok przed nim to przesunięcie (TASK-09) |
+| Sekcja | nagłówek kolumny na tablicy | ruch o 6 px | przytrzymanie `dur-hold` |
+| Lista | pasek boczny / ekran „Listy” | ruch o 6 px | przytrzymanie `dur-hold` |
+
+## Wymagania
+
+- **DND-01** Zadanie przeciąga się według tabeli: kopia z `shadow-lift` i obrotem, sąsiedzi się rozsuwają, cel ma ramkę; puszczenie zapisuje. Na liście w telefonie myszą: ruch w pionie od razu przeciąga, w poziomie – przesunięcie. Zadań w „Ostatnio usuniętych” nie przeciąga się.
+- **DND-02** Przeciąganie sekcji i list przestawia tylko przeciągany element i te, które robią mu miejsce; zadania bez sekcji (kolumna „Bez sekcji”) i Inbox zostają na miejscach w trakcie i po upuszczeniu.
+- **DND-03** Przeciągnięcie listy w pasku bocznym / na ekranie „Listy” zapisuje kolejność w `index.md`.
+- **DND-04** Upuszczenie w pustym miejscu listy (pod ostatnim zadaniem, między sekcjami) trafia do najbliższej sekcji; ramka celu rysowana nad wierszami, zawsze pełna.
+- **DND-05** Na dotyku (iOS Safari) `pointercancel` po przytrzymaniu nie przerywa przeciągania zadań, sekcji ani list; prowadzi je dotyk, kończy podniesienie palca. Przytrzymanie nie otwiera menu systemowego.
+- **DND-06** Cichy dźwięk „oderwania” przy podniesieniu i „odłożenia” przy upuszczeniu (zadanie, sekcja, lista).
+- **DND-07** Po upuszczeniu element płynnie wjeżdża na nowe miejsce, przesunięci sąsiedzi dojeżdżają w `dur-anim`; obrót cofa się.
+- **DND-08** Esc w trakcie przeciągania przywraca stan sprzed przeciągnięcia.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseIndex, writeIndex } from "../src/core/index-file";
 
-describe("index.md", () => {
+describe("LIST-07 index.md", () => {
   it("zapis i odczyt kolejności, polskie znaki i spacje w nazwach plików", () => {
     const md = writeIndex([{ name: "Dom", file: "dom.md" }, { name: "Życie [prywatne]", file: "życie prywatne.md" }]);
     expect(md).toContain("- [Dom](dom.md)");
