@@ -175,5 +175,5 @@
   .phone .title { height: 40px; font-size: 32px; line-height: 40px; }
   .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .psearch input { flex: 1; color: var(--text); }
-  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; display: grid; place-items: center; z-index: 10; }
 </style>

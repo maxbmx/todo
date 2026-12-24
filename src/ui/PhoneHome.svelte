@@ -62,5 +62,5 @@
   .tall { height: 40px; }
   .ibtn.tall { width: 40px; border-radius: 10px; }
   .btn.tall { border-radius: 10px; padding: 0 12px 0 8px; }
-  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: #fff; display: grid; place-items: center; z-index: 10; }
 </style>
