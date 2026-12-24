@@ -42,6 +42,10 @@ Na `main` trafia tylko kod, dla którego przechodzą `npm test`, `npx svelte-che
 Aplikacja ma dostęp tylko do wybranego folderu i nie wysyła treści zadań do żadnej usługi.
 W repozytorium nie ma sekretów, danych prywatnych ani nazw aplikacji użytych jako wzorce.
 
+### VIII. Zgodność ze stylami, bez wyjątków
+
+Interfejs korzysta wyłącznie z założonych stylów: kontraktu stanów i tokenów. Wyjątek (własny kolor, cień, odstęp, animacja albo inny wygląd tego samego elementu w innym miejscu) wolno wprowadzić tylko na wyraźne polecenie właściciela produktu i wtedy zapisuje się go w specyfikacji. Zgodność ze stylami jest częścią Definition of Done (`AGENTS.md`).
+
 ## Ograniczenia techniczne
 
 - Rdzeń (`src/core/`) bez zależności od interfejsu; parser i łączenie zmian mają testy jednostkowe.
@@ -52,4 +56,4 @@ W repozytorium nie ma sekretów, danych prywatnych ani nazw aplikacji użytych j
 
 Konstytucja ma pierwszeństwo przed innymi dokumentami. Zmiana zasady wymaga zgody właściciela produktu, nowej wersji i daty poniżej.
 
-**Wersja**: 1.0.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-23
+**Wersja**: 1.1.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-24

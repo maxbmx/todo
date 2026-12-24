@@ -35,3 +35,13 @@ npx playwright test --project=desktop-chrome --project=iphone-chrome   # e2e
 - Zmiany trafiają bezpośrednio na `main` (CI: testy, iPhone Safari, GitHub Pages).
 - Nie zapisuj w repozytorium sekretów, danych prywatnych ani nazw aplikacji używanych jako wzorce.
 - Teksty interfejsu i dokumentacja po polsku.
+
+## Definition of Done
+
+Zmiana jest gotowa, gdy:
+
+- Działa tak samo na komputerze i na iPhonie, w jasnym i ciemnym motywie.
+- Jest zgodna z założonymi stylami: kontraktem stanów (`specs/001-mvp/contracts/ui-states.md`, w tym sekcja „Spójność”) i tokenami w `src/ui/styles.css`. Żadnych wyjątków (własny kolor, cień, odstęp, animacja, inny wygląd tego samego elementu) bez wyraźnego polecenia właściciela produktu; takie polecenie zapisuje się w specyfikacji.
+- Ma test (Vitest lub e2e), a `npm test`, `npx svelte-check` i e2e przechodzą.
+- Specyfikacja i prototyp opisują to samo co aplikacja.
+
