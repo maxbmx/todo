@@ -77,3 +77,4 @@ Zadanie w „Ostatnio usuniętych” to S-01 z tytułem `text-muted`, bez kółk
 - **Szczegóły**: tytuł zawsze cały (pole rośnie z tekstem, Enter kończy edycję). Na Macu w oknie węższym niż 1000 px panel nachodzi na listę z cieniem zamiast ją ściskać.
 - **Komunikat z „Cofnij”** na iPhonie: z lewej, obok pływającego + (nigdy pod nim); bez + na całą szerokość; na ekranie „Listy” nad stopką.
 - **Akcje przesunięcia (iPhone)**: odsłonięte ma najwyżej jeden wiersz; stuknięcie gdziekolwiek indziej je chowa; puszczenie palca / przycisku poza wierszem kończy przesunięcie (wiersz nigdy nie zostaje w pół drogi).
+- **Arkusz szczegółów (iPhone)**: uchwyt na górze; zamyka go „Gotowe”, stuknięcie w tło albo pociągnięcie w dół za górny pasek (ponad 90 px).

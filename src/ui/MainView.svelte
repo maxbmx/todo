@@ -20,7 +20,7 @@
   const empty = $derived(
     !groups.some((g) => g.items.length) && !board
       ? ({ trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
-          (store.inline ? "" : phone ? "Brak zadań. Stuknij dwa razy, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
+          (store.inline ? "" : phone ? "Brak zadań. Stuknij dwa razy w puste miejsce, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
       : "",
   );
   let menu = $state(false);

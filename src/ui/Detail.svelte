@@ -9,6 +9,25 @@
   const t = $derived(store.task(store.selected));
 
   let title = $state("");
+  // iPhone: arkusz zamyka też pociągnięcie w dół za górny pasek (jak arkusze w iOS).
+  let pull = $state(0);
+  let pulling = $state(false);
+  let pullY = 0;
+  function pullDown(e: PointerEvent) {
+    if ((e.target as HTMLElement).closest("button")) return;
+    pulling = true;
+    pullY = e.clientY;
+    (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+  }
+  function pullMove(e: PointerEvent) {
+    if (pulling) pull = Math.max(0, e.clientY - pullY);
+  }
+  function pullUp() {
+    if (!pulling) return;
+    pulling = false;
+    if (pull > 90) store.selected = null;
+    pull = 0;
+  }
   /** Tytuł zawsze cały – pole rośnie z tekstem (jedna linia w pliku, zawija się tylko na ekranie). */
   function autogrow(el: HTMLTextAreaElement, _v: string) {
     const fit = () => { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; };
@@ -68,9 +87,10 @@
 
 {#if t}
   {#if phone}<div class="bg" role="presentation" onclick={close}></div>{/if}
-  <aside class={phone ? "sheet" : "aside"} aria-label="Szczegóły zadania">
+  <aside class={phone ? "sheet" : "aside"} aria-label="Szczegóły zadania" style:transform={pull ? `translateY(${pull}px)` : undefined} style:transition={pulling ? "none" : undefined}>
     {#if phone}
-      <div class="sheetbar"><span></span><strong>Szczegóły</strong><button class="btn link" onclick={close}>Gotowe</button></div>
+      <div class="grab" aria-hidden="true"></div>
+      <div class="sheetbar" role="presentation" onpointerdown={pullDown} onpointermove={pullMove} onpointerup={pullUp} onpointercancel={pullUp}><span></span><strong>Szczegóły</strong><button class="btn link" onclick={close}>Gotowe</button></div>
     {:else}
       <div class="top"><span class="caps">Szczegóły</span><button class="btn link" onclick={close}>Zamknij</button></div>
     {/if}
@@ -143,6 +163,9 @@
   .attn :global(svg) { color: var(--warning); }
   .grow { flex: 1; min-width: 0; }
   .bg { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.25); }
+  .sheet { transition: transform var(--dur-anim) ease; }
+  .sheetbar { touch-action: none; }
+  .grab { width: 36px; height: 5px; margin: -6px auto 2px; border-radius: 3px; background: var(--circle); }
   .sheet .box { background: var(--card); border-radius: 24px; padding: 14px 18px; border: 0; }
   .sheet .ttl { font-size: 20px; }
   .sheet .nts { font-size: 17px; }
