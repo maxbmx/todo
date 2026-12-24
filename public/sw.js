@@ -1,6 +1,6 @@
 // Service worker: aplikacja otwiera się bez sieci. Dane z GitHub API nie są tu buforowane
 // (aplikacja trzyma własną kopię plików), więc synchronizacja zawsze widzi świeże dane.
-const CACHE = "todo-shell-v29";
+const CACHE = "todo-shell-v30";
 
 self.addEventListener("install", () => self.skipWaiting());
 

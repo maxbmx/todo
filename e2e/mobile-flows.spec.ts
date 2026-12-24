@@ -360,3 +360,65 @@ test("akcje przesunięcia ma najwyżej jeden wiersz; stuknięcie obok je chowa",
   await page.mouse.click(200, 700);
   await expect(page.getByRole("button", { name: "Usuń", exact: true })).toHaveCount(0);
 });
+
+test("regresja: „Cofnij” po odhaczeniu nie cofa późniejszego przeciągnięcia (komunikat znika po nowej zmianie)", async ({ page }) => {
+  await open(page, /Praca/);
+  await task(page, "Strategia na 2027").locator(".check").click();
+  await expect(page.getByRole("status")).toContainText("Wykonane");
+  // przeciągnięcie wykonanego zadania do innej sekcji to nowa zmiana
+  const src = (await task(page, "Strategia na 2027").boundingBox())!;
+  const dst = (await task(page, "Telefon do zespołu").boundingBox())!;
+  await page.mouse.move(src.x + 80, src.y + src.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(src.x + 80, dst.y + dst.height - 4, { steps: 12 });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Cofnij" })).toHaveCount(0);
+  // ⌘Z cofa ostatnią zmianę (przeniesienie), zadanie zostaje wykonane
+});
+
+test("regresja: „Cofnij” w komunikacie przywraca zadanie jako niewykonane w tym samym miejscu", async ({ page }) => {
+  await open(page, /Praca/);
+  const before = await page.locator(".task .title").allTextContents();
+  await task(page, "Strategia na 2027").locator(".check").click();
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect(task(page, "Strategia na 2027").locator(".check.done")).toHaveCount(0);
+  await page.waitForTimeout(4500);
+  await expect(page.locator(".task .title")).toHaveText(before);
+});
+
+test("regresja: dwa komunikaty po sobie – „Cofnij” cofa tylko ostatnią zmianę", async ({ page }) => {
+  await open(page, /Dom/);
+  await swipe(page, "Posprzątać kuchnię", -150);
+  await page.getByRole("button", { name: "Usuń", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: /Usuń/ }).click();
+  await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0);
+  await task(page, "Kupić ręcznik papierowy").locator(".check").click();
+  await expect(page.getByRole("status")).toContainText("Wykonane");
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect(task(page, "Kupić ręcznik papierowy").locator(".check.done")).toHaveCount(0);
+  await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0); // usunięcie zostaje
+});
+
+test("niefunkcjonalny: 300 losowych gestów bez błędów i bez zawieszonych stanów", async ({ page }) => {
+  test.setTimeout(120_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const vp = page.viewportSize()!;
+  for (let i = 0; i < 300; i++) {
+    const x = Math.floor(rnd() * vp.width), y = Math.floor(rnd() * vp.height), r = rnd();
+    if (r < 0.6) await page.mouse.click(x, y);
+    else if (r < 0.7) await page.mouse.dblclick(x, y);
+    else if (r < 0.85) { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + (rnd() - 0.5) * 300, y + (rnd() - 0.5) * 300, { steps: 5 }); await page.mouse.up(); }
+    else await page.keyboard.press(["Escape", "Enter", "a", "Backspace"][Math.floor(rnd() * 4)]!);
+  }
+  await page.waitForTimeout(800);
+  expect(errors).toEqual([]);
+  const stuck = await page.evaluate(() => ({
+    dragged: document.querySelectorAll("[data-dragged=true]").length,
+    slots: document.querySelectorAll("[data-slot], .slot").length,
+    half: [...document.querySelectorAll<HTMLElement>(".task")].filter((t) => /translateX\((?!-?88px)/.test(t.style.transform)).length,
+  }));
+  expect(stuck).toEqual({ dragged: 0, slots: 0, half: 0 });
+});

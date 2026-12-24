@@ -25,14 +25,21 @@ class Reo {
    */
   arrange<T>(kind: "lists" | "sections", items: T[], keyOf: (t: T) => string): T[] {
     if (this.kind !== kind || !this.order) return items;
-    const order = this.order;
-    const movable = items.filter((t) => order.includes(keyOf(t))).sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b)));
-    let i = 0;
-    return items.map((t) => (order.includes(keyOf(t)) ? movable[i++] : t));
+    return arrangeBy(this.order, items, keyOf);
   }
   isDragged(kind: "lists" | "sections", key: string): boolean {
     return this.kind === kind && this.key === key;
   }
+}
+
+/**
+ * Nowa kolejność tylko dla elementów, które się przestawia; pozostałe (np. „Bez sekcji”, Inbox) zostają
+ * dokładnie na swoich miejscach – przestawiane wypełniają w nowej kolejności tylko swoje miejsca.
+ */
+export function arrangeBy<T>(order: string[], items: T[], keyOf: (t: T) => string): T[] {
+  const movable = items.filter((t) => order.includes(keyOf(t))).sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b)));
+  let i = 0;
+  return items.map((t) => (order.includes(keyOf(t)) ? (movable[i++] as T) : t));
 }
 
 export const reo = new Reo();

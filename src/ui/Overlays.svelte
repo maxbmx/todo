@@ -62,7 +62,7 @@
 {/if}
 
 {#if store.toast}
-  <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} class:nofab={phone && store.phoneScreen !== "home" && (store.view === "trash" || store.view === "search")} role="status"><span>{store.toast.text}</span><button onclick={() => store.undo()}>Cofnij</button></div>
+  <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} class:nofab={phone && store.phoneScreen !== "home" && (store.view === "trash" || store.view === "search")} role="status"><span>{store.toast.text}</span>{#if store.toast.rev !== undefined}<button onclick={() => store.undoToast()}>Cofnij</button>{/if}</div>
 {/if}
 
 {#if store.shortcutsOpen}

@@ -94,7 +94,10 @@ class Store {
   /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji). */
   inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
-  toast = $state<{ id: number; text: string } | null>(null);
+  /** Komunikat; `rev` = numer zmiany w historii, którą cofa jego „Cofnij” (brak = komunikat bez cofania). */
+  toast = $state<{ id: number; text: string; rev?: number } | null>(null);
+  /** Rośnie z każdą nową zmianą w historii ⌘Z – „Cofnij” w komunikacie działa tylko dla zmiany, którą opisuje. */
+  private histRev = 0;
   /** Świeżo wykonane zadania: widoczne jeszcze przez chwilę ("show"), potem gasną ("fade"). */
   recentDone = $state<Record<string, "show" | "fade">>({});
   /** Lista, której nazwę właśnie zmieniamy w pasku bocznym. */
@@ -193,7 +196,7 @@ class Store {
   async reopen(saved: SavedVault): Promise<boolean> {
     const v = await restoreVault(saved, true);
     if (!v) {
-      this.flash("Nie mam dostępu do tego folderu. Wybierz go ponownie.");
+      this.flash("Nie mam dostępu do tego folderu. Wybierz go ponownie.", false);
       return false;
     }
     await this.open(v, true);
@@ -305,6 +308,9 @@ class Store {
     } else {
       this.history.push({ before, after });
       if (this.history.length > HISTORY) this.history.shift();
+      this.histRev++;
+      // Nowa zmiana: komunikat o poprzedniej znika, żeby jego „Cofnij” nie cofnęło czegoś innego niż opisuje.
+      if (this.toast?.rev !== undefined) this.toast = null;
     }
     this.typing = { key: opts.typingKey ?? "", at: now };
     this.redoStack = [];
@@ -372,6 +378,13 @@ class Store {
     return this.queue;
   }
 
+  /** „Cofnij” w komunikacie: cofa dokładnie zmianę, którą komunikat opisuje (jeśli nic nowszego jej nie przykryło). */
+  async undoToast(): Promise<void> {
+    const t = this.toast;
+    this.toast = null;
+    if (t?.rev !== undefined && t.rev === this.histRev) await this.undo();
+  }
+
   async undo(): Promise<void> {
     const h = this.history.pop();
     if (!h) return;
@@ -396,9 +409,9 @@ class Store {
     if (typeof this.view === "string" && this.view.endsWith(".md") && !(this.view in this.files)) this.view = "inbox";
   }
 
-  flash(text: string): void {
+  flash(text: string, undoable = true): void {
     const id = Date.now();
-    this.toast = { id, text };
+    this.toast = { id, text, rev: undoable ? this.histRev : undefined };
     setTimeout(() => {
       if (this.toast?.id === id) this.toast = null;
     }, 6000);
@@ -636,7 +649,7 @@ class Store {
     this.confirm = null;
     this.selected = null;
     if (Object.keys(out).length) await this.commit(out);
-    this.flash("Opróżniono Ostatnio usunięte");
+    this.flash("Opróżniono Ostatnio usunięte", Object.keys(out).length > 0);
   }
 
   /**
