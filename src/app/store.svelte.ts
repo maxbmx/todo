@@ -1,3 +1,4 @@
+import { flushSync } from "svelte";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
   addSection as addSectionMd, deleteTask as deleteTaskMd, insertTask, moveTaskBefore, newFileContent, purgeTrash as purgeTrashMd, removeSection as removeSectionMd,
@@ -511,11 +512,11 @@ class Store {
     if (!this.isList) this.go("inbox");
     this.selected = null;
     this.inline = `sec:${section}`;
-    queueMicrotask(() => requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
-      el?.focus();
-      el?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    }));
+    // iOS pokazuje klawiaturę tylko przy fokusie w tym samym stuknięciu: najpierw wiersz w DOM, potem fokus od razu.
+    flushSync();
+    const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
+    el?.focus({ preventScroll: true });
+    requestAnimationFrame(() => el?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }
 
   /** Zapisuje wiersz nowego zadania (Enter albo kliknięcie obok). */
