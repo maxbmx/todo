@@ -91,8 +91,7 @@
   .rec { min-height: 56px; }
   .mark { color: var(--blue); font-weight: 600; }
   .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: #fff; font-weight: 600; }
-  .theme > button { min-height: 28px; font-size: 13px; }
-  .theme > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+  .theme > button { font-size: 13px; }
   .create { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
   .set > * { flex-shrink: 0; }

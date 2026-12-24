@@ -209,7 +209,7 @@
     data-dragged={dnd.drag?.id === t.id}
     role="button"
     tabindex="0"
-    aria-label={label}
+    aria-label={inline ? undefined : label}
     style:transform={phone && !card && offset ? `translateX(${offset}px)` : undefined}
     style:transition={swiping ? "none" : undefined}
     onpointerdown={down}

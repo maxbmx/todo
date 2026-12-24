@@ -157,7 +157,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .opt.on { background: var(--blue); color: #fff; }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
 .seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: 7px; font-weight: 500; white-space: nowrap; color: var(--text); }
-.seg > button.on { background: var(--blue); color: #fff; }
+.seg > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
 .seg.icons > button { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); }
 .seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
 
@@ -229,4 +229,5 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
   /* Dotyk: przycisk przygasa pod palcem jak w iOS (zamiast efektu najechania, którego tu nie ma). */
   button:not(:disabled):active { opacity: 0.55; transition: opacity 0s; }
   button { transition: opacity 0.2s; touch-action: manipulation; }
+  .seg > button { min-height: 32px; }
 }
