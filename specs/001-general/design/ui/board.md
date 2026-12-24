@@ -1,0 +1,49 @@
+# UI — Tablica
+
+## 1. Cel widoku
+Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do planowania etapów (np. Do zrobienia / W toku / Gotowe).
+
+## 2. Layout
+- Kolumny w poziomie, przewijane w bok; przyciąganie do kolumny przy przewijaniu.
+- Mac: kolumna 272 px, odstęp 16 px; iPhone: kolumna 290 px, pasek od krawędzi do krawędzi ekranu (margines −16 px, padding 16 px).
+- Pierwsza kolumna „Bez sekcji” (gdy są zadania bez sekcji albo lista nie ma sekcji), potem sekcje, na końcu przycisk „+ Nowa sekcja” (Mac 44 px wysokości; iPhone 160 × 52 px).
+
+## 3. Hierarchia komponentów
+- Board
+  - Column ×n
+    - ColumnHeader – nazwa (dwuklik = edycja), liczba zadań, menu
+    - Card (TaskRow w wariancie karty) ×n
+    - InlineAdd (karta)
+    - AddButton „+ Dodaj zadanie”
+  - NewSectionButton
+
+## 4. Wygląd
+- Kolumna: tło `side`, zaokrąglenie 14 px, padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
+- Nagłówek kolumny: Mac 13 px semibold, iPhone 15 px; liczba zadań `muted`, regular.
+- Karta: tło `card`, zaokrąglenie 10 px (iPhone 12 px), padding 10 × 12 px (iPhone 12 px), `shadow-card`.
+- „+ Dodaj zadanie”: `accent`, 13 px (iPhone 15 px), wysokość 32 px (iPhone 40 px).
+
+## 5. Interakcje
+- Dodawanie, edycja i odhaczanie kart – jak w liście ([task-list.md](./task-list.md)).
+- Przeciąganie kart między kolumnami i kolumn za nagłówek (DND-01, DND-02); kolumny „Bez sekcji” nie da się przestawić.
+- Nowa sekcja: kolumna od razu z polem nazwy (SEC-01).
+
+## 6. Stany widoku
+- **Pusta tablica** – sama kolumna „Bez sekcji” z „+ Dodaj zadanie” i „+ Nowa sekcja”.
+- **Domyślny** – kolumny z kartami.
+- **W trakcie przeciągania** – przyciąganie przy przewijaniu wyłączone; cel ma ramkę 2 px `accent`.
+
+## 7. Animacje
+- Uniesiona kolumna: obrót 2,5°, 150 ms ease-out, `shadow-lift`.
+- Rozsuwanie kart i wjazd po upuszczeniu: 200 ms.
+
+## 8. Responsywność
+- iPhone: przewijanie poziome palcem, przyciąganie „mandatory” do początku kolumny.
+
+## 9. Dostępność
+- Karty fokusowalne jak wiersze listy; nazwy kolumn to nagłówki h2.
+
+## 10. Kryteria akceptacji
+- [x] Przełączenie Lista ↔ Tablica nie zmienia danych (LIST-06).
+- [x] Przeciąganie kolumny nie rusza „Bez sekcji” (DND-02).
+- [x] Na iPhonie widać krawędź następnej kolumny (sygnał przewijania).

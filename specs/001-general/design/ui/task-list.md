@@ -1,0 +1,121 @@
+# UI — Lista zadań
+
+## 1. Cel widoku
+Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
+
+## 2. Layout
+- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; wypełnia całą dostępną szerokość (bez maksimum – zob. README).
+  - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
+  - Nagłówek, pod nim (16 px odstępu) grupy zadań.
+- **iPhone**: pełna szerokość ekranu.
+  - Margines: 8 px + bezpieczny obszar u góry, 16 px po bokach, 120 px na dole (miejsce na pływający +).
+  - Pasek górny 44 px, nagłówek, grupy zadań.
+- Zadania bez sekcji na górze, potem sekcje w kolejności z pliku (SEC-05 na tablicy).
+- Odstępy: 4, 8, 12, 16, 24, 40 px.
+
+## 3. Hierarchia komponentów
+- MainView (`main.main`)
+  - PhoneBar (iPhone): „‹ Listy”, „Więcej” (···)
+  - SaveError (pasek błędu zapisu, gdy jest)
+  - Header (`header.head`)
+    - ListLook – kolorowe kółko z ikoną (przycisk koloru i ikony)
+    - ListTitle – pole nazwy edytowane w miejscu (Inbox: zwykły nagłówek)
+    - ViewSwitch – Lista / Tablica (Mac)
+    - MoreButton (Mac) → menu listy
+    - AddButton „+” (Mac)
+  - Groups
+    - Group (bez sekcji, potem każda sekcja)
+      - SectionHeader – nazwa sekcji, menu sekcji
+      - TaskRow ×n
+        - Check (kółko)
+        - TaskTitle, TaskNotes (pierwsza linia opisu)
+        - InfoButton ⓘ (iPhone, w edycji)
+        - Warn ⚠ (S-11)
+      - InlineAdd – nowe zadanie w miejscu
+  - EmptyState
+  - Fab „+” (iPhone)
+  - Toast z „Cofnij” (Overlays)
+
+## 4. Wygląd
+
+| Element | Mac | iPhone |
+| --- | --- | --- |
+| Nazwa listy | 28/36 px, bold (700) | 32/40 px, bold |
+| Nagłówek sekcji | 15/20 px, semibold, `text`; linia 0,5 px pod spodem | 17/24 px, semibold, bez linii |
+| Tytuł zadania | 14/20 px, regular, `text` | 17/24 px, regular |
+| Opis pod tytułem (1 linia) | 12 px, `text-muted` | 14 px |
+| Wiersz zadania | 32 px (padding 6 × 10 px), zaokrąglenie 8 px, bez linii | min. 53 px (padding 14 px), linia 0,5 px `sep` na dole, bez zaokrągleń |
+| Kółko | 20 × 20 px, obwódka 1 px `circle` | 24 × 24 px |
+| Odstęp kółko–tekst | 10 px | 12 px |
+| Przyciski w nagłówku | 32 × 32 px, tło `fill`, zaokrąglenie 8 px; „+” tło `accent` | „Więcej” 40 × 40 px |
+| Pływający + | – | 56 × 56 px, zaokrąglenie 16 px, `accent`, bez cienia; 20 px od prawej, 24 px + bezpieczny obszar od dołu |
+
+- Tło białe (`bg`), w ciemnym motywie `bg` ciemne.
+- Wykonane: kółko wypełnione `success` z ✓, tytuł `text-muted`, przekreślony.
+- Kontenery bez cieni i obramowań.
+
+## 5. Interakcje
+
+### Dodawanie zadania (TASK-02)
+- Mac: ⌘N (w przeglądarce N), „+” w nagłówku, dwuklik w puste miejsce, „Dodaj zadanie” w menu sekcji.
+- iPhone: pływający +, dwa stuknięcia w puste miejsce.
+- Wiersz z przerywanym kółkiem `accent` pojawia się na końcu sekcji, kursor w polu od razu.
+- Enter zapisuje i otwiera kolejny pusty wiersz; klik / stuknięcie obok zapisuje i zamyka; Esc anuluje.
+- Puste zadanie nie zostaje zapisane.
+
+### Edycja zadania (TASK-05)
+- Mac: dwuklik w tytuł albo Enter na zaznaczonym; iPhone: stuknięcie w zadanie.
+- Edycja w miejscu: ten sam krój i położenie tekstu, bez ramki i tła; kursor na końcu.
+- iPhone: tytuł zawija się, pod nim pole „Notatki”, po prawej ⓘ (szczegóły).
+- Enter (tytuł) / klik obok zapisuje; Esc anuluje zmiany.
+- Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne.
+
+### Zaznaczanie (Mac)
+- Klik w wiersz zaznacza (S-03) i otwiera szczegóły; ↑ ↓ zmieniają zaznaczenie; ⌘↑ ⌘↓ przesuwają zadanie.
+
+### Ukończenie zadania (TASK-03)
+- Kółko, Spacja (Mac) albo przesunięcie w prawo (iPhone).
+- Kółko wypełnia się `success`, tytuł przekreślony, dźwięk (TASK-10).
+- Gdy wykonane są ukryte: zadanie zostaje 4 s, potem znika w 200 ms. Gdy pokazane: zostaje na miejscu.
+- Komunikat „Wykonane · Cofnij” (UNDO-04).
+
+### Usuwanie
+- Mac: Delete na zaznaczonym; iPhone: przesunięcie w lewo → „Usuń”. Zawsze potwierdzenie (UNDO-01).
+
+### Przeciąganie
+- Według [../../../005-drag-and-drop/spec.md](../../../005-drag-and-drop/spec.md).
+
+## 6. Stany widoku
+- **Pusta lista** – tekst na środku, 110 px od nagłówka, `faint`: „Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.” (iPhone: „Stuknij dwa razy…”). Znika, gdy otwarty jest nowy wiersz.
+- **Domyślny** – zadania niewykonane, w grupach.
+- **Z wykonanymi** – „Pokaż wykonane zadania (n)” w menu; wykonane na miejscu, przekreślone.
+- **Błąd zapisu** – pasek nad listą (tło `danger` 12%, zaokrąglenie 10 px): „Nie udało się zapisać zmian…” + „Spróbuj ponownie” (iPhone: „Ponów”); zadania pliku z ⚠ (S-11).
+- **Wczytywanie** – brak osobnego stanu (zob. README).
+
+## 7. Animacje
+- Kółko (wypełnienie): 200 ms (`dur-anim`).
+- Zniknięcie wykonanego: przezroczystość, 200 ms, liniowo, po 4 s.
+- Tło najechania i zaznaczenia: 200 ms.
+- Przeciąganie: rozsuwanie sąsiadów i wjazd po upuszczeniu 200 ms, obrót 150 ms.
+- `prefers-reduced-motion`: wszystko natychmiast.
+
+## 8. Responsywność
+- ≤ 700 px – układ iPhone (tabela wyżej).
+- Długie tytuły zawijają się (`overflow-wrap: anywhere`); w edycji na iPhonie pole rośnie z tekstem.
+- Na dotyku pola ≥ 16 px; przytrzymanie nie zaznacza tekstu i nie otwiera menu systemowego.
+
+## 9. Dostępność
+- Każdy wiersz ma etykietę „<tytuł>, wykonane / niewykonane, sekcja <nazwa>”; wiersz jest fokusowalny; fokus z klawiatury: obwódka 2 px `accent`, odsunięta 2 px.
+- Kółko to przycisk z etykietą „Oznacz jako wykonane” / „Oznacz jako niewykonane”.
+- Przyciski ikonowe mają `aria-label` („Więcej”, „Dodaj nowe zadanie”, „Nowe zadanie”, „Zmień kolor i ikonę”, „Szczegóły”).
+- Pole nazwy listy: etykieta „Nazwa listy”; pole nowego zadania: „Tytuł nowego zadania”.
+- Kontrast tekstu AA w obu motywach (`muted` i `text-muted` na `bg`).
+
+## 10. Kryteria akceptacji
+- [x] Brak przewijania poziomego przy 320 px (pomiar).
+- [x] Obsługa bez myszy na Macu: ⌘N, ↑ ↓, Enter, Spacja, Delete, Esc (GEN-04).
+- [x] Długie tytuły zawijają się (Mac i iPhone).
+- [x] Pusta lista, domyślny, z wykonanymi, błąd zapisu – obsłużone.
+- [x] Pole nowego zadania ma fokus od razu, także po stuknięciu w + na iPhonie (TASK-02).
+- [ ] Obszar dotyku kółka ≥ 44 × 44 px (teraz 24 × 24) – do ustalenia.
+- [ ] Maksymalna szerokość treści na szerokim oknie – do ustalenia.

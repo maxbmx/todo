@@ -19,6 +19,7 @@ Ważne dokumenty:
 - `specs/001-general/data-model.md` – format plików,
 - `specs/001-general/design/tokens.md` – tokeny i gdzie są w kodzie,
 - `specs/001-general/design/states.md` – stany zadania i kursory,
+- `specs/001-general/design/ui/` – opis każdego widoku (szablon `_template.md`),
 - `specs/001-general/design/consistency.md` – decyzje spójności i zasada „bez efektów spoza specyfikacji”,
 - `specs/001-general/testing.md` i `regressions.md` – testy i rejestr błędów.
 
@@ -53,5 +54,5 @@ Zmiana jest gotowa, gdy:
 - Interakcja (przeciąganie zadań, sekcji i list, przesunięcie, edycja w miejscu) nie zmienia niczego poza tym, czego dotyczy: elementy obok (zadania bez sekcji, Inbox, inne wiersze) zostają na swoich miejscach w trakcie i po zakończeniu, na liście i na tablicy. Sprawdza to test e2e stanu w trakcie, nie tylko wyniku.
 - Ma testy według `specs/001-general/testing.md`, z ID wymagań w nazwie testu: jednostkowe, funkcjonalne, regresyjne i niefunkcjonalne, które jej dotyczą. Każdy zgłoszony błąd ma test „<ID> regresja: …” i wpis w `specs/001-general/regressions.md` odtwarzający zgłoszony scenariusz, napisany przed poprawką, oraz testy kombinacji akcji, które ten błąd ujawnił.
 - Przed wypchnięciem przechodzi `npm run verify` (svelte-check, testy jednostkowe, e2e); po wypchnięciu CI jest zielone.
-- Specyfikacja i prototyp opisują to samo co aplikacja.
+- Specyfikacja (w tym opis widoku w `specs/001-general/design/ui/`) i prototyp opisują to samo co aplikacja.
 

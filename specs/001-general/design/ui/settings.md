@@ -1,0 +1,43 @@
+# UI — Ustawienia
+
+## 1. Cel widoku
+Zmiana folderu z listami i motywu; nic więcej (SET-01, SET-02).
+
+## 2. Layout
+- **Mac**: okno 480 px na środku, tło `bg-2`, padding 12 × 16 × 22 px.
+- **iPhone**: pełny ekran, padding 16 px po bokach.
+- Strona główna i podstrona „Otwórz folder” (ten sam pasek z „Wstecz”).
+
+## 3. Hierarchia komponentów
+- Settings
+  - Bar: tytuł „Ustawienia” / „Otwórz folder”, „Gotowe”
+  - Section „Folder z listami”: nazwa folderu, ścieżka, „Otwórz inny folder ›”
+  - Section „Wygląd”: przełącznik Jak system / Jasny / Ciemny
+  - Note: jak aplikacja zapisuje pliki
+  - Podstrona: opis, „Ostatnio otwierane”, „Otwórz folder”, „Utwórz nowy folder”
+
+## 4. Wygląd
+- Tytuł paska 16 px semibold; „Gotowe” `accent`.
+- Nagłówki sekcji: Mac 12 px wersaliki `muted`; iPhone 17 px semibold `faint`.
+- Grupa: tło `card`, zaokrąglenie 10 px (iPhone 26 px); wiersz 44 px (iPhone 52 px), linia 0,5 px między wierszami.
+- „Otwórz folder”: 48 px, tło `accent`, zaokrąglenie 12 px.
+
+## 5. Interakcje
+- Zmiana motywu działa od razu i zostaje na urządzeniu.
+- „Gotowe” / Esc / ⌘, zamyka.
+
+## 6. Stany widoku
+- **Domyślny**, **podstrona folderu**, **brak dostępu do folderu** (komunikat `red`).
+
+## 7. Animacje
+- Okno: 180 ms (jak inne okna).
+
+## 8. Responsywność
+- ≤ 700 px – pełny ekran.
+
+## 9. Dostępność
+- Przełącznik motywu: `role="radiogroup"`, opcje `role="radio"` z `aria-checked`.
+
+## 10. Kryteria akceptacji
+- [x] Motyw zostaje po ponownym uruchomieniu (SET-02).
+- [x] Brak ustawień powiadomień i list inteligentnych (SET-01).

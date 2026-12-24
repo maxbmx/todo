@@ -25,6 +25,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | Stany zadania S-01–S-11 i kursory | [001-general/design/states.md](./001-general/design/states.md) |
 | Decyzje spójności i zasada „bez efektów spoza specyfikacji” | [001-general/design/consistency.md](./001-general/design/consistency.md) |
 | Różnice Mac / Windows / iPhone (dotyk, iOS Safari) | [001-general/design/platforms.md](./001-general/design/platforms.md) |
+| Opis interfejsu widok po widoku (layout, wymiary, interakcje, stany, kryteria) | [001-general/design/ui/](./001-general/design/ui/README.md) |
 | Rodzaje testów i zasady | [001-general/testing.md](./001-general/testing.md) |
 | Rejestr zgłoszonych błędów i ich testów | [001-general/regressions.md](./001-general/regressions.md) |
 

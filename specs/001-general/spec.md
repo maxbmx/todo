@@ -39,4 +39,5 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 
 - [data-model.md](./data-model.md) – format plików.
 - [design/](./design/) – tokeny, komponenty, stany, spójność, platformy.
+- [design/ui/](./design/ui/README.md) – opis interfejsu widok po widoku.
 - [testing.md](./testing.md), [regressions.md](./regressions.md), [tests.md](./tests.md).
