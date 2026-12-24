@@ -42,6 +42,7 @@ Zmiana jest gotowa, gdy:
 
 - Działa tak samo na komputerze i na iPhonie, w jasnym i ciemnym motywie.
 - Jest zgodna z założonymi stylami: kontraktem stanów (`specs/001-mvp/contracts/ui-states.md`, w tym sekcja „Spójność”) i tokenami w `src/ui/styles.css`. Żadnych wyjątków (własny kolor, cień, odstęp, animacja, inny wygląd tego samego elementu) bez wyraźnego polecenia właściciela produktu; takie polecenie zapisuje się w specyfikacji.
+- Interakcja (przeciąganie zadań, sekcji i list, przesunięcie, edycja w miejscu) nie zmienia niczego poza tym, czego dotyczy: elementy obok (zadania bez sekcji, Inbox, inne wiersze) zostają na swoich miejscach w trakcie i po zakończeniu, na liście i na tablicy. Sprawdza to test e2e stanu w trakcie, nie tylko wyniku.
 - Ma test (Vitest lub e2e), a `npm test`, `npx svelte-check` i e2e przechodzą.
 - Specyfikacja i prototyp opisują to samo co aplikacja.
 

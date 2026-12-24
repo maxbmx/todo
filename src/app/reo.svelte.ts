@@ -19,13 +19,16 @@ class Reo {
     this.lifted = false;
   }
   /** Elementy w kolejności z przeciągania (gdy trwa) albo zwykłej. */
+  /**
+   * Nowa kolejność tylko dla elementów, które się przestawia; pozostałe (np. „Bez sekcji”, Inbox) zostają
+   * dokładnie na swoich miejscach – przestawiane wypełniają w nowej kolejności tylko swoje miejsca.
+   */
   arrange<T>(kind: "lists" | "sections", items: T[], keyOf: (t: T) => string): T[] {
     if (this.kind !== kind || !this.order) return items;
-    const rank = (k: string) => {
-      const i = this.order!.indexOf(k);
-      return i < 0 ? Number.MAX_SAFE_INTEGER : i;
-    };
-    return [...items].sort((a, b) => rank(keyOf(a)) - rank(keyOf(b)));
+    const order = this.order;
+    const movable = items.filter((t) => order.includes(keyOf(t))).sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b)));
+    let i = 0;
+    return items.map((t) => (order.includes(keyOf(t)) ? movable[i++] : t));
   }
   isDragged(kind: "lists" | "sections", key: string): boolean {
     return this.kind === kind && this.key === key;

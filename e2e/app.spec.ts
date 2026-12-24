@@ -403,3 +403,21 @@ test("wybór koloru i ikony: 8 kolorów i 8 ikon", async ({ page }) => {
   await expect(dlg.getByRole("button", { name: /^Kolor: / })).toHaveCount(8);
   await expect(dlg.locator(".ic")).toHaveCount(8);
 });
+
+test("przeciąganie sekcji nie rusza zadań bez sekcji (w trakcie i po upuszczeniu)", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  const heads = page.locator(".group h2.sec");
+  const from = (await heads.nth(1).boundingBox())!; // W toku
+  const to = (await heads.nth(0).boundingBox())!; // Sprzedaż
+  const first = () => page.locator(".task .title").first();
+  await page.mouse.move(from.x + from.width - 60, from.y + from.height / 2);
+  await page.mouse.down();
+  if (isPhone(page)) await page.waitForTimeout(500);
+  await page.mouse.move(from.x + from.width - 60, to.y - 4, { steps: 12 });
+  await expect(first()).toHaveText("Strategia na 2027");
+  await page.mouse.up();
+  await expect(first()).toHaveText("Strategia na 2027");
+  await expect(page.locator(".group h2 input").first()).toHaveValue("W toku");
+  await page.reload();
+});
