@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { reo } from "../app/reo.svelte";
   import { reorderDown } from "../app/reorder";
   import type { Group } from "../app/groups";
+  import { openCount } from "../app/model";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
   import InlineAdd from "./InlineAdd.svelte";
@@ -16,11 +16,15 @@
 
   let editingCol = $state<string | null>(null);
   let lastClick = { key: "", at: 0 };
-  const cols = $derived(reo.arrange("sections", groups, (g) => (g.section ? g.section : `#${g.key}`)));
-  /** Licznik kolumny zmienia się już w trakcie przeciągania. */
+  /** Licznik kolumny (z podzadaniami) zmienia się już w trakcie przeciągania, gdy widać miejsce upuszczenia. */
   function count(g: Group): number {
-    const left = g.items.filter((t) => !t.done && !dnd.isDragged(t.id)).length;
-    return left + (dnd.isOver(g.key) ? (dnd.drag?.ids ?? []).filter((id) => !store.task(id)?.done).length : 0);
+    const all = openCount(g.items);
+    const { drop, list, trash } = dnd.target;
+    if (!dnd.drag || !(drop || list || trash)) return all;
+    const moved = dnd.drag.ids.map((id) => store.task(id)).filter((t) => !!t);
+    const here = moved.filter((t) => g.items.some((x) => x.id === t.id || x.id === t.parent));
+    const into = drop === g.key || g.items.some((t) => drop === `sub:${t.id}`);
+    return all - openCount(here) + (into ? openCount(moved) : 0);
   }
   /** Kolumnę przenosi się za nagłówek albo puste miejsce (na iPhonie po przytrzymaniu). */
   function colDown(e: PointerEvent, g: Group) {
@@ -29,14 +33,11 @@
     const p = path;
     const sec = g.section;
     reorderDown(e, {
-      key: sec, axis: "x", el, selector: ".board > [data-sec]", attr: "data-sec",
+      kind: "sections", key: sec, axis: "x", el, selector: ".board > [data-sec]", attr: "data-sec",
       hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
-      fixed: true,
-      onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "x"),
-      apply: (order, offset) => reo.set("sections", sec, order, offset),
-      overSide: (at, list) => reo.overSide(at, list === p ? null : list),
-      dropOnList: (list) => void tick().then(() => store.moveSection(p, sec, list)), // po tick sekcja jest już na swoim miejscu
+      ownList: p,
+      dropOnList: (list) => void store.moveSection(p, sec, list),
       commit: (order) => void store.reorderSections(p, order),
     });
   }
@@ -66,12 +67,9 @@
 </script>
 
 <div class="board" class:phone class:dragging={!!dnd.drag}>
-  {#each cols as g (g.key)}
-    {@const lifted = !!g.section && reo.isDragged("sections", g.section)}
-    {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
+  {#each groups as g (g.key)}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <section class="col" class:loose={!g.section} class:lifted data-drop={g.key} data-sec={lifted ? undefined : g.section || undefined} onpointerdown={(e) => colDown(e, g)}
-      style={lifted ? reo.style("x") : undefined}>
+    <section class="col" class:loose={!g.section} class:dragged={!!g.section && reo.isDragged("sections", g.section)} data-drop={g.key} data-sec={g.section || undefined} onpointerdown={(e) => colDown(e, g)}>
       <h2>
         {#if editingCol === g.section && g.section}
           <input use:focus class="col-input" aria-label="Nazwa sekcji" autocomplete="off" value={g.section}
@@ -102,13 +100,11 @@
   .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col-w); overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
   .board.dragging { scroll-snap-type: none; }
   .col { position: relative; min-width: 0; border-radius: var(--radius-l); padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
-  /* Kolumna docelowa: niebieska obwódka. */
   /* Zadania bez sekcji: bez tła kolumny – karty leżą wprost na tablicy, sekcje pozostają „pudełkami”. */
   .col.loose { background: none; }
   .col.loose .name { color: var(--text-muted); }
-  /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
-  .col.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
-  @keyframes coltilt { from { rotate: 0deg; } }
+  /* S-07: przeciągana sekcja zostaje przygaszona na swoim miejscu. */
+  .col.dragged { opacity: 0.4; }
   h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; margin: 0 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .name { flex: 1; min-width: 0; cursor: grab; }
   .count { flex: none; font-size: 14px; color: var(--muted); font-weight: 400; }
@@ -119,7 +115,6 @@
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 var(--col-w-phone); scroll-snap-align: start; }
   .phone.dragging { scroll-snap-type: none; }
-  .phone .hole { flex: 0 0 var(--col-w-phone); }
   .phone .newcol { flex: 0 0 160px; min-height: 52px; }
   .phone .count { font-size: 17px; }
   .phone .add { min-height: 40px; font-size: 15px; }

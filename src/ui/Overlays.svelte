@@ -3,6 +3,7 @@
   import { store } from "../app/store.svelte";
   import { dnd } from "../app/dnd.svelte";
   import { QUICK_ENTRY_SHORTCUT } from "../platform/shortcut";
+  import Badge from "./Badge.svelte";
   import Icon from "./Icon.svelte";
   import TaskMenu from "./TaskMenu.svelte";
   import { isDesktop } from "../platform/os";
@@ -33,10 +34,11 @@
   });
   /** DND-10: pole „Usuń” na dole okna w trakcie przeciągania karty na tablicy. */
   const bin = $derived(!!dnd.drag && store.isList && store.board);
+  const mark = $derived(dnd.mark ?? reo.mark);
   const confirmTask = $derived(store.confirm?.kind === "task" ? store.task(store.confirm.id) : undefined);
   const confirmList = $derived(store.confirm?.kind === "list" ? store.listOf(store.confirm.path) : undefined);
   const confirmTrash = $derived(store.confirm?.kind === "trash");
-  const listCount = $derived(confirmList ? store.tasks.filter((t) => t.path === confirmList.path).length : 0);
+  const listCount = $derived(confirmList ? store.tasks.filter((t) => t.path === confirmList.path).reduce((n, t) => n + 1 + t.subs.filter((s) => !s.deleted).length, 0) : 0);
   const heading = $derived(confirmTrash ? "Opróżnić Ostatnio usunięte?" : confirmList ? `Usunąć listę „${confirmList.name}”?` : confirmTask?.deleted ? "Usunąć na zawsze?" : "Usunąć zadanie?");
   const detail = $derived(
     confirmTrash ? `Zadania do usunięcia na zawsze: ${store.trash.length}.`
@@ -99,14 +101,19 @@
       {#if dnd.drag.ids.length > 1}<span class="many">{taskCount(dnd.drag.ids.length)}</span>{/if}
     </div>
   {/if}
-  <!-- S-08: linia albo ramka nad przeciąganą kopią, żeby kopia jej nie zasłaniała. -->
-  {#if dnd.mark}<div class="mark {dnd.mark.kind}" style:left="{dnd.mark.x}px" style:top="{dnd.mark.y}px" style:width="{dnd.mark.w}px" style:height={dnd.mark.kind === "frame" ? `${dnd.mark.h}px` : undefined}></div>{/if}
+{:else if reo.ghost}
+  {@const l = reo.kind === "lists" ? store.listOf(reo.key ?? "") : undefined}
+  <div class="ghost" class:head={!l} style:left="{reo.ghost.x}px" style:top="{reo.ghost.y}px" style:width="{reo.ghost.w}px">
+    {#if l}<Badge color={l.color} icon={l.icon} size={20} />{/if}<span class="ellipsis">{l?.name ?? reo.key}</span>
+  </div>
 {:else if leaving}
   <!-- S-07: po upuszczeniu obrót cofa się płynnie w dur-anim -->
   <div class="ghost out" style:left="{leaving.x}px" style:top="{leaving.y}px" style:width="{leaving.w}px" style:transform-origin="{leaving.ox}px {leaving.oy}px">
     <span class="check" class:done={leaving.done}></span><span>{leaving.title}</span>
   </div>
 {/if}
+<!-- S-08: linia albo ramka nad przeciąganą kopią, żeby kopia jej nie zasłaniała. -->
+{#if mark}<div class="mark {mark.kind}" style:left="{mark.x}px" style:top="{mark.y}px" style:width={mark.kind === "vline" ? undefined : `${mark.w}px`} style:height={mark.kind === "line" ? undefined : `${mark.h}px`}></div>{/if}
 
 <style>
   .confirm { width: 300px; padding: 20px 16px 16px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
@@ -137,7 +144,9 @@
   .ghost { position: fixed; z-index: var(--z-drag); display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-anim) var(--ease); }
   .mark { position: fixed; z-index: var(--z-drag); pointer-events: none; }
   .mark.line { height: var(--stroke-target); margin-top: calc(var(--stroke-target) / -2); background: var(--accent); }
+  .mark.vline { width: var(--stroke-target); margin-left: calc(var(--stroke-target) / -2); background: var(--accent); }
   .mark.frame { border: var(--stroke-target) solid var(--accent); border-radius: var(--radius-m); }
+  .ghost.head { font-size: 18px; line-height: 24px; font-weight: 600; }
   /* DND-13: ile zadań jedzie razem. */
   .many { flex: none; margin-left: auto; color: var(--muted); font-size: 12px; line-height: 20px; }
   .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-anim) var(--ease); }

@@ -34,5 +34,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Enter i Spacja na wierszu z fokusem omijały zaznaczoną grupę (znalezione w testach) | TASK-15 | `e2e/multi.spec.ts` |
 | 2026-12-25 | Nowe podzadanie brało wcięcie z „zadania” w bloku kodu (znalezione w testach) | TASK-14 | `tests/nesting.test.ts` |
 | 2026-12-25 | Upuszczenie zadania na zadanie z podzadaniami nic nie robiło (podzadanie wymagało ruchu w prawo, a miejsce liczyło się od połowy całego bloku), a wiersze uciekały spod kursora | DND-11 | `e2e/nesting.spec.ts` „DND-11 regresja: nagranie…”, „…lista stoi w miejscu” |
+| 2026-12-25 | Licznik kolumny i listy pomijał podzadania („2” przy trzech zadaniach) | TASK-17 | `e2e/subtasks.spec.ts` „TASK-17 regresja: …” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

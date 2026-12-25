@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { files, external, board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { files, home, external, board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/005-drag-and-drop/spec.md (005 – przeciąganie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -90,7 +90,7 @@ const clippers = (page: Page, sel: string) =>
   });
 
 for (const view of ["tablica", "lista"] as const) {
-  test("DND-09 DND-08 regresja: uniesionej sekcji nic nie przycina, Esc przywraca (" + view + ")", async ({ page }) => {
+  test("DND-09 DND-08 regresja: kopii sekcji nic nie przycina, Esc przywraca (" + view + ")", async ({ page }) => {
     await start(page);
     await openList(page, /^Praca/);
     if (view === "tablica") await board(page);
@@ -103,11 +103,12 @@ for (const view of ["tablica", "lista"] as const) {
     const size = (await page.locator(`${sel}[data-sec='Sprzedaż']`).boundingBox())!;
     const to = view === "tablica" ? { x: a.x + 180, y: a.y + 10 } : { x: a.x + 60, y: a.y + 160 };
     await lift(page, { x: a.x + (view === "tablica" ? 60 : 150), y: a.y + 10 }, to);
-    await expect(page.locator(`${sel}.lifted`)).toHaveCount(1);
-    expect(await clippers(page, `${sel}.lifted`)).toEqual([]);
-    expect(await page.locator(`${sel}.lifted`).evaluate((e) => (e as HTMLElement).offsetWidth)).toBeCloseTo(size.width, 0);
+    await expect(page.locator(".ghost.head")).toHaveText("Sprzedaż");
+    await expect(page.locator(`${sel}.dragged`)).toHaveCSS("opacity", "0.4");
+    expect(await clippers(page, ".ghost")).toEqual([]);
+    expect((await page.locator(`${sel}[data-sec='Sprzedaż']`).boundingBox())!.width).toBeCloseTo(size.width, 0);
     await page.keyboard.press("Escape");
-    await expect(page.locator(`${sel}.lifted`)).toHaveCount(0);
+    await expect(page.locator(".ghost, .mark")).toHaveCount(0);
     await page.mouse.up();
     await page.waitForTimeout(300);
     expect(await sections(page)).toEqual(before);
@@ -217,7 +218,7 @@ test("DND-10: karta nad koszem nie przewija widoku; kosza nie ma na liście ani 
   await page.evaluate(() => { document.querySelector("main")!.scrollTop = 0; document.scrollingElement!.scrollTop = 0; });
   const h = (await page.locator(".col[data-sec='Długa'] h2").boundingBox())!;
   await lift(page, { x: h.x + 150, y: h.y + 10 }, { x: h.x + 190, y: h.y + 10 });
-  await expect(page.locator(".col.lifted")).toHaveCount(1);
+  await expect(page.locator(".col.dragged")).toHaveCount(1);
   await expect(page.locator("[data-trash]")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.mouse.up();
@@ -239,7 +240,7 @@ for (const view of ["lista", "tablica"]) {
     const before = await files(page);
     const names = await sections(page);
     const side = (n: string) => page.locator(".side [data-list]", { hasText: n });
-    const lifted = page.locator(".lifted");
+    const lifted = page.locator(".ghost");
     const drag = async (to: { x: number; y: number }) => {
       const h = (await page.locator("[data-sec='W toku'] h2").boundingBox())!;
       await lift(page, { x: h.x + 150, y: h.y + 12 }, to);
@@ -370,8 +371,62 @@ test("DND-09: przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczy
     await expect(page.locator(lifted)).toHaveCount(0);
   };
   await check(".task", ".ghost");
-  await check(".hdr.sec", ".group.lifted");
-  await check(".side .lrow", ".lrow.dragged .nav");
+  await check(".hdr.sec", ".ghost");
+  await check(".side .lrow", ".ghost");
   await board(page);
-  await check(".col[data-sec] h2", ".col.lifted");
+  await check(".col[data-sec] h2", ".ghost");
 });
+
+for (const what of ["lista", "sekcja", "kolumna"] as const) {
+  test(`DND-02 DND-03: ${what}: w trakcie wszystko stoi, linia pokazuje miejsce, elementy trafiają na linię`, async ({ page }) => {
+    if (isPhone(page) && what === "kolumna") await page.setViewportSize({ width: 690, height: 852 });
+    await start(page);
+    await external(page, "praca.md", "# Praca\n\n- [ ] Luzem\n\n## A\n\n- [ ] a1\n- [ ] a2\n- [ ] a3\n\n## B\n\n- [ ] b1\n\n## C\n");
+    if (what !== "lista") await openList(page, /^Praca/);
+    else if (isPhone(page)) await home(page);
+    if (what === "kolumna") {
+      await board(page);
+      if (!isPhone(page)) await page.setViewportSize({ width: 1500, height: 800 });
+      else await page.locator(".col[data-sec='A']").evaluate((e) => e.scrollIntoView({ inline: "start" }));
+      await page.waitForTimeout(400);
+    }
+    const sel = what === "lista" ? "[data-lrow]" : what === "sekcja" ? ".group[data-sec]" : ".col[data-sec]";
+    const items = page.locator(sel);
+    const names = () => (what === "lista" ? page.locator("[data-lrow] .grow").allInnerTexts() : sections(page));
+    const rects = () => page.locator(`${sel}, main .task`).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); }));
+    const X = what === "kolumna";
+    const before = await names();
+    const saved = await files(page);
+    const still = await rects();
+    const box = async (i: number) => (await items.nth(i).boundingBox())!;
+    const mark = page.locator(X ? ".mark.vline" : ".mark.line");
+    // pierwszy za drugi: tuż za jego środek
+    const a = await box(0);
+    const b = await box(1);
+    const from = { x: a.x + (X ? 60 : 100), y: a.y + 14 };
+    await lift(page, from, X ? { x: b.x + b.width / 2 + 10, y: from.y } : { x: from.x, y: b.y + b.height / 2 + 4 });
+    await expect(mark).toHaveCount(1);
+    expect(await rects()).toEqual(still);
+    const m = (await mark.boundingBox())!;
+    if (X) expect(Math.abs(m.x - (b.x + b.width + 8))).toBeLessThanOrEqual(2);
+    else expect(Math.abs(m.y - (b.y + b.height))).toBeLessThanOrEqual(14);
+    // nad sobą: bez linii
+    await page.mouse.move(from.x + 2, from.y + 2, { steps: 4 });
+    await expect(page.locator(".mark")).toHaveCount(0);
+    await page.mouse.move(X ? b.x + b.width / 2 + 10 : from.x, X ? from.y : b.y + b.height / 2 + 4, { steps: 6 });
+    await page.mouse.up();
+    await expect(page.locator(".mark, .ghost")).toHaveCount(0);
+    await expect.poll(names).toEqual([before[1], before[0], ...before.slice(2)]);
+    if (what !== "lista") await expect(page.locator("main .task .title").first()).toHaveText("Luzem");
+    // i z powrotem: drugi przed pierwszy
+    await page.waitForTimeout(350);
+    const c = await box(1);
+    const f = await box(0);
+    const back = { x: c.x + (X ? 60 : 100), y: c.y + 14 };
+    await lift(page, back, X ? { x: f.x + 30, y: back.y } : { x: back.x, y: f.y + 4 });
+    await expect(mark).toHaveCount(1);
+    await page.mouse.up();
+    await expect.poll(names).toEqual(before);
+    if (what !== "lista") expect((await files(page))["praca.md"]).toBe(saved["praca.md"]);
+  });
+}

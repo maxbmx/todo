@@ -162,3 +162,6 @@ export function clampSide(px: unknown, windowWidth: number): number {
   const v = typeof px === "number" && Number.isFinite(px) ? px : SIDE.base;
   return Math.round(Math.max(SIDE.min, Math.min(SIDE.max, windowWidth - SIDE.list, v)));
 }
+
+/** Ile otwartych zadań pokazuje licznik: zadanie i jego otwarte podzadania. Podzadania wykonanego zadania są schowane razem z nim. */
+export const openCount = (tasks: UiTask[]): number => tasks.reduce((n, t) => n + (t.done || t.deleted ? 0 : 1 + t.subs.filter((s) => !s.done && !s.deleted).length), 0);

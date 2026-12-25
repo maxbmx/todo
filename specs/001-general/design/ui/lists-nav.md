@@ -47,7 +47,7 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 - **Schowany** (Mac) – sam przycisk w rogu; po najechaniu pasek nad treścią z `shadow-pop`.
 
 ## 7. Animacje
-- Tło najechania 200 ms; przeciągany wiersz z `shadow-lift`, sąsiedzi rozsuwają się w 200 ms.
+- Tło najechania 200 ms; przeciągana kopia wiersza z `shadow-lift`, wiersze stoją, a linia pokazuje nowe miejsce (DND-02).
 
 ## 8. Responsywność
 - ≤ 700 px: ekran „Listy” zamiast paska.

@@ -39,7 +39,7 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
 
 ## 7. Animacje
 - Dodanie i zniknięcie karty: GEN-14.
-- Uniesiona kolumna: obrót 2,5° w `dur-anim`, `shadow-lift`.
+- Przeciągana kolumna: kopia nagłówka z `shadow-lift`, pionowa linia między kolumnami (DND-02).
 - Rozsuwanie kart i wjazd po upuszczeniu: `dur-anim`, `ease`.
 
 ## 8. Responsywność

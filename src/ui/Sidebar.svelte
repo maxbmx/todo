@@ -10,7 +10,6 @@
    * Pasek boczny (Mac/Windows): szukaj, Inbox, własne listy (przeciąganie, zmiana nazwy w miejscu),
    * Ostatnio usunięte i stopka z nową listą i ustawieniami.
    */
-  const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
   const hidden = $derived(!!store.settings.sidebarHidden);
   let inNav = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -44,7 +43,7 @@
     <span class="count">{store.count("inbox") || ""}</span>
   </button>
   <div class="gap" aria-hidden="true"></div>
-  {#each lists as l (l.path)}
+  {#each store.userLists as l (l.path)}
     <ListRow {l} />
   {/each}
   {#if store.newList}<NewListRow />{/if}

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { tick } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { reo } from "../app/reo.svelte";
   import { reorderDown } from "../app/reorder";
@@ -14,7 +13,6 @@
   // Nazwa listy pod tytułem tylko w wynikach wyszukiwania; w koszu nie (lista mogła już nie istnieć w plikach).
   const showList = $derived(store.view === "search");
   const path = $derived(store.currentPath);
-  const shown = $derived(reo.arrange("sections", groups, (g) => (g.kind === "section" ? (g.section ?? "") : `#${g.key}`)));
   /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
   function secDown(e: PointerEvent, g: Group) {
     if (g.kind !== "section" || !g.section || !path || (e.target as HTMLElement).closest("button")) return;
@@ -24,14 +22,11 @@
     const p = path;
     const sec = g.section;
     reorderDown(e, {
-      key: sec, axis: "y", el, selector: "main > [data-sec]", attr: "data-sec",
+      kind: "sections", key: sec, axis: "y", el, selector: "main > [data-sec]", attr: "data-sec",
       hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
-      fixed: true,
-      onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "y"),
-      apply: (order, offset) => reo.set("sections", sec, order, offset),
-      overSide: (at, list) => reo.overSide(at, list === p ? null : list),
-      dropOnList: (list) => void tick().then(() => store.moveSection(p, sec, list)), // po tick sekcja jest już na swoim miejscu
+      ownList: p,
+      dropOnList: (list) => void store.moveSection(p, sec, list),
       commit: (order) => void store.reorderSections(p, order),
     });
   }
@@ -53,11 +48,8 @@
   }
 </script>
 
-{#each shown as g (g.key)}
-  {@const lifted = g.kind === "section" && reo.isDragged("sections", g.section ?? "")}
-  {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
-  <section class="group" class:lifted data-drop={g.key} data-sec={g.kind === "section" && !lifted ? g.section : undefined}
-    style={lifted ? reo.style("y") : undefined}>
+{#each groups as g (g.key)}
+  <section class="group" class:dragged={!!g.section && reo.isDragged("sections", g.section)} data-drop={g.key} data-sec={g.kind === "section" ? g.section : undefined}>
     {#if g.kind === "section"}
       <h2 class="hdr sec" data-flip={g.key} onpointerdown={(e) => secDown(e, g)}>
         <input use:fresh={g.section ?? ""} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę, przeciągnij, aby przenieść"
@@ -76,12 +68,9 @@
 <style>
   .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: var(--radius-m); transition: box-shadow var(--dur-anim); }
   /* GEN-12: treść najwyżej --list-w; sekcja wystaje po 8 px z każdej strony (ramka celu). */
-  .group, .hole { max-width: calc(var(--list-w) + 16px); }
-  /* DND-09: uniesiona sekcja leży w warstwie nad aplikacją, a jej miejsce trzyma .hole (z marginesem nagłówka, który w sekcji wychodzi na zewnątrz). */
-  .hole { margin: 16px -8px 8px; }
-  :global(.phone) .hole { margin: 16px 0 0; }
-  .group.lifted h2 { margin-top: 0; }
-  .group.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); margin: 0; background: var(--card); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); transition: none; cursor: grabbing; }
+  .group { max-width: calc(var(--list-w) + 16px); }
+  /* S-07: przeciągana sekcja zostaje przygaszona na swoim miejscu. */
+  .group.dragged { opacity: 0.4; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--text); }
   .hdr.sec { cursor: grab; }
   .grow { flex: 1; min-width: 0; }

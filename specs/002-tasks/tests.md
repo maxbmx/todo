@@ -21,6 +21,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | TASK-14 | `e2e/review.spec.ts`: TASK-14 regresja: zmiana tytułu zaraz po odhaczeniu, ponowne otwarcie otwiera też podzadania<br>`e2e/subtasks.spec.ts`: TASK-14 TASK-13: podzadania: dodanie z menu i przyciskiem, Enter dodaje kolejne, Esc anuluje (<br>`e2e/subtasks.spec.ts`: TASK-14 TASK-03: odhaczenie zadania odhacza podzadania, ⌘Z i ponowne otwarcie przywracają; podzadanie nie zamyka zadania (<br>`e2e/subtasks.spec.ts`: TASK-14 UNDO-01 UNDO-02: usunięcie i przywrócenie podzadania i zadania z podzadaniami (<br>`e2e/subtasks.spec.ts`: TASK-14 SRCH-02 GEN-13: wyszukanie podzadania i strzałki po zadaniu i podzadaniach<br>`tests/nesting.test.ts`: TASK-14 regresja: „Dodaj podzadanie” nie bierze wcięcia z bloku kodu |
 | TASK-15 | `e2e/multi.spec.ts`: TASK-15: ⌘ / Ctrl i kliknięcie dodaje i odejmuje jedno zadanie<br>`e2e/multi.spec.ts`: TASK-15 GEN-04 GEN-13: Shift i strzałki, zwykła strzałka, Esc i zmiana listy<br>`e2e/multi.spec.ts`: TASK-15 TASK-11: Backspace, Enter i ⌘↓ przy kilku nic nie robią, prawy przycisk zostawia jedno |
 | TASK-16 | `e2e/multi.spec.ts`: TASK-16: kółko na wykonanym otwiera zaznaczone wykonane, kółko spoza grupy dotyczy jednego |
+| TASK-17 | `e2e/subtasks.spec.ts`: TASK-17 regresja: licznik kolumny i listy liczy też podzadania |
 <!-- coverage:end -->
 
 ## Bez testu automatycznego

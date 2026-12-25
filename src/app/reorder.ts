@@ -1,15 +1,17 @@
 import { dropSound, liftSound, unlockSound } from "./sound";
 import { haptic } from "../platform/haptics";
 import { motion } from "./motion";
+import { reo } from "./reo.svelte";
+
 /**
- * Zmiana kolejności przeciąganiem: przeciągany element jedzie za wskaźnikiem,
- * a pozostałe płynnie się rozsuwają (animacja FLIP). Używane dla list w pasku bocznym,
+ * Zmiana kolejności przeciąganiem: kopia jedzie za wskaźnikiem, elementy stoją w miejscu,
+ * a linia pokazuje, gdzie trafi przeciągany (jak przy zadaniach). Używane dla list w pasku bocznym,
  * nagłówków sekcji i kolumn tablicy. Myszą start po przesunięciu o kilka pikseli,
  * palcem po przytrzymaniu (wcześniejszy ruch to zwykłe przewijanie).
  */
 
 /** Zapamiętuje położenia, zmienia stan i animuje elementy, które się przesunęły. */
-export function flip(selector: string, keyAttr: string, skip: string | null, mutate: () => void): void {
+function flip(selector: string, keyAttr: string, mutate: () => void): void {
   const before = new Map<string, DOMRect>();
   document.querySelectorAll<HTMLElement>(selector).forEach((el) => before.set(el.getAttribute(keyAttr) ?? "", el.getBoundingClientRect()));
   mutate();
@@ -17,7 +19,7 @@ export function flip(selector: string, keyAttr: string, skip: string | null, mut
     document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
       const k = el.getAttribute(keyAttr) ?? "";
       const b = before.get(k);
-      if (k === skip || !b || !el.animate) return;
+      if (!b || !el.animate) return;
       const a = el.getBoundingClientRect();
       const dx = b.left - a.left;
       const dy = b.top - a.top;
@@ -50,6 +52,7 @@ export function edgeScroll(box: HTMLElement | null, axis: "x" | "y", p: number):
 }
 
 export interface ReorderOptions {
+  kind: "lists" | "sections";
   key: string;
   axis: "x" | "y";
   /** Przeciągany element. */
@@ -59,20 +62,26 @@ export interface ReorderOptions {
   attr: string;
   /** Przytrzymanie w ms przed podniesieniem (palec); 0 = od razu po ruchu (mysz). */
   hold: number;
-  /** Element wychodzi na warstwę position: fixed, a w układzie zastępuje go puste miejsce z tym samym atrybutem; `offset` to wtedy położenie na ekranie. */
-  fixed?: boolean;
-  /** Aktualna kolejność kluczy. */
+  /** Aktualna kolejność kluczy; elementy spoza niej („Bez sekcji”, Inbox) zostają na swoich miejscach. */
   keys: () => string[];
-  /** Pokazuje kolejność w trakcie i przesunięcie elementu (px) względem jego miejsca. */
-  apply: (order: string[] | null, offset: number) => void;
-  /** Wskaźnik nad paskiem bocznym (DND-12): lista pod nim (null = puste miejsce paska); `at` = null, gdy wraca nad widok. */
-  overSide?: (at: { x: number; y: number } | null, list: string | null) => void;
-  /** Upuszczenie na liście w pasku bocznym. */
+  /** DND-12: upuszczenie na liście w pasku bocznym; `ownList` = lista, na której element już jest. */
   dropOnList?: (list: string) => void;
+  ownList?: string;
   commit: (order: string[]) => void;
   /** Przytrzymanie bez ruchu i puszczenie (np. zmiana nazwy na iPhonie). */
   onHoldRelease?: () => void;
-  onLift?: () => void;
+}
+
+/** Szerokość kopii sekcji: sam nagłówek, żeby nie zasłaniał listy. */
+const HEAD_W = 240;
+
+/** Kolejność po wstawieniu `key` w odstęp nr `gap` (0 = przed pierwszym); null, gdy nic się nie zmienia. */
+export function reordered(keys: string[], key: string, gap: number): string[] | null {
+  const at = keys.indexOf(key);
+  if (at < 0 || gap === at || gap === at + 1) return null;
+  const out = keys.filter((k) => k !== key);
+  out.splice(gap > at ? gap - 1 : gap, 0, key);
+  return out;
 }
 
 let justDragged = false;
@@ -84,14 +93,23 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   unlockSound();
   const X = o.axis === "x";
   const r = o.el.getBoundingClientRect();
-  const d = { sx: e.clientX, sy: e.clientY, off: X ? e.clientX - r.left : e.clientY - r.top, started: false, armed: !o.hold, last: 0, ended: false, side: false, list: null as string | null, order: null as string[] | null };
+  const head = o.kind === "sections";
+  // Kopia listy odrywa się w miejscu chwytu; kopia sekcji to jej nagłówek pod wskaźnikiem.
+  const grip = { x: head ? Math.min(e.clientX - r.left, HEAD_W / 2) : e.clientX - r.left, y: head ? Math.min(e.clientY - r.top, 20) : e.clientY - r.top };
+  const d = { sx: e.clientX, sy: e.clientY, started: false, armed: !o.hold, list: null as string | null, order: null as string[] | null };
+  const lift = (x: number, y: number, side = false) => {
+    reo.kind = o.kind;
+    reo.key = o.key;
+    // Nad paskiem bocznym kopia jest obok wskaźnika, żeby nie zasłaniała list.
+    reo.ghost = { x: side ? x + 12 : x - grip.x, y: side ? y + 12 : y - grip.y, w: head ? HEAD_W : r.width };
+  };
   const box = scrollParent(o.el, o.axis);
   const timer = o.hold
     ? window.setTimeout(() => {
         d.armed = true;
         haptic();
         liftSound();
-        o.onLift?.();
+        lift(d.sx, d.sy);
       }, o.hold)
     : 0;
   let cancelled = false;
@@ -113,70 +131,40 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
       if (!o.hold && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 6) return;
       d.started = true;
       if (!o.hold) liftSound();
-      if (!o.hold && o.fixed) o.onLift?.();
       (document.activeElement as HTMLElement | null)?.blur?.();
       document.body.style.cursor = "grabbing";
     }
     ev.preventDefault();
     window.getSelection()?.removeAllRanges();
     const p = X ? ev.clientX : ev.clientY;
-    if (o.overSide) {
-      const el = document.elementFromPoint(ev.clientX, ev.clientY);
-      const side = !!el?.closest(".side");
-      if (side) {
-        // Nad paskiem bocznym kolejność sekcji wraca do zwykłej, a widok się nie przewija.
-        d.side = true;
-        d.list = el?.closest<HTMLElement>("[data-list]")?.dataset.list ?? null;
-        if (d.order) {
-          d.order = null;
-          flip(o.selector, o.attr, o.key, () => o.apply(o.keys(), d.last));
-        }
-        return o.overSide({ x: ev.clientX, y: ev.clientY }, d.list);
-      }
-      if (d.side) {
-        d.side = false;
-        d.list = null;
-        o.overSide(null, null);
-      }
-    }
-    edgeScroll(box, o.axis, p);
-    const cur = d.order ?? o.keys();
-    const all = items().filter((c) => cur.includes(c.k));
-    const self = all.find((c) => c.k === o.key);
-    const sr = self?.el.getBoundingClientRect();
-    const mid = p - d.off + (sr ? (X ? sr.width : sr.height) / 2 : 0);
-    const others = all.filter((c) => c.k !== o.key);
-    let idx = others.findIndex((c) => {
-      const rr = c.el.getBoundingClientRect();
-      return mid < (X ? rr.left + rr.width / 2 : rr.top + rr.height / 2);
-    });
-    if (idx < 0) idx = others.length;
-    const order = others.map((c) => c.k);
-    order.splice(idx, 0, o.key);
-    if (o.fixed) {
-      d.last = p - d.off;
-      if (order.some((v, i) => v !== cur[i])) {
-        d.order = order;
-        flip(o.selector, o.attr, o.key, () => o.apply(order, d.last));
-      } else o.apply(cur, d.last);
+    const under = o.dropOnList ? document.elementFromPoint(ev.clientX, ev.clientY) : null;
+    const side = !!under?.closest(".side");
+    lift(ev.clientX, ev.clientY, side);
+    d.order = d.list = reo.mark = reo.list = null;
+    if (side) {
+      d.list = under?.closest<HTMLElement>("[data-list]")?.dataset.list ?? null;
+      reo.list = d.list === o.ownList ? null : d.list;
       return;
     }
-    const natural = sr ? (X ? sr.left : sr.top) - d.last : 0;
-    if (order.length === cur.length && order.every((v, i) => v === cur[i])) {
-      d.last = p - d.off - natural;
-      return o.apply(cur, d.last);
+    edgeScroll(box, o.axis, p);
+    // Odstęp najbliżej wskaźnika: tyle elementów ma środek przed nim.
+    const keys = o.keys();
+    const items = [...document.querySelectorAll<HTMLElement>(o.selector)].filter((el) => keys.includes(el.getAttribute(o.attr) ?? ""));
+    const rects = items.map((el) => el.getBoundingClientRect());
+    const gap = rects.filter((c) => (X ? c.left + c.width / 2 : c.top + c.height / 2) <= p).length;
+    d.order = reordered(items.map((el) => el.getAttribute(o.attr) ?? ""), o.key, gap);
+    if (!d.order) return;
+    const a = rects[gap - 1];
+    const b = rects[gap];
+    const near = (b ?? a)!;
+    if (X) {
+      const x = a && b ? (a.right + b.left) / 2 : b ? b.left - 8 : a!.right + 8;
+      reo.mark = { kind: "vline", x, y: near.top, w: 0, h: Math.max(a?.height ?? 0, b?.height ?? 0) };
+    } else {
+      const y = a && b ? (a.bottom + b.top) / 2 : b ? b.top : a!.bottom;
+      const c = (items[gap] ?? items[gap - 1])!.querySelector("h2")?.getBoundingClientRect() ?? near; // linia ma szerokość treści, nie ramki sekcji
+      reo.mark = { kind: "line", x: c.left, y, w: c.width, h: 0 };
     }
-    d.order = order;
-    flip(o.selector, o.attr, o.key, () => o.apply(order, d.last));
-    // Po przestawieniu element stoi w nowym miejscu: przesunięcie liczymy od niego, zanim ekran się odświeży.
-    requestAnimationFrame(() => {
-      if (d.ended) return; // puszczone albo Esc, zanim ekran się odświeżył
-      const el = items().find((c) => c.k === o.key)?.el;
-      if (!el) return;
-      const nr = el.getBoundingClientRect();
-      d.last = p - d.off - ((X ? nr.left : nr.top) - d.last);
-      o.apply(order, d.last);
-    });
   };
 
   /** Esc: wszystko wraca na miejsce, nic się nie zapisuje; puszczenie przycisku po Esc nie jest kliknięciem. */
@@ -198,7 +186,6 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
       cancelled = true;
       return;
     }
-    d.ended = true;
     clearTimeout(timer);
     window.removeEventListener("touchend", touchEnd);
     window.removeEventListener("touchcancel", touchEnd);
@@ -213,21 +200,21 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
       if (d.armed && o.hold && ev?.type === "pointerup") {
         justDragged = true;
         setTimeout(() => (justDragged = false), 0);
-        o.apply(null, 0);
+        reo.clear();
         o.onHoldRelease?.();
-      } else if (d.armed && o.hold) o.apply(null, 0);
+      } else if (d.armed && o.hold) reo.clear();
       return;
     }
     justDragged = true;
     if (ev) setTimeout(() => (justDragged = false), 0);
     const order = d.order;
-    o.apply(null, 0);
+    reo.clear();
     if (ev?.type === "pointerup" && d.list && o.dropOnList) {
       dropSound();
       o.dropOnList(d.list);
-    } else if (ev?.type !== "pointercancel" && order) {
+    } else if (ev?.type === "pointerup" && order) {
       dropSound();
-      o.commit(order);
+      flip(o.selector, o.attr, () => o.commit(order)); // elementy dojeżdżają na nowe miejsca
     }
   }
 

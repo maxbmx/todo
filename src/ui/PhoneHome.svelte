@@ -1,6 +1,5 @@
 <script lang="ts">
   import { flushSync } from "svelte";
-  import { reo } from "../app/reo.svelte";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
   import ListRow from "./ListRow.svelte";
@@ -17,7 +16,6 @@
   }
   /** LIST-03: dwa stuknięcia w puste miejsce ekranu = nowa lista. */
   const dbl = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("button, input, [data-lrow], [data-newlist]")) store.newList = true; };
-  const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
 <!-- Ten sam układ co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte, stopka „Nowa lista” + ustawienia. -->
@@ -33,7 +31,7 @@
     <span class="grow">Inbox</span><span class="count">{store.count("inbox") || ""}</span>
   </button>
   <div class="gap" aria-hidden="true"></div>
-  {#each lists as l (l.path)}
+  {#each store.userLists as l (l.path)}
     <ListRow {l} phone />
   {/each}
   {#if store.newList}<NewListRow phone />{/if}

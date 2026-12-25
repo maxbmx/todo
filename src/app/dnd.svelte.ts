@@ -16,8 +16,8 @@ const HOLD_MS = 400; // token dur-hold
 const edgeOf = (h: number) => Math.min(12, h / 4);
 /** Tekst zadania zaczyna się za kółkiem: na prawo od kółka podzadania upuszczenie pod ostatnim podzadaniem dodaje podzadanie. */
 const CIRCLE = 24;
-/** Co widać w miejscu upuszczenia (S-08): linia między zadaniami albo ramka wokół zadania lub pustej sekcji. */
-export type Mark = { kind: "line" | "frame"; x: number; y: number; w: number; h: number };
+/** Co widać w miejscu upuszczenia (S-08): linia między zadaniami, listami i sekcjami (pionowa między kolumnami) albo ramka wokół zadania lub pustej sekcji. */
+export type Mark = { kind: "line" | "vline" | "frame"; x: number; y: number; w: number; h: number };
 class Dnd {
   drag = $state<{ id: string; /** Przeciągane zadania: chwycone albo cała zaznaczona grupa (DND-13). */ ids: string[]; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
   target = $state<DropTarget>({ before: null, drop: null, list: null });

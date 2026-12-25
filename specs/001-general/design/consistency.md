@@ -58,4 +58,5 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Nagłówek listy (nazwa i przyciski) na całą szerokość; 720 px ogranicza tylko treść listy |
 | 2026-12-25 | Przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczyste (`drag-opacity` 0.8), żeby było widać miejsce pod nimi |
 | 2026-12-25 | Edytowane zadanie ma własne, szare tło `bg-edit`, żeby odróżniało się od niebieskiego zaznaczenia |
-| 2026-12-25 | Przeciąganie zadania: na środek innego zadania – podzadanie (ramka), na krawędź – między zadania (linia). Linia zastępuje rozsuwanie wierszy i przygaszoną kopię w miejscu upuszczenia; lista stoi w miejscu. Sekcje, kolumny i listy w pasku rozsuwają się jak dotąd |
+| 2026-12-25 | Przeciąganie zadania: na środek innego zadania – podzadanie (ramka), na krawędź – między zadania (linia). Linia zastępuje rozsuwanie wierszy i przygaszoną kopię w miejscu upuszczenia; lista stoi w miejscu |
+| 2026-12-25 | Ta sama linia przy zmianie kolejności list, sekcji i kolumn (pionowa); kopia sekcji i kolumny to sam nagłówek. Nic się już nie rozsuwa w trakcie przeciągania |

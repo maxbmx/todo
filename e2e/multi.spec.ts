@@ -169,7 +169,7 @@ test("DND-13 DND-10: tablica – do pustej kolumny i na kosz", async ({ page }) 
   await click(page, "Trzy", "Shift");
   const col = (await page.locator(".col", { hasText: "Pusta" }).boundingBox())!;
   await lift(page, await mid(page, "Dwa"), { x: col.x + col.width / 2, y: col.y + 60 });
-  await expect(page.locator(".col", { hasText: "Pusta" })).toContainText("2");
+  await expect(page.locator(".col", { hasText: "Pusta" })).toContainText("3"); // 2 zadania i podzadanie (TASK-17)
   await page.mouse.up();
   await expect(page.locator(".col", { hasText: "Pusta" }).locator(".task:not([data-sub])")).toHaveCount(2);
   await undo(page);

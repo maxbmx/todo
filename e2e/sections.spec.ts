@@ -62,7 +62,7 @@ test("SEC-02 regresja: zaznaczanie tekstu myszą w nazwie nie podnosi sekcji", a
   await page.mouse.move(b.x + 2, b.y + 8);
   await page.mouse.down();
   await page.mouse.move(b.x + 50, b.y + 9, { steps: 6 });
-  await expect(page.locator(".group.lifted")).toHaveCount(0);
+  await expect(page.locator(".group.dragged")).toHaveCount(0);
   await page.mouse.up();
   await expect(f).toBeFocused();
   expect(await f.evaluate((e: HTMLInputElement) => e.selectionEnd! - e.selectionStart!)).toBeGreaterThan(2);

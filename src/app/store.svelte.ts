@@ -15,7 +15,7 @@ import type { Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
-import { buildLists, buildTasks, clampSide, fold, isListFile, isPlainFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
+import { openCount, buildLists, buildTasks, clampSide, fold, isListFile, isPlainFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
 
 /** Po tylu dniach usunięte zadania znikają z plików. */
 const TRASH_DAYS = 30;
@@ -515,7 +515,7 @@ class Store {
   count(id: ViewId): number {
     if (id === "trash") return this.trash.length;
     const f = this.inView(id);
-    return this.tasks.filter((t) => !t.done && f(t)).length;
+    return openCount(this.tasks.filter(f));
   }
 
   visible(): UiTask[] {

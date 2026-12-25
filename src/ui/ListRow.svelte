@@ -42,6 +42,7 @@
     const el = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-lrow]");
     if (!el) return;
     reorderDown(e, {
+      kind: "lists",
       key: l.path,
       axis: "y",
       el,
@@ -49,12 +50,7 @@
       attr: "data-lrow",
       hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.userLists.map((x) => x.path),
-      onLift: () => {
-        reo.set("lists", l.path, store.userLists.map((x) => x.path), 0);
-        reo.lifted = true;
-      },
       onHoldRelease: () => startRename(),
-      apply: (order, offset) => reo.set("lists", l.path, order, offset),
       commit: (order) => void store.reorderLists(order),
     });
   }
@@ -64,7 +60,7 @@
   }
 </script>
 
-<div class="lrow" class:phone class:dragged data-lrow={l.path} style:transform={dragged ? `translateY(${reo.offset}px) scale(${phone ? 1.02 : 1})` : undefined}>
+<div class="lrow" class:phone class:dragged data-lrow={l.path}>
   {#if renaming}
     <div class="nav editing" class:phone>
       <Badge color={l.color} icon={l.icon} size={phone ? 32 : 20} />
@@ -87,8 +83,8 @@
 
 <style>
   .lrow { position: relative; display: flex; flex-direction: column; min-width: 0; }
-  .lrow.dragged { z-index: calc(var(--z-raised) + 1); }
-  .lrow.dragged .nav { background: var(--card); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); cursor: grabbing; }
+  /* S-07: przeciągana lista zostaje przygaszona na swoim miejscu. */
+  .lrow.dragged { opacity: 0.4; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: var(--radius-m); text-align: left; transition: background var(--dur-anim); user-select: none; -webkit-user-select: none; }
   @media (hover: hover) { .nav:not(.editing):hover { background: var(--bg-hover); } }
   .nav.active { background: var(--bg-active); font-weight: 600; }

@@ -166,3 +166,30 @@ test("TASK-14 SRCH-02 GEN-13: wyszukanie podzadania i strzałki po zadaniu i pod
   await page.keyboard.press("Control+ArrowUp"); // przesuwa podzadanie w górę
   await expect(subs(page)).toHaveText(["Kupić farbę", "Pomalować", "Zabezpieczyć podłogę"]);
 });
+
+test("TASK-17 regresja: licznik kolumny i listy liczy też podzadania", async ({ page }) => {
+  if (isPhone(page)) await page.setViewportSize({ width: 690, height: 852 });
+  await start(page);
+  await external(page, "praca.md", "# Praca\n\n## W toku\n\n- [ ] Telefon\n- [ ] Raport\n    - [ ] Umowa\n    - [x] Gotowe ✅ 2026-12-01\n    - [-] Usunięte ❌ 2026-12-01\n- [x] Stare ✅ 2026-12-01\n    - [ ] Schowane\n\n## Druga\n");
+  await openList(page, /^Praca/);
+  await board(page);
+  const count = (name: string) => page.locator(".col", { hasText: name }).locator(".count");
+  await expect(count("W toku")).toHaveText("3");
+  if (!isPhone(page)) await expect(page.locator(".side [data-list$='praca.md'] .count")).toHaveText("3");
+  // w trakcie przeciągania: podzadanie do drugiej kolumny, a pod inne zadanie w tej samej – bez zmian
+  const u = (await page.locator("[data-sub]", { hasText: "Umowa" }).boundingBox())!;
+  const t = (await task(page, "Telefon").boundingBox())!;
+  const d = (await page.locator(".col", { hasText: "Druga" }).boundingBox())!;
+  await lift(page, { x: u.x + 80, y: u.y + 12 }, { x: t.x + 80, y: t.y + t.height / 2 });
+  await expect(count("W toku")).toHaveText("3");
+  await page.mouse.move(d.x + 100, d.y + 50, { steps: 8 });
+  await expect(count("W toku")).toHaveText("2");
+  await expect(count("Druga")).toHaveText("1");
+  await page.mouse.up();
+  await expect(count("Druga")).toHaveText("1");
+  // odhaczenie zadania z podzadaniami
+  await undo(page);
+  await expect(count("W toku")).toHaveText("3");
+  await task(page, "Raport").first().locator(".check").first().click();
+  await expect(count("W toku")).toHaveText("1");
+});
