@@ -18,14 +18,19 @@ test("GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("GEN-12: treść listy najwyżej 720 px na szerokim oknie, tablica bez ograniczenia", async ({ page }) => {
+test("GEN-12: nagłówek i treść na całą szerokość, tak samo w liście i na tablicy", async ({ page }) => {
   test.skip(isPhone(page), "tylko komputer");
   await page.setViewportSize({ width: 2200, height: 900 });
   const errors = await start(page);
   await openList(page, /^Dom/);
-  for (const sel of [".head", ".group"]) expect(Math.round((await page.locator(sel).first().boundingBox())!.width)).toBeLessThanOrEqual(720);
+  const main = (await page.locator(".main").boundingBox())!;
+  const full = main.width - 32; // padding 16 px po bokach
+  const listHead = (await page.locator(".head").first().boundingBox())!.width;
+  expect(listHead).toBeGreaterThan(full - 2);
+  expect((await page.locator(".group").first().boundingBox())!.width).toBeGreaterThan(full - 2);
   await page.getByRole("button", { name: "Tablica" }).click();
-  expect((await page.locator(".board").boundingBox())!.width).toBeGreaterThan(1000);
+  expect((await page.locator(".head").first().boundingBox())!.width).toBeCloseTo(listHead, 0);
+  expect((await page.locator(".board").boundingBox())!.width).toBeGreaterThan(full - 2);
   expect(errors).toEqual([]);
 });
 

@@ -70,7 +70,6 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, arkusz, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
 | `hit` | 44px | 44px | Najmniejszy obszar stuknięcia na dotyku (mniejszy przycisk dostaje niewidoczny margines) |
-| `content-max` | 720px | 720px | Największa szerokość treści listy na komputerze (tablica bez ograniczenia) |
 <!-- tokens:end -->
 
 ## Czasy w kodzie

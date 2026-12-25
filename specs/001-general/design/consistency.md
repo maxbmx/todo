@@ -40,6 +40,6 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Apple HIG to punkt odniesienia, nie obowiązek; odstępstwa zapisujemy tutaj |
 | 2026-12-25 | Obszar stuknięcia na dotyku co najmniej 44 × 44 px (`hit`), bez zmiany wyglądu przycisków |
 | 2026-12-25 | Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkiego, także okien i arkusza (`dur-tilt` usunięty) |
-| 2026-12-25 | Treść listy na komputerze najwyżej 720 px (`content-max`), wyrównana do lewej; tablica bez ograniczenia |
+| 2026-12-25 | Bez ograniczenia szerokości: nagłówek i treść listy na całą szerokość kolumny, w liście i na tablicy (wycofane krótko obowiązujące 720 px) |
 | 2026-12-25 | Cztery zaokrąglenia: 6 / 10 / 14 px i pigułka (`radius-s/m/l/full`) |
 | 2026-12-25 | Stan wczytywania: statyczny szkielet ekranu, pojawia się po 200 ms (GEN-11) |

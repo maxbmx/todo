@@ -4,7 +4,7 @@
 Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
 
 ## 2. Layout
-- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; treść (nagłówek, grupy, pusty stan) najwyżej 720 px (`content-max`), wyrównana do lewej (GEN-12).
+- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; nagłówek i treść na całą szerokość kolumny, jak na tablicy (GEN-12).
   - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
   - Nagłówek, pod nim (16 px odstępu) grupy zadań.
 - **iPhone**: pełna szerokość ekranu.
@@ -118,4 +118,4 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - [x] Pusta lista, domyślny, z wykonanymi, błąd zapisu – obsłużone.
 - [x] Pole nowego zadania ma fokus od razu, także po stuknięciu w + na iPhonie (TASK-02).
 - [x] Obszar stuknięcia kółka 44 × 46 px (kółko 24 × 24; obszar rośnie w prawo, bo wiersz przycina lewą krawędź) – GEN-06.
-- [x] Treść listy najwyżej 720 px na szerokim oknie (GEN-12).
+- [x] Nagłówek i treść na całą szerokość, tak samo w liście i na tablicy (GEN-12).

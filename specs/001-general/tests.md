@@ -15,7 +15,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | GEN-08 | `tests/document.test.ts`: GEN-08 format – przypadki brzegowe<br>`tests/document.test.ts`: SEC-04 GEN-08 reorderSections<br>`tests/document.test.ts`: TASK-01 GEN-08 round-trip pól, których MVP nie pokazuje<br>`tests/task.test.ts`: TASK-01 GEN-08 parseTask |
 | GEN-09 | `tests/perf.test.ts`: GEN-09 wydajność |
 | GEN-11 | `e2e/general.spec.ts`: GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację |
-| GEN-12 | `e2e/general.spec.ts`: GEN-12: treść listy najwyżej 720 px na szerokim oknie, tablica bez ograniczenia |
+| GEN-12 | `e2e/general.spec.ts`: GEN-12: nagłówek i treść na całą szerokość, tak samo w liście i na tablicy |
 | GEN-10 | `e2e/general.spec.ts`: GEN-10 iPhone: 300 losowych gestów bez błędów i bez zawieszonych stanów (niefunkcjonalny) |
 <!-- coverage:end -->
 

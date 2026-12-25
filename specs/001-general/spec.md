@@ -24,7 +24,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-08** Odczyt i zapis pliku bez edycji nie zmienia ani jednego bajtu; nieznane pola, klucze frontmattera i znaki końca linii zostają.
 - **GEN-09** Operacja na liście 1 000 zadań trwa < 50 ms (reakcja na klik i start przeciągania bez widocznego opóźnienia).
 - **GEN-11** Wczytywanie folderu (start, „Otwórz inny folder”) pokazuje szkielet ekranu, który zaraz się pojawi: Mac – pasek boczny i 5 wierszy listy, iPhone – ekran „Listy” z 5 wierszami. Szkielet jest statyczny, pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga) i ma `role="status"` „Wczytywanie…”.
-- **GEN-12** Na komputerze treść listy (nagłówek, grupy, pusty stan) ma najwyżej `content-max` (720 px) szerokości i jest wyrównana do lewej; tablica zajmuje całą szerokość.
+- **GEN-12** Nagłówek listy i jej treść zajmują całą szerokość kolumny, tak samo w widoku listy i tablicy – bez ograniczenia szerokości (ustalone 2026-12-25: przy szerokiej tablicy ograniczony nagłówek był niespójny z resztą).
 - **GEN-10** Odporność: dowolna seria gestów (stuknięcia, przesunięcia, przeciąganie, edycja) nie powoduje błędów strony ani zawieszonych stanów.
 
 ## Kryteria sukcesu

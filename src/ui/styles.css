@@ -18,7 +18,6 @@
   --radius-l: 14px;
   --radius-full: 999px;
   --hit: 44px;
-  --content-max: 720px;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
   /* Tokeny stanów zadania (specyfikacja „Stany zadania”): stany używają tylko tych nazw. */
@@ -251,6 +250,3 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
   /* wiersz na iPhonie przycina z lewej (przesunięcie), więc obszar kółka rośnie w prawo */
   .phone .task .check::before { left: 0; right: calc(var(--hit) * -1 + 100%); }
 }
-
-/* Treść listy na szerokim oknie: najwyżej --content-max, wyrównana do lewej (tablica bez ograniczenia). */
-.desk .main > :not(.board) { max-width: var(--content-max); }
