@@ -48,7 +48,7 @@ Kolejność jak w zgłoszeniu. „Wykonalne” oznacza, że da się wdrożyć na
 | 9 | Usunięcie notatek | Wykonalne, ryzyko danych | Rozpoznawanie notatek musi zostać, inaczej staną się pustymi listami. Lista bez oznaczenia zniknęłaby po usunięciu z niej ostatniego zadania. | T10 |
 | 10 | Design system | Częściowo istnieje | Są tokeny, stany, komponenty i opisy widoków. Brakuje odstępów, typografii, warstw, wymiarów oraz wspólnych komponentów menu. | T05 |
 | 11 | Zmiana nazwy sekcji zmienia jej miejsce | Inna przyczyna | Sama zmiana nazwy nie przestawia. Sekcje z zadaniami są pokazywane przed pustymi, więc sekcja „skacze” po dodaniu pierwszego zadania. | T03 |
-| 12 | Przeniesienie sekcji do innej listy | Wykonalne | Brakowało: co przy takiej samej nazwie i co z wykonanymi oraz usuniętymi zadaniami. Tablica nie ma dziś menu sekcji, choć opisuje je `board.md`. | T18 |
+| 12 | Przeniesienie całej sekcji do innej listy, również za pomocą drag n drop | Wykonalne | Brakowało: co przy takiej samej nazwie i co z wykonanymi oraz usuniętymi zadaniami. Tablica nie ma dziś menu sekcji, choć opisuje je `board.md`. | T18 |
 | 13 | Pogrubienie w menu sekcji | Błąd potwierdzony | Menu leży wewnątrz nagłówka i dziedziczy 600 / 15 px (menu listy: 400 / 14 px). Trzeba to naprawić przed zmianą na 18 px. | T06 |
 | 14 | Podlisty | Wykonalne, największe | Wymaga zmiany konstytucji (zasada III). Przeniesienie zadania do innej listy spłaszcza dziś podzadania. „Dodaj podzadanie” małą literą. | T19, T20 |
 | 15 | Dźwięki w ustawieniach | Wykonalne | Brakowało wartości domyślnej i miejsca zapisu. | T22 |
@@ -663,6 +663,7 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 - SEC-08 (nowe): menu sekcji także w nagłówku kolumny na tablicy, te same pozycje.
 - Przenoszony jest surowy blok pliku: wykonane, usunięte, opisy, podzadania, zwykły tekst i nieznane pola. Końce linii dopasowane do pliku docelowego.
 - Ta sama nazwa: numer (Z6). Jeden krok ⌘Z. Zapis najpierw do pliku docelowego, potem do źródła.
+- DND-12 (dodane 2026-12-25): sekcję z listy i z tablicy można też upuścić na listę lub Inbox w pasku bocznym (Mac). Na iPhonie nie ma paska, więc zostaje menu.
 - Komunikat „Przeniesiono sekcję „X” do „Y”” z „Cofnij”. Widok zostaje na liście źródłowej.
 
 **Gotowe, gdy**
