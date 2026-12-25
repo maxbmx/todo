@@ -9,4 +9,5 @@
 - **UNDO-03** „Opróżnij” z potwierdzeniem usuwa od razu wszystkie usunięte zadania i listy; na iPhonie w górnym pasku, na Macu w nagłówku.
 - **UNDO-04** Komunikat z „Cofnij” opisuje jedną zmianę i cofa tylko ją: każda nowa zmiana zamyka poprzedni komunikat; komunikat bez zmiany do cofnięcia nie ma „Cofnij”. ⌘Z / ⌘⇧Z działają na całej historii. Na iPhonie komunikat jest obok pływającego +, nigdy pod nim.
 - **UNDO-05** Usunięta lista zostaje jako plik z `deleted: <data>`; przywrócenie dowolnego jej zadania przywraca listę (nazwa, ikona, kolor, sekcje).
+- **UNDO-07** W „Ostatnio usuniętych” wiersz pokazuje sam tytuł, bez nazwy listy (listy mogło już nie być w plikach); nazwę listy pokazują tylko wyniki wyszukiwania.
 - **UNDO-06** Przy wczytaniu folderu zadania usunięte ponad 30 dni temu są trwale usuwane z pliku; czyszczenie nie trafia do historii ⌘Z.

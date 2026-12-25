@@ -10,7 +10,8 @@
 
   /** Widok listy: grupy (sekcje, dni, Zaległe) z zadaniami. */
   let { groups, phone = false }: { groups: Group[]; phone?: boolean } = $props();
-  const showList = $derived(!store.isList);
+  // Nazwa listy pod tytułem tylko w wynikach wyszukiwania; w koszu nie (lista mogła już nie istnieć w plikach).
+  const showList = $derived(store.view === "search");
   const path = $derived(store.currentPath);
   const shown = $derived(reo.arrange("sections", groups, (g) => (g.kind === "section" ? (g.section ?? "") : `#${g.key}`)));
   let secMenu = $state<string | null>(null);

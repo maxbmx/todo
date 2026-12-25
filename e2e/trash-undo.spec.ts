@@ -1,7 +1,20 @@
 import { expect, test } from "@playwright/test";
-import { isPhone, openTask, start, openList, open, task, swipe, phoneOnly } from "./helpers";
+import { isPhone, openTask, start, openList, open, task, swipe, phoneOnly, home } from "./helpers";
 
 /* Wymagania: specs/006-trash-undo/spec.md (006 – kosz i cofanie). Nazwa testu zaczyna się od ID wymagań. */
+
+test("UNDO-07: w Ostatnio usuniętych wiersz bez nazwy listy", async ({ page }) => {
+  const errors = await start(page);
+  await openList(page, /^Dom/);
+  await openTask(page, "Kupić ręcznik papierowy");
+  await page.getByRole("button", { name: "Usuń zadanie" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Usuń zadanie" }).click();
+  if (isPhone(page)) await home(page);
+  await page.getByRole("button", { name: /Ostatnio usunięte/ }).first().click();
+  await expect(task(page, "Kupić ręcznik papierowy")).toBeVisible();
+  await expect(task(page, "Kupić ręcznik papierowy").locator(".meta")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test("UNDO-01: usuwanie z potwierdzeniem i przycisk Cofnij", async ({ page }) => {
   await start(page);

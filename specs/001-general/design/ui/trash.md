@@ -4,18 +4,18 @@
 Przywrócenie przypadkowo usuniętego zadania albo listy i trwałe opróżnienie kosza.
 
 ## 2. Layout
-- Jak lista zadań ([task-list.md](./task-list.md)); jedna grupa, najnowsze usunięte na górze; pod tytułem nazwa listy, z której pochodzi zadanie.
+- Jak lista zadań ([task-list.md](./task-list.md)); jedna grupa, najnowsze usunięte na górze; sam tytuł, bez nazwy listy (UNDO-07).
 - „Opróżnij” w nagłówku (Mac) / w pasku górnym (iPhone), tekst `red`.
 
 ## 3. Hierarchia komponentów
 - MainView (widok kosza)
   - Header: tytuł „Ostatnio usunięte”, „Opróżnij”
   - Group
-    - TaskRow (usunięte): tytuł, nazwa listy
+    - TaskRow (usunięte): tytuł
   - EmptyState
 
 ## 4. Wygląd
-- Wiersz: tytuł `text-muted`; pod nim nazwa listy 12 px `text-muted` (iPhone 14 px).
+- Wiersz: tytuł `text-muted`, bez nazwy listy (listy mogło już nie być w plikach).
 - Data usunięcia jest tylko w pliku (`❌ data`), interfejs jej nie pokazuje.
 
 ## 5. Interakcje
