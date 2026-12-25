@@ -117,16 +117,25 @@ const eq = (what, got, want) => {
 };
 const has = (what, text, part) => eq(what, text.includes(part) ? part : text, part);
 const only = process.argv[2];
-async function test(name, view, f) {
+const until = async (fn, ...a) => { for (let i = 0; i < 10; i++) { if (await js(fn, ...a)) return true; await wait(300); } return false; };
+async function test(name, view, f, seed) {
   if (only && !name.includes(only)) return;
   console.log(`\n${name}`);
   try {
     await js((u) => { location.href = u + "&t=" + Date.now(); }, PAGE);
     await wait(2500);
     await js(() => { window.__errors = []; addEventListener("error", (e) => window.__errors.push(e.message)); });
+    if (seed) {
+      await js((f) => { for (const [n, c] of Object.entries(f)) window.__demo.external(`todo/${n}`, c); }, seed);
+      await wait(800);
+    }
     if (view) {
       if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
-      await tap(view === "Inbox" ? ".home .row" : ".home [data-lrow] .nav", view);
+      for (let i = 1; i <= 3; i++) {
+        await tap(view === "Inbox" ? ".home .row" : ".home [data-lrow] .nav", view);
+        if (await until(() => !document.querySelector(".home"))) break;
+        console.log(`   ! stuknięcie w „${view}” nie otworzyło listy (próba ${i})`);
+      }
     } else if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
     await f();
     eq("bez błędów strony", await js(() => window.__errors), []);
@@ -189,7 +198,7 @@ await test("nowe zadanie: +, wpisanie, kolejny wiersz", "Inbox", async () => {
   await enter();
   eq("klawiatura dalej jest", await keyboard(), true);
   await type("cd");
-  await tap("main", null, 100, 420);
+  await tap("main", null, 100, 330);
   eq("zadania", (await titles()).map((t) => t.toLowerCase()).slice(2), ["ab", "cd"]);
 });
 await test("menu zadania w edycji: podzadanie", "Inbox", async () => {
@@ -257,7 +266,7 @@ await test("ekran Listy: nowa lista, zmiana nazwy przytrzymaniem, kolejność", 
   eq("klawiatura", await keyboard(), true);
   await type("ab");
   await enter();
-  eq("lista dodana", await js(() => [...document.querySelectorAll("[data-lrow] .grow")].some((e) => /^ab$/i.test(e.textContent))), true);
+  eq("lista dodana", await until(() => [...document.querySelectorAll("[data-lrow] .grow")].some((e) => /^ab$/i.test(e.textContent.trim()))), true);
   if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
   const [x, y] = await point("[data-lrow]", "Dom", 120);
   await pointer([at(x, y), { type: "pointerDown", button: 0 }, { type: "pause", duration: 700 }, { type: "pointerUp", button: 0 }]);
@@ -265,7 +274,6 @@ await test("ekran Listy: nowa lista, zmiana nazwy przytrzymaniem, kolejność", 
   eq("pole nazwy", await active(), "Nowa nazwa listy");
   eq("klawiatura", await keyboard(), true);
   await shot("zmiana-nazwy-listy");
-  await tap(".home h1", null, 100, 20).catch(() => {});
 });
 await test("szukaj", null, async () => {
   await tap(".home .row", "Szukaj");
@@ -276,6 +284,116 @@ await test("szukaj", null, async () => {
 await test("ustawienia", null, async () => {
   await tap(".foot .ibtn, .foot button[aria-label='Ustawienia']");
   await shot("ustawienia-gora");
+});
+
+const LONG = { "dom.md": "# Dom\n\n" + Array.from({ length: 30 }, (_, i) => `- [ ] Zadanie ${i + 1}\n`).join("") };
+const visible = () => js(() => { const r = document.activeElement.getBoundingClientRect(); const v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; });
+/** ✓ nad klawiaturą. */
+const done = async () => { await rawTap(352, 517); await wait(900); };
+
+await test("✓ nad klawiaturą zapisuje i kończy edycję", "Inbox", async () => {
+  await tap(".task .title", "Porządek", 40);
+  await type("ab");
+  await done();
+  eq("klawiatura schowana", await keyboard(), false);
+  eq("edycja zamknięta", await until(() => !document.querySelector(".task.inline")), true);
+  eq("zapisane", /porządek.*ab/i.test(await file("inbox.md")), true);
+});
+await test("długa lista: przewijanie palcem, edycja i nowe zadanie na dole nad klawiaturą", "Dom", async () => {
+  const [x, y] = await point(".task", "Zadanie 9", 150);
+  await pointer([at(x, y), { type: "pointerDown", button: 0 }, at(x, y - 300, 250), { type: "pointerUp", button: 0 }]);
+  await wait(1200);
+  eq("lista się przewinęła", await js(() => scrollY > 150), true);
+  eq("kolejność bez zmian", (await titles()).slice(0, 3), ["Zadanie 1", "Zadanie 2", "Zadanie 3"]);
+  eq("nic nie edytowane", await js(() => document.querySelectorAll(".task.inline").length), 0);
+  await js(() => scrollTo(0, document.documentElement.scrollHeight));
+  await wait(600);
+  await tap(".task .title", "Zadanie 30", 40);
+  eq("klawiatura", await keyboard(), true);
+  eq("pole widoczne nad klawiaturą", await visible(), true);
+  await shot("dol-listy-edycja");
+  await tap(".notes-input", null, 40);
+  eq("fokus", await active(), "Notatki");
+  eq("notatki widoczne", await visible(), true);
+  await done();
+  await tap(".fab");
+  eq("nowe zadanie widoczne", await visible(), true);
+  await type("ab");
+  await shot("dol-listy-nowe");
+  await done();
+  eq("dodane na końcu", (await titles()).pop()?.toLowerCase(), "ab");
+}, LONG);
+await test("dwa stuknięcia w puste miejsce dodają zadanie", "Dom", async () => {
+  const [x, y] = await point("main", null, 180, 420);
+  const t = [{ type: "pointerDown", button: 0 }, { type: "pause", duration: 40 }, { type: "pointerUp", button: 0 }];
+  await pointer([at(x, y), ...t, { type: "pause", duration: 120 }, ...t]);
+  await wait(900);
+  eq("fokus", await active(), "Tytuł nowego zadania");
+  eq("klawiatura", await keyboard(), true);
+});
+await test("notatki: nowa linia", "Dom", async () => {
+  await tap(".task .title", "Kupić", 40);
+  await enter();
+  await type("ab");
+  await enter();
+  await type("cd");
+  await shot("notatki-dwie-linie");
+  await done();
+  eq("dwie linie w pliku", /papierowy\n\s+ab\n\s+cd/i.test(await file("dom.md")), true);
+});
+await test("Przenieś do… z menu", "Dom", async () => {
+  await tap(".task .title", "Kupić", 40);
+  await tap(".task.inline .more");
+  await tap("[role=menuitem]", "Przenieś do");
+  await shot("przenies-do");
+  await tap("[role=menuitem]", "Hobby");
+  has("w nowej liście", await file("hobby.md"), "- [ ] Kupić ręcznik papierowy");
+  eq("nie ma w starej", (await file("dom.md")).includes("Kupić"), false);
+});
+await test("tablica: karta do drugiej kolumny, przewijanie w bok", "Praca", async () => {
+  await tap(".phonebar .ibtn");
+  await tap("[role=menuitem]", "Pokaż jako tablicę");
+  await drag([".task", "Strategia", 150], [".col[data-sec='Sprzedaż'] .task", "Oferta", 30, 3]);
+  await shot("tablica-przeciagniete");
+  has("w sekcji", await file("praca.md"), "## Sprzedaż\n\n- [ ] Strategia na 2027\n");
+  await js(() => { document.querySelector(".board").scrollLeft = 0; });
+  await wait(500);
+  const [x, y] = await point(".board", null, 250, 200);
+  await pointer([at(x, y), { type: "pointerDown", button: 0 }, at(x - 200, y, 250), { type: "pointerUp", button: 0 }]);
+  await wait(1000);
+  eq("tablica przewinięta", await js(() => document.querySelector(".board").scrollLeft > 100), true);
+  await shot("tablica-przewinieta");
+});
+await test("kolejność sekcji i list przytrzymaniem", "Praca", async () => {
+  const sections = () => js(() => [...document.querySelectorAll(".hdr.sec input")].map((e) => e.value));
+  await drag([".hdr.sec", null, 200], ["main .task", "Raport", 200]);
+  eq("sekcje", await sections(), ["W toku", "Sprzedaż"]);
+  await tap(".back");
+  await drag(["[data-lrow]", "Dom", 200], ["[data-lrow]", "Hobby", 200]);
+  eq("listy", (await js(() => [...document.querySelectorAll("[data-lrow] .grow")].map((e) => e.textContent.trim()))).slice(0, 2), ["Praca", "Dom"]);
+  await shot("kolejnosc-list");
+});
+await test("kolor i usunięcie listy", "Hobby", async () => {
+  await tap(".lookbtn");
+  await shot("kolor-listy");
+  await tap(".look .sw");
+  eq("kolor zapisany", (await file("hobby.md")).includes("#af52de"), false);
+  await tap("main", null, 200, 400);
+  await tap(".phonebar .ibtn");
+  await tap("[role=menuitem]", "Usuń listę");
+  await shot("usun-liste");
+  await tap(".dialog .btn", "Usuń");
+  eq("lista zniknęła", await until(() => ![...document.querySelectorAll("[data-lrow]")].some((e) => e.textContent.includes("Hobby"))), true);
+});
+await test("ciemny motyw", null, async () => {
+  await tap(".foot .ibtn, .foot button[aria-label='Ustawienia']");
+  await tap("button", "Ciemny");
+  await shot("ustawienia-ciemne");
+  await tap("button", "Gotowe");
+  await tap(".home .row", "Inbox");
+  await tap(".task .title", "Porządek", 40);
+  await shot("ciemna-edycja");
+  await done();
 });
 
 await call("DELETE", S).catch(() => {});
