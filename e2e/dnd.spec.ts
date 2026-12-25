@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { external, board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { files, external, board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/005-drag-and-drop/spec.md (005 – przeciąganie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -229,6 +229,56 @@ test("DND-10: karta nad koszem nie przewija widoku; kosza nie ma na liście ani 
   await page.keyboard.press("Escape");
   await page.mouse.up();
 });
+
+for (const view of ["lista", "tablica"]) {
+  test("DND-12 SEC-07: Mac: sekcja upuszczona na listę w pasku bocznym przenosi się cała (" + view + ")", async ({ page }) => {
+    test.skip(isPhone(page), "pasek boczny jest na Macu/Windows");
+    await start(page);
+    await openList(page, /^Praca/);
+    if (view === "tablica") await board(page);
+    const before = await files(page);
+    const names = await sections(page);
+    const side = (n: string) => page.locator(".side [data-list]", { hasText: n });
+    const lifted = page.locator(".lifted");
+    const drag = async (to: { x: number; y: number }) => {
+      const h = (await page.locator("[data-sec='W toku'] h2").boundingBox())!;
+      await lift(page, { x: h.x + 150, y: h.y + 12 }, to);
+    };
+    const mid = async (n: string) => { const b = (await side(n).boundingBox())!; return { x: b.x + 80, y: b.y + b.height / 2 }; };
+    // własna lista, puste miejsce paska i Esc nic nie zmieniają
+    await drag(await mid("Praca"));
+    await expect(page.locator(".side .drop")).toHaveCount(0);
+    await page.mouse.up();
+    await drag({ x: 100, y: 500 });
+    await page.mouse.up();
+    await drag(await mid("Dom"));
+    await expect(side("Dom")).toHaveClass(/drop/);
+    expect((await lifted.boundingBox())!.height).toBeLessThan(70); // sam nagłówek, nie zasłania list
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(lifted).toHaveCount(0);
+    expect(await files(page)).toEqual(before);
+    expect(await sections(page)).toEqual(names);
+    // z paska z powrotem nad widok: zwykła zmiana kolejności dalej działa, bez przenoszenia
+    await drag(await mid("Dom"));
+    await page.mouse.move(700, 400, { steps: 5 });
+    await expect(page.locator(".side .drop")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    for (const [name, md] of [["Dom", "dom.md"], ["Inbox", "inbox.md"]] as const) {
+      await drag(await mid(name));
+      await expect(side(name)).toHaveClass(/drop/);
+      await page.mouse.up();
+      await expect.poll(() => sections(page)).toEqual(["Sprzedaż"]);
+      await expect(page.getByRole("status")).toContainText(`Przeniesiono sekcję „W toku” do „${name}”`);
+      await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Praca");
+      expect(await file(page, md)).toContain("## W toku\n\n- [ ] Telefon do zespołu");
+      await page.keyboard.press("Control+z");
+      await expect.poll(() => sections(page)).toEqual(names);
+      expect(await files(page)).toEqual(before);
+    }
+  });
+}
 
 test.describe("iPhone", () => {
   phoneOnly();

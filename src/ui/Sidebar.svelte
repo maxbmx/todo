@@ -38,7 +38,7 @@
     <span class="grow">Szukaj</span>
     <kbd>⌘K</kbd>
   </button>
-  <button class="nav" class:active={store.view === "inbox"} class:drop={dnd.drag && dnd.target.list === store.inboxPath} data-list={store.inboxPath} onclick={() => store.go("inbox")}>
+  <button class="nav" class:active={store.view === "inbox"} class:drop={(dnd.drag && dnd.target.list === store.inboxPath) || reo.list === store.inboxPath} data-list={store.inboxPath} onclick={() => store.go("inbox")}>
     <Icon name="inbox" size={20} stroke="var(--accent)" />
     <span class="grow">Inbox</span>
     <span class="count">{store.count("inbox") || ""}</span>

@@ -65,6 +65,10 @@ export interface ReorderOptions {
   keys: () => string[];
   /** Pokazuje kolejność w trakcie i przesunięcie elementu (px) względem jego miejsca. */
   apply: (order: string[] | null, offset: number) => void;
+  /** Wskaźnik nad paskiem bocznym (DND-12): lista pod nim (null = puste miejsce paska); `at` = null, gdy wraca nad widok. */
+  overSide?: (at: { x: number; y: number } | null, list: string | null) => void;
+  /** Upuszczenie na liście w pasku bocznym. */
+  dropOnList?: (list: string) => void;
   commit: (order: string[]) => void;
   /** Przytrzymanie bez ruchu i puszczenie (np. zmiana nazwy na iPhonie). */
   onHoldRelease?: () => void;
@@ -80,7 +84,7 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   unlockSound();
   const X = o.axis === "x";
   const r = o.el.getBoundingClientRect();
-  const d = { sx: e.clientX, sy: e.clientY, off: X ? e.clientX - r.left : e.clientY - r.top, started: false, armed: !o.hold, last: 0, ended: false, order: null as string[] | null };
+  const d = { sx: e.clientX, sy: e.clientY, off: X ? e.clientX - r.left : e.clientY - r.top, started: false, armed: !o.hold, last: 0, ended: false, side: false, list: null as string | null, order: null as string[] | null };
   const box = scrollParent(o.el, o.axis);
   const timer = o.hold
     ? window.setTimeout(() => {
@@ -116,6 +120,25 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     ev.preventDefault();
     window.getSelection()?.removeAllRanges();
     const p = X ? ev.clientX : ev.clientY;
+    if (o.overSide) {
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const side = !!el?.closest(".side");
+      if (side) {
+        // Nad paskiem bocznym kolejność sekcji wraca do zwykłej, a widok się nie przewija.
+        d.side = true;
+        d.list = el?.closest<HTMLElement>("[data-list]")?.dataset.list ?? null;
+        if (d.order) {
+          d.order = null;
+          flip(o.selector, o.attr, o.key, () => o.apply(o.keys(), d.last));
+        }
+        return o.overSide({ x: ev.clientX, y: ev.clientY }, d.list);
+      }
+      if (d.side) {
+        d.side = false;
+        d.list = null;
+        o.overSide(null, null);
+      }
+    }
     edgeScroll(box, o.axis, p);
     const cur = d.order ?? o.keys();
     const all = items().filter((c) => cur.includes(c.k));
@@ -162,6 +185,7 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     ev.preventDefault();
     ev.stopImmediatePropagation();
     d.order = null;
+    d.list = null;
     d.started = true;
     end(null);
     justDragged = true;
@@ -198,7 +222,10 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
     if (ev) setTimeout(() => (justDragged = false), 0);
     const order = d.order;
     o.apply(null, 0);
-    if (ev?.type !== "pointercancel" && order) {
+    if (ev?.type === "pointerup" && d.list && o.dropOnList) {
+      dropSound();
+      o.dropOnList(d.list);
+    } else if (ev?.type !== "pointercancel" && order) {
       dropSound();
       o.commit(order);
     }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { reo } from "../app/reo.svelte";
   import { reorderDown } from "../app/reorder";
@@ -29,6 +30,8 @@
       fixed: true,
       onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "y"),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
+      overSide: (at, list) => reo.overSide(at, list === p ? null : list),
+      dropOnList: (list) => void tick().then(() => store.moveSection(p, sec, list)), // po tick sekcja jest już na swoim miejscu
       commit: (order) => void store.reorderSections(p, order),
     });
   }
@@ -82,7 +85,7 @@
   .hole { margin: 16px -8px 8px; }
   :global(.phone) .hole { margin: 16px 0 0; }
   .group.lifted h2 { margin-top: 0; }
-  .group.lifted { position: fixed; z-index: var(--z-drag); margin: 0; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
+  .group.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); margin: 0; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--text); }
   .hdr.sec { cursor: grab; }
   .grow { flex: 1; min-width: 0; }

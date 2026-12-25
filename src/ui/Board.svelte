@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { reo } from "../app/reo.svelte";
   import { reorderDown } from "../app/reorder";
@@ -35,6 +36,8 @@
       fixed: true,
       onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "x"),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
+      overSide: (at, list) => reo.overSide(at, list === p ? null : list),
+      dropOnList: (list) => void tick().then(() => store.moveSection(p, sec, list)), // po tick sekcja jest już na swoim miejscu
       commit: (order) => void store.reorderSections(p, order),
     });
   }
@@ -107,7 +110,7 @@
   .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
-  .col.lifted { position: fixed; z-index: var(--z-drag); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
+  .col.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
   h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; margin: 0 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .name { flex: 1; min-width: 0; cursor: grab; }

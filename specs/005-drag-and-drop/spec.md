@@ -7,7 +7,7 @@ Wszędzie tak samo:
 | Co | Gdzie | Mac | iPhone |
 | --- | --- | --- | --- |
 | Zadanie | lista (w sekcji, do innej sekcji), tablica (w kolumnie, do innej kolumny), na listę w pasku bocznym | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok przed nim to przesunięcie (TASK-09) |
-| Sekcja | nagłówek kolumny na tablicy | ruch o 6 px | przytrzymanie `dur-hold` |
+| Sekcja | nagłówek sekcji na liście i kolumny na tablicy; na listę w pasku bocznym (DND-12) | ruch o 6 px | przytrzymanie `dur-hold` |
 | Lista | pasek boczny / ekran „Listy” | ruch o 6 px | przytrzymanie `dur-hold` |
 
 ## Wymagania
@@ -22,4 +22,5 @@ Wszędzie tak samo:
 - **DND-08** Esc w trakcie przeciągania zadania, sekcji albo listy przywraca stan sprzed przeciągnięcia, nic nie zapisuje i nie zamyka niczego innego; puszczenie przycisku po Esc nie jest kliknięciem.
 - **DND-10** W trakcie przeciągania karty na tablicy na dole okna jest pole „Usuń” z koszem (240 × 56 px, wjeżdża od dołu w `dur-anim`); nad nim ramka `stroke-target` w `danger`, upuszczenie usuwa jak UNDO-01. Działa dopiero, gdy wskaźnik był choć raz poza nim, więc samo przytrzymanie karty przy dolnej krawędzi jej nie usuwa. Ma pierwszeństwo przed kolumną i nad nim nic się nie przewija. Nie ma go na liście ani przy przeciąganiu sekcji; na iPhonie w tym czasie znika pływający +.
 - **DND-11** Podzadanie przeciąga się w obrębie swojego zadania i na kosz na tablicy; upuszczone gdzie indziej wraca na miejsce. Przeciąganie zadania zabiera podzadania. Zadania nie da się wstawić między cudze podzadania.
+- **DND-12** Mac: sekcję (nagłówek na liście, kolumnę na tablicy) można upuścić na listę lub Inbox w pasku bocznym – przenosi się cała jak w SEC-07. Nad paskiem widać sam jej nagłówek przy kursorze, a lista pod nim ma ramkę celu (S-08). Upuszczenie na puste miejsce paska albo na własną listę i Esc nic nie zmieniają. Na iPhonie, gdzie paska nie ma, służy do tego menu ⋯ sekcji.
 - **DND-09** Uniesiony element (zadanie, sekcja) leży w warstwie nad aplikacją: żaden przewijany pojemnik nie przycina jego rogów, obrotu ani cienia. W układzie trzyma jego miejsce puste pole tego samego rozmiaru.

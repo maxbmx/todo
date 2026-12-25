@@ -20,6 +20,14 @@ class Reo {
     this.offset = 0;
     this.lifted = false;
     this.box = null;
+    this.side = this.list = null;
+  }
+  /** DND-12: sekcja nad paskiem bocznym – miejsce wskaźnika i lista, na którą trafi (nie ta, z której jest). */
+  side = $state<{ x: number; y: number } | null>(null);
+  list = $state<string | null>(null);
+  overSide(at: { x: number; y: number } | null, list: string | null): void {
+    this.side = at;
+    this.list = list;
   }
   /** Podnosi sekcję: zapamiętuje jej miejsce, zanim zmieni się układ. */
   lift(key: string, order: string[], el: HTMLElement, axis: "x" | "y"): void {
@@ -30,6 +38,8 @@ class Reo {
   /** Styl uniesionej sekcji: poza przewijanymi pojemnikami, więc nic jej nie przycina (DND-09). */
   style(axis: "x" | "y"): string | undefined {
     const b = this.box;
+    // Nad paskiem bocznym sam nagłówek przy kursorze, żeby sekcja nie zasłaniała list.
+    if (b && this.side) return `left:${this.side.x + 12}px;top:${this.side.y + 12}px;width:240px;height:${axis === "x" ? 44 : 32}px;overflow:hidden`;
     return b ? `left:${axis === "x" ? this.offset : b.left}px;top:${axis === "y" ? this.offset : b.top}px;width:${b.width}px;height:${b.height}px` : undefined;
   }
   /** Elementy w kolejności z przeciągania (gdy trwa) albo zwykłej. */

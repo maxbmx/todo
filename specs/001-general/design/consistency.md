@@ -54,3 +54,4 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Ustawienia: przełączniki dźwięków i wibracji (wibracje tylko tam, gdzie działają), podpis autora |
 | 2026-12-25 | Lista najwyżej 720 px (nagłówek i treść, od lewej), tablica na całą szerokość – zastępuje ustalenie „bez ograniczenia szerokości” |
 | 2026-12-25 | Komunikat zawsze nazywa czynność i zadanie, np. „Wykonano zadanie „Kupić mleko””; tytuł dłuższy niż 40 znaków jest skracany |
+| 2026-12-25 | Sekcja przeciągana nad pasek boczny zwija się do nagłówka przy kursorze (szerokość 240 px), żeby nie zasłaniać list |

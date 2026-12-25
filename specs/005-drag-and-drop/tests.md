@@ -15,6 +15,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | DND-08 | `e2e/dnd.spec.ts`: DND-08: Esc w trakcie przeciągania przywraca kolejność<br>`e2e/dnd.spec.ts`: DND-09 DND-08 regresja: uniesionej sekcji nic nie przycina, Esc przywraca (<br>`e2e/dnd.spec.ts`: DND-08 regresja: Esc w trakcie przeciągania listy przywraca kolejność i nie otwiera listy |
 | DND-10 | `e2e/dnd.spec.ts`: DND-10: tablica: upuszczenie karty na kosz usuwa, Cofnij przywraca na miejsce, Esc nic nie zmienia<br>`e2e/dnd.spec.ts`: DND-10: karta podniesiona i puszczona w miejscu, w którym pojawia się kosz, zostaje<br>`e2e/dnd.spec.ts`: DND-10: karta nad koszem nie przewija widoku; kosza nie ma na liście ani przy przeciąganiu sekcji<br>`e2e/review.spec.ts`: DND-10 UNDO-01 regresja: skróty nie działają w trakcie przeciągania<br>`e2e/subtasks.spec.ts`: DND-11 DND-10: tablica: podzadanie upuszczone na kosz |
 | DND-11 | `e2e/subtasks.spec.ts`: DND-11: podzadanie zmienia kolejność tylko w swoim zadaniu, zadanie jedzie z podzadaniami (<br>`e2e/subtasks.spec.ts`: DND-11 DND-10: tablica: podzadanie upuszczone na kosz |
+| DND-12 | `e2e/dnd.spec.ts`: DND-12 SEC-07: Mac: sekcja upuszczona na listę w pasku bocznym przenosi się cała ( |
 | DND-09 | `e2e/dnd.spec.ts`: DND-09 DND-08 regresja: uniesionej sekcji nic nie przycina, Esc przywraca ( |
 <!-- coverage:end -->
 

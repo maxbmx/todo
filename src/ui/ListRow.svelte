@@ -75,7 +75,7 @@
       {#if phone}<span class="chev"></span>{/if}
     </div>
   {:else}
-    <button class="nav" class:phone class:active={!phone && store.view === l.path} class:drop={dnd.drag && dnd.target.list === l.path} data-list={l.path}
+    <button class="nav" class:phone class:active={!phone && store.view === l.path} class:drop={(dnd.drag && dnd.target.list === l.path) || reo.list === l.path} data-list={l.path}
       onpointerdown={down} onclick={open} oncontextmenu={(e) => phone && e.preventDefault()}>
       <span class="ico" role="presentation" title="Kliknij dwa razy, aby zmienić kolor i ikonę" ondblclick={(e) => { e.stopPropagation(); look = true; }}><Badge color={l.color} icon={l.icon} size={phone ? 32 : 20} /></span>
       <span class="grow ellipsis" role="presentation" title={phone ? undefined : "Kliknij dwa razy, aby zmienić nazwę"} ondblclick={(e) => { if (phone) return; e.stopPropagation(); startRename(); }}>{l.name}</span>
