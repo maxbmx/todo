@@ -20,9 +20,9 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 
 ## 4. Wygląd
 - Okno: tło `pop`, zaokrąglenie 14 px, `shadow-dlg`.
-- Menu: tło `pop`, zaokrąglenie 12 px, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie 8 px; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
-- Komunikat: tło `toast`, tekst `on-accent`, zaokrąglenie 12 px; „Cofnij” `toast-action`, semibold.
-- Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie 12 px.
+- Menu: tło `pop`, zaokrąglenie `radius-l`, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie `radius-s`; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
+- Komunikat: tło `toast`, tekst `on-accent`, zaokrąglenie `radius-l`; „Cofnij” `toast-action`, semibold.
+- Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie `radius-m`.
 
 ## 5. Interakcje
 - Menu i okienka zamyka klik / stuknięcie obok i Esc (GEN-03).
@@ -34,7 +34,7 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 - Potwierdzenie zwykłe i niszczące.
 
 ## 7. Animacje
-- Przyciemnienie 150 ms, okno 180 ms (skala 0,97 → 1) – zob. README, czasy poza tokenami.
+- Przyciemnienie i okno (skala 0,97 → 1): `dur-anim`, `ease`.
 
 ## 8. Responsywność
 - ≤ 700 px: większe przyciski potwierdzenia, komunikat obok pływającego +.

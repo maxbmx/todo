@@ -50,8 +50,8 @@
   .md :global(p) { margin: 0 0 8px; }
   .md :global(ul), .md :global(ol) { margin: 0 0 8px; padding-left: 20px; }
   .md :global(a) { color: var(--accent); cursor: pointer; }
-  .md :global(code) { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fill); padding: 1px 4px; border-radius: 4px; }
-  .md :global(pre) { background: var(--fill); padding: 8px; border-radius: 6px; overflow-x: auto; }
+  .md :global(code) { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fill); padding: 1px 4px; border-radius: var(--radius-s); }
+  .md :global(pre) { background: var(--fill); padding: 8px; border-radius: var(--radius-s); overflow-x: auto; }
   .md :global(blockquote) { margin: 0 0 8px; padding-left: 8px; border-left: 2px solid var(--sep); color: var(--muted); }
   .muted { color: var(--text-muted); }
 </style>

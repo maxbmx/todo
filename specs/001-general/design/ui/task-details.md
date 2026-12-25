@@ -5,7 +5,7 @@ Pełna edycja jednego zadania: tytuł, opis w Markdown, miejsce (lista › sekcj
 
 ## 2. Layout
 - **Mac**: panel po prawej, 330 px, padding 40 × 20 × 20 px, linia 0,5 px `sep` z lewej. W oknie ≤ 1000 px nad listą, `shadow-pop`.
-- **iPhone**: arkusz od dołu, 60 px od góry ekranu, zaokrąglenie 16 px u góry, tło `bg-2`, padding 8 × 16 px + bezpieczny obszar; pod nim przyciemnienie `scrim`.
+- **iPhone**: arkusz od dołu, 60 px od góry ekranu, zaokrąglenie `radius-l` u góry, tło `bg-2`, padding 8 × 16 px + bezpieczny obszar; pod nim przyciemnienie `scrim`.
 - Bloki w kolumnie, odstęp 14 px (iPhone).
 
 ## 3. Hierarchia komponentów
@@ -22,15 +22,15 @@ Pełna edycja jednego zadania: tytuł, opis w Markdown, miejsce (lista › sekcj
 
 | Element | Mac | iPhone |
 | --- | --- | --- |
-| Pole tytułu i opisu | tło `card`, ramka 0,5 px `sep`, zaokrąglenie 10 px, padding 10 × 12 px | tło `card`, bez ramki, zaokrąglenie 24 px, padding 14 × 18 px |
+| Pole tytułu i opisu | tło `card`, ramka 0,5 px `sep`, zaokrąglenie `radius-m`, padding 10 × 12 px | tło `card`, bez ramki, zaokrąglenie `radius-l`, padding 14 × 18 px |
 | Tytuł | 17 px semibold | 20 px semibold |
 | Opis | 13 px, `text-2`, interlinia 1,45 | 17 px |
 | Miejsce | 12 px `muted` | 13 px |
-| „Przenieś do…” | 34 px, tło `fill` | 52 px, tło `card`, zaokrąglenie 24 px |
+| „Przenieś do…” | 34 px, tło `fill` | 52 px, tło `card`, zaokrąglenie `radius-l` |
 | Przyciski akcji | 34 px | 52 px, jedna grupa `card`, linie 0,5 px między przyciskami |
 | „Oznacz jako wykonane” | tekst `accent` | tekst `accent` |
 | „Usuń zadanie” | tło `danger`, tekst `on-accent`, semibold | to samo |
-| Uchwyt arkusza | – | 36 × 5 px, `circle`, zaokrąglenie 3 px |
+| Uchwyt arkusza | – | 36 × 5 px, `circle`, zaokrąglenie `radius-full` |
 
 ## 5. Interakcje
 - Zmiany zapisują się od razu (bez Zapisz / Anuluj).
@@ -46,7 +46,7 @@ Pełna edycja jednego zadania: tytuł, opis w Markdown, miejsce (lista › sekcj
 - **Pusty opis** – miejsce na opis o wysokości 48 px z podpowiedzią „Notatki”.
 
 ## 7. Animacje
-- Arkusz: wjazd od dołu 220 ms (`cubic-bezier`), zamknięcie pociągnięciem 200 ms.
+- Arkusz: wjazd od dołu i zamknięcie pociągnięciem w `dur-anim`, krzywa `ease`.
 - Panel na Macu: bez animacji.
 
 ## 8. Responsywność
@@ -60,4 +60,4 @@ Pełna edycja jednego zadania: tytuł, opis w Markdown, miejsce (lista › sekcj
 - [x] Tytuł zawija się i pole rośnie (Mac i iPhone).
 - [x] Zmiany zapisują się bez przycisku Zapisz (TASK-06).
 - [x] Zamknięcie pociągnięciem w dół (iPhone).
-- [ ] Czas wjazdu arkusza z tokenu – do ustalenia (README).
+- [x] Czas arkusza z tokenu `dur-anim` (`tests/tokens.test.ts`).

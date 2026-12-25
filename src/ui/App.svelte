@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Skeleton from "./Skeleton.svelte";
   import { onMount } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { groupsFor } from "../app/groups";
@@ -162,8 +163,8 @@
 
 <svelte:window onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.pointerCancel()} />
 
-{#if !store.ready}
-  <div class="boot"></div>
+{#if !store.ready || store.loading}
+  <Skeleton {phone} />
 {:else if !store.vault || !store.welcomeDone}
   <Welcome />
 {:else if phone}
@@ -187,8 +188,7 @@
 {/if}
 
 <style>
-  .boot { height: 100%; background: var(--bg); }
   .desk { position: relative; display: flex; height: 100%; min-height: 0; }
   .phone { min-height: 100%; display: flex; flex-direction: column; background: var(--bg); }
-  .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
+  .err { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 70; padding: 8px 14px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--red); box-shadow: var(--shadow-pop); font-size: 13px; max-width: calc(100vw - 24px); }
 </style>

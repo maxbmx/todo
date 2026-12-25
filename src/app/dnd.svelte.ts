@@ -1,4 +1,5 @@
 import { tick } from "svelte";
+import { motion } from "./motion";
 import { flip } from "./reorder";
 import { dropSound, liftSound, unlockSound } from "./sound";
 import { store, type DropTarget } from "./store.svelte";
@@ -240,7 +241,7 @@ async function land(slot: DOMRect, from: { x: number; y: number }, drop: string 
   if (!el?.animate) return;
   el.dataset.landed = "";
   const css = getComputedStyle(document.documentElement);
-  const ms = parseFloat(css.getPropertyValue("--dur-anim")) || 0;
+  const ms = motion().ms;
   if (!ms) return;
   const r = el.getBoundingClientRect();
   const dx = from.x - r.left;
@@ -251,7 +252,7 @@ async function land(slot: DOMRect, from: { x: number; y: number }, drop: string 
       { transform: `translate(${dx}px, ${dy}px) rotate(2.5deg)`, boxShadow: lift, background: css.getPropertyValue("--card").trim(), zIndex: "5", position: "relative" },
       { transform: "none", boxShadow: "none", zIndex: "5", position: "relative" },
     ],
-    { duration: ms * 1.25, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+    { duration: ms, easing: motion().ease },
   ).finished.finally(() => delete el.dataset.landed);
 }
 
@@ -271,7 +272,7 @@ function rowRects(skip: string | null): Map<string, DOMRect> {
 
 /** Zadania, które zmieniły miejsce przez upuszczenie (np. przesunęły się w górę), płynnie dojeżdżają. */
 function shift(before: Map<string, DOMRect>): void {
-  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-anim")) || 0;
+  const ms = motion().ms;
   if (!ms) return;
   const seen = new Map<string, number>();
   document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])").forEach((el) => {
@@ -285,7 +286,7 @@ function shift(before: Map<string, DOMRect>): void {
     const dx = b.left - a.left;
     const dy = b.top - a.top;
     if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: ms, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: ms, easing: motion().ease });
     }
   });
 }

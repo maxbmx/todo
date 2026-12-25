@@ -61,7 +61,7 @@
 <style>
   .home { min-height: 100dvh; box-sizing: border-box; background: var(--side); padding: calc(56px + env(safe-area-inset-top)) 16px 160px; display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .row { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -8px; padding: 0 8px; border-radius: 10px; text-align: left; }
+  .row { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 0 -8px; padding: 0 8px; border-radius: var(--radius-m); text-align: left; }
   .row:active { background: var(--bg-hover); }
   .ico { flex: none; width: 32px; display: grid; place-items: center; }
   .grow { flex: 1; min-width: 0; }
@@ -69,7 +69,7 @@
   .count { color: var(--faint); }
   .foot { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); box-shadow: inset 0 0.5px 0 var(--sep); background: var(--bar); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); font-size: 17px; }
   .tall { height: 40px; }
-  .ibtn.tall { width: 40px; border-radius: 10px; }
-  .btn.tall { border-radius: 10px; padding: 0 12px 0 8px; }
-  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
+  .ibtn.tall { width: 40px; border-radius: var(--radius-m); }
+  .btn.tall { border-radius: var(--radius-m); padding: 0 12px 0 8px; }
+  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
 </style>

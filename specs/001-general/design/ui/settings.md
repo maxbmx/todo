@@ -19,8 +19,8 @@ Zmiana folderu z listami i motywu; nic więcej (SET-01, SET-02).
 ## 4. Wygląd
 - Tytuł paska 16 px semibold; „Gotowe” `accent`.
 - Nagłówki sekcji: Mac 12 px wersaliki `muted`; iPhone 17 px semibold `faint`.
-- Grupa: tło `card`, zaokrąglenie 10 px (iPhone 26 px); wiersz 44 px (iPhone 52 px), linia 0,5 px między wierszami.
-- „Otwórz folder”: 48 px, tło `accent`, zaokrąglenie 12 px.
+- Grupa: tło `card`, zaokrąglenie `radius-m` (iPhone `radius-l`); wiersz 44 px (iPhone 52 px), linia 0,5 px między wierszami.
+- „Otwórz folder”: 48 px, tło `accent`, zaokrąglenie `radius-m`.
 
 ## 5. Interakcje
 - Zmiana motywu działa od razu i zostaje na urządzeniu.
@@ -30,7 +30,7 @@ Zmiana folderu z listami i motywu; nic więcej (SET-01, SET-02).
 - **Domyślny**, **podstrona folderu**, **brak dostępu do folderu** (komunikat `red`).
 
 ## 7. Animacje
-- Okno: 180 ms (jak inne okna).
+- Okno: `dur-anim`, `ease` (jak inne okna).
 
 ## 8. Responsywność
 - ≤ 700 px – pełny ekran.

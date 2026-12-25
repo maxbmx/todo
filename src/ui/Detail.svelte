@@ -137,7 +137,7 @@
   }
   .sheet { top: 60px; display: flex; flex-direction: column; gap: 14px; }
   .top { display: flex; justify-content: space-between; align-items: center; }
-  .box { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 0.5px solid var(--sep); }
+  .box { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); border: 0.5px solid var(--sep); }
   .ttl { font-size: 17px; font-weight: 600; resize: none; overflow: hidden; overflow-wrap: anywhere; }
   .box textarea:focus-visible { outline: none; }
   .nts { font-size: 13px; color: var(--text-2); }
@@ -147,11 +147,11 @@
   .md :global(p), .md :global(ul), .md :global(ol), .md :global(pre), .md :global(blockquote) { margin: 0 0 6px; }
   .md :global(ul), .md :global(ol) { padding-left: 18px; }
   .md :global(a) { color: var(--accent); cursor: pointer; }
-  .md :global(code) { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fill); padding: 1px 4px; border-radius: 4px; }
-  .md :global(pre) { background: var(--fill); padding: 8px; border-radius: 6px; overflow-x: auto; }
+  .md :global(code) { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--fill); padding: 1px 4px; border-radius: var(--radius-s); }
+  .md :global(pre) { background: var(--fill); padding: 8px; border-radius: var(--radius-s); overflow-x: auto; }
   .md :global(pre code) { background: none; padding: 0; }
   .md :global(blockquote) { padding-left: 8px; border-left: 2px solid var(--sep); color: var(--muted); }
-  .move { position: relative; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; }
+  .move { position: relative; display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius-m); background: var(--fill); color: var(--text); font-weight: 500; }
   .move select { flex: 1; min-width: 0; appearance: none; background: none; border: 0; font: inherit; color: inherit; cursor: default; }
   .btn { min-height: 34px; }
   /* Akcja główna: tekst w kolorze akcentu – tak samo na Macu i iPhonie. */
@@ -159,19 +159,19 @@
   /* Usuwanie: cały przycisk czerwony, żeby było jasne, że to operacja usuwająca. */
   .btn.destroy, .sheet .actions .btn.destroy { background: var(--danger); color: var(--on-accent); font-weight: 600; }
   @media (hover: hover) { .btn.destroy:hover { filter: brightness(1.08); } }
-  .attn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 12px; }
+  .attn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 12px; }
   .attn :global(svg) { color: var(--warning); }
   .grow { flex: 1; min-width: 0; }
   .bg { position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
-  .sheet { transition: transform var(--dur-anim) ease; }
+  .sheet { transition: transform var(--dur-anim) var(--ease); }
   .sheetbar { touch-action: none; }
-  .grab { width: 36px; height: 5px; margin: -6px auto 2px; border-radius: 3px; background: var(--circle); }
-  .sheet .box { background: var(--card); border-radius: 24px; padding: 14px 18px; border: 0; }
+  .grab { width: 36px; height: 5px; margin: -6px auto 2px; border-radius: var(--radius-full); background: var(--circle); }
+  .sheet .box { background: var(--card); border-radius: var(--radius-l); padding: 14px 18px; border: 0; }
   .sheet .ttl { font-size: 20px; }
   .sheet .nts { font-size: 17px; }
-  .sheet .move { min-height: 52px; border-radius: 24px; padding: 0 18px; font-size: 17px; background: var(--card); }
+  .sheet .move { min-height: 52px; border-radius: var(--radius-l); padding: 0 18px; font-size: 17px; background: var(--card); }
   .sheet .where { padding: 0 16px; font-size: 13px; }
-  .sheet .actions { gap: 0; background: var(--card); border-radius: 24px; overflow: hidden; }
+  .sheet .actions { gap: 0; background: var(--card); border-radius: var(--radius-l); overflow: hidden; }
   .sheet .actions .btn { min-height: 52px; border-radius: 0; background: var(--card); font-size: 17px; color: var(--blue); box-shadow: inset 0 -0.5px 0 var(--sep); }
   .sheet .actions .btn.destroy { box-shadow: none; }
   .sheet .sheetbar .btn { min-height: 44px; background: var(--fill); }

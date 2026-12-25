@@ -89,7 +89,7 @@
   .lrow { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .lrow.dragged { z-index: 5; }
   .lrow.dragged .nav { background: var(--card); box-shadow: var(--shadow-lift); cursor: grabbing; }
-  .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: 8px; text-align: left; transition: background 0.12s; user-select: none; -webkit-user-select: none; }
+  .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: var(--radius-m); text-align: left; transition: background var(--dur-anim); user-select: none; -webkit-user-select: none; }
   @media (hover: hover) { .nav:not(.editing):hover { background: var(--bg-hover); } }
   .nav.active { background: var(--bg-active); font-weight: 600; }
   .nav.drop { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
@@ -97,7 +97,7 @@
   .grow { flex: 1; min-width: 0; }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }
   .rename { flex: 1; width: 0; min-width: 0; height: 20px; font: inherit; color: inherit; outline: none; }
-  .nav.phone { gap: 8px; min-height: 56px; margin: 0 -8px; width: calc(100% + 16px); padding: 0 8px; border-radius: 10px; font-size: 17px; -webkit-touch-callout: none; }
+  .nav.phone { gap: 8px; min-height: 56px; margin: 0 -8px; width: calc(100% + 16px); padding: 0 8px; border-radius: var(--radius-m); font-size: 17px; -webkit-touch-callout: none; }
   .nav.phone:active { background: var(--bg-hover); }
   .nav.phone .count { font-size: 17px; color: var(--faint); }
   .nav.phone .rename { height: 24px; }

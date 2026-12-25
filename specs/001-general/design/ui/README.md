@@ -24,12 +24,14 @@ Każdy widok ma ten sam układ opisu (szablon: [_template.md](./_template.md)): 
 - Linie oddzielające 0,5 px w kolorze `sep`.
 - Stany zadania S-01–S-11: [../states.md](../states.md); decyzje spójności: [../consistency.md](../consistency.md).
 
-## Znane rozbieżności (do ustalenia z właścicielem produktu)
+## Ustalenia z 2026-12-25
 
-Zmiana wyglądu tylko po ustaleniu (GEN-01), więc są tu zapisane, a nie poprawione.
+Wcześniejsze rozbieżności zostały rozstrzygnięte i wdrożone ([../consistency.md](../consistency.md#rejestr-ustaleń-z-właścicielem-produktu)):
 
-1. **Obszar dotyku na iPhonie < 44 × 44 px**: kółko zadania 24 × 24, przycisk koloru i ikony listy 32 × 32, przyciski „Więcej”, „Ustawienia” i „Nowa lista” 40 px wysokości. Propozycja: powiększyć tylko obszar stuknięcia (niewidoczny margines), bez zmiany wyglądu.
-2. **Czasy okien poza tokenami**: przyciemnienie 150 ms, okno 180 ms, arkusz 220 ms (w `styles.css`); reszta aplikacji używa `dur-anim` (200 ms). Propozycja: jeden token `dur-sheet` albo `dur-anim` dla wszystkich.
-3. **Lista na szerokim oknie nie ma maksymalnej szerokości**: na monitorze 2560 px wiersz ma ~2 300 px. Propozycja: treść listy maks. 720 px, wyrównana do lewej.
-4. **Zaokrąglenia**: 19 różnych wartości ([../tokens.md](../tokens.md#skale-wartości-dozwolone-w-stylach)).
-5. **Ładowanie**: brak stanu ładowania; przy dużym folderze ekran jest chwilę pusty (tło `bg`).
+1. Obszar stuknięcia na dotyku ≥ 44 × 44 px (`hit`), bez zmiany wyglądu przycisków.
+2. Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkich przejść, okien i arkusza.
+3. Treść listy na komputerze najwyżej 720 px (`content-max`), wyrównana do lewej.
+4. Cztery zaokrąglenia: `radius-s` 6, `radius-m` 10, `radius-l` 14 px i `radius-full` (pigułka).
+5. Stan wczytywania: szkielet ekranu (GEN-11, [app.md](./app.md#6-stany-widoku)).
+
+Apple HIG jest punktem odniesienia, nie obowiązkiem.

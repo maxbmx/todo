@@ -7,6 +7,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 ## Decyzje właściciela produktu (2026-12-23)
 
 - Technologia: Tauri 2 + Svelte; wersja natywna poza zakresem.
+- Wygląd: własny system projektowy; Apple HIG to punkt odniesienia, nie obowiązek (2026-12-25).
 - Synchronizacja: robi ją iCloud Drive albo Obsidian Sync; aplikacja łączy zmiany w pliku (three-way merge), bez ukrytych ID.
 - Zapis od razu, bez Zapisz/Anuluj; pomyłkę cofa ⌘Z.
 - Daty, powtórzenia i przypomnienia z Obsidiana zostają w plikach nietknięte; interfejs ich nie pokazuje.
@@ -18,10 +19,12 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-03** Ten sam element wygląda i działa tak samo wszędzie (Mac i iPhone, lista i tablica): menu i okienka zamyka stuknięcie / kliknięcie obok i Esc, jeden wygląd edycji w miejscu, jeden wygląd przycisków (`design/components.md`).
 - **GEN-04** Skróty Mac: ⌘N, ⌘⇧N, ⌘K, ⌘Z, ⌘⇧Z, ⌘\, ⌘,, ↑ ↓, ⌘↑ ⌘↓, Spacja, Enter, Delete, Esc, ?; w przeglądarce, która rezerwuje ⌘N, działa też N.
 - **GEN-05** Błędy zapisu są widoczne: pasek „Spróbuj ponownie” nad listą i ⚠ przy zadaniach pliku (S-11). Niedostępny folder nigdy nie jest traktowany jak pusty: komunikat i wybór folderu, żadnych domyślnych list ani pustych plików.
-- **GEN-06** Dotyk (iOS Safari, aplikacja na ekranie początkowym) według `design/platforms.md`: pola ≥ 16 px, nic nie wychodzi poza ekran, przyciski na siebie nie nachodzą.
+- **GEN-06** Dotyk (iOS Safari, aplikacja na ekranie początkowym) według `design/platforms.md`: pola ≥ 16 px, każdy przycisk ma obszar stuknięcia ≥ 44 × 44 px, nic nie wychodzi poza ekran, przyciski na siebie nie nachodzą.
 - **GEN-07** Zmiany plików z zewnątrz pojawiają się w aplikacji; zmiany równoczesne są łączone, nic nie znika.
 - **GEN-08** Odczyt i zapis pliku bez edycji nie zmienia ani jednego bajtu; nieznane pola, klucze frontmattera i znaki końca linii zostają.
 - **GEN-09** Operacja na liście 1 000 zadań trwa < 50 ms (reakcja na klik i start przeciągania bez widocznego opóźnienia).
+- **GEN-11** Wczytywanie folderu (start, „Otwórz inny folder”) pokazuje szkielet ekranu, który zaraz się pojawi: Mac – pasek boczny i 5 wierszy listy, iPhone – ekran „Listy” z 5 wierszami. Szkielet jest statyczny, pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga) i ma `role="status"` „Wczytywanie…”.
+- **GEN-12** Na komputerze treść listy (nagłówek, grupy, pusty stan) ma najwyżej `content-max` (720 px) szerokości i jest wyrównana do lewej; tablica zajmuje całą szerokość.
 - **GEN-10** Odporność: dowolna seria gestów (stuknięcia, przesunięcia, przeciąganie, edycja) nie powoduje błędów strony ani zawieszonych stanów.
 
 ## Kryteria sukcesu

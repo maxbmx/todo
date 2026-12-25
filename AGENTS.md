@@ -38,7 +38,7 @@ npm run verify                   # wszystko powyżej
 ## Zasady pracy
 
 - Każda zmiana interfejsu obowiązuje na komputerze i na iPhonie; spójność wyglądu i zachowania.
-- Wygląd według Apple Human Interface Guidelines; kolory, grubości i czasy tylko z tokenów w `src/ui/styles.css` (jasny i ciemny motyw).
+- Wygląd według własnego systemu projektowego (`specs/001-general/design/`); Apple HIG to punkt odniesienia, nie obowiązek. Kolory, grubości, zaokrąglenia i czasy tylko z tokenów w `src/ui/styles.css` (jasny i ciemny motyw).
 - Dane użytkownika to pliki Markdown: nie nadpisuj nieodczytanych plików, zachowuj nieznane pola, nie traktuj niedostępnego folderu jak pustego.
 - Każda zmiana zachowania ma test (Vitest lub e2e); przed wypchnięciem muszą przechodzić testy, svelte-check i e2e.
 - Zmiany trafiają bezpośrednio na `main` (CI: testy, iPhone Safari, GitHub Pages).

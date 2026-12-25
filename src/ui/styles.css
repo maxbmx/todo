@@ -13,7 +13,12 @@
   --blue: #007aff;
   --blue-soft: #e3eeff;
   --red: #d70015;
-  --radius: 8px;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-full: 999px;
+  --hit: 44px;
+  --content-max: 720px;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
   /* Tokeny stanów zadania (specyfikacja „Stany zadania”): stany używają tylko tych nazw. */
@@ -31,7 +36,7 @@
   --stroke: 1px;
   --stroke-target: 2px;
   --dur-anim: 200ms;
-  --dur-tilt: 150ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Powierzchnie wyskakujące (menu, okna) */
   --pop: #ffffff;
   --bar: rgba(255, 255, 255, 0.94);
@@ -121,7 +126,7 @@
   --scrim: rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }
-@media (prefers-reduced-motion: reduce) { :root { --dur-anim: 0ms; --dur-tilt: 0ms; } }
+@media (prefers-reduced-motion: reduce) { :root { --dur-anim: 0ms; } }
 
 * { box-sizing: border-box; }
 html, body, #app { margin: 0; height: 100%; }
@@ -130,7 +135,7 @@ body { background: var(--bg); font-size: 14px; overscroll-behavior: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
 input, textarea { font: inherit; color: inherit; border: 0; outline: 0; background: none; padding: 0; resize: none; min-width: 0; }
 input::placeholder, textarea::placeholder { color: var(--text-muted); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-s); }
 svg { flex: none; }
 /* Kursory jak w macOS: strzałka na przyciskach, I-belka w polach, dłoń przy przeciąganiu, rączka tylko na linkach. */
 a[href] { cursor: pointer; }
@@ -139,7 +144,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 :root.grabbing, :root.grabbing * { cursor: grabbing !important; }
 
 /* Przyciski – jeden styl wszędzie */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background 0.15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius-m); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background var(--dur-anim); }
 @media (hover: hover) { .btn:hover { background: var(--fill-2); } }
 .btn:active { background: var(--fill-2); }
 .btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
@@ -149,16 +154,16 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .btn.danger { color: var(--red); }
 .btn.dashed { background: transparent; border: 1px dashed var(--circle); color: var(--muted); }
 @media (hover: hover) { .btn.dashed:hover { background: var(--fill); } }
-.ibtn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius); background: var(--fill); color: var(--text-2); transition: background 0.15s; }
+.ibtn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-m); background: var(--fill); color: var(--text-2); transition: background var(--dur-anim); }
 @media (hover: hover) { .ibtn:hover { background: var(--fill-2); } }
 .ibtn.plain { background: transparent; }
 @media (hover: hover) { .ibtn.plain:hover { background: var(--fill); } }
-.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--fill); color: var(--text-2); }
+.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; background: var(--fill); color: var(--text-2); }
 .chip.on { background: var(--blue-soft); color: var(--blue); }
-.opt { padding: 5px 11px; border-radius: 99px; font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
+.opt { padding: 5px 11px; border-radius: var(--radius-full); font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
 .opt.on { background: var(--accent); color: var(--on-accent); }
-.seg { display: flex; gap: 2px; padding: 2px; border-radius: 9px; background: var(--fill); }
-.seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: 7px; font-weight: 500; white-space: nowrap; color: var(--text); }
+.seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-m); background: var(--fill); }
+.seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: var(--radius-s); font-weight: 500; white-space: nowrap; color: var(--text); }
 .seg > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
 .seg.icons > button { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); }
 .seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); }
@@ -177,18 +182,18 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .muted { color: var(--muted); }
 .caps { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: 12px; background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
-.menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: 8px; }
+.menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: var(--radius-l); background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
+.menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: var(--radius-s); }
 @media (hover: hover) { .menu > button:hover { background: var(--bg-hover); } }
 .menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
-.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center; animation: fade 0.15s ease; }
-.dialog { background: var(--pop); border-radius: 14px; box-shadow: var(--shadow-dlg); animation: pop 0.18s ease; max-height: calc(100dvh - 40px); overflow: auto; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.card { background: var(--card); border-radius: 12px; }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 12px; background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade 0.2s ease; }
+.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center; animation: fade var(--dur-anim) var(--ease); }
+.dialog { background: var(--pop); border-radius: var(--radius-l); box-shadow: var(--shadow-dlg); animation: pop var(--dur-anim) var(--ease); max-height: calc(100dvh - 40px); overflow: auto; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up var(--dur-anim) var(--ease); }
+.card { background: var(--card); border-radius: var(--radius-m); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade var(--dur-anim) var(--ease); }
 .toast button { color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
 /* Miejsce upuszczenia: przygaszona kopia przenoszonej karty.  */
-.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: 10px; background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
+.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-m); background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
 .slot.onboard { background: var(--card); padding: 0 12px; }
 .slot-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); }
 [data-dragged="true"] { display: none !important; }
@@ -214,7 +219,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .sheetbar > :first-child { justify-self: start; }
 .sheetbar > :last-child { justify-self: end; }
 .sheetbar strong { font-size: 17px; font-weight: 600; }
-.sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: 99px; font-size: 17px; }
+.sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: var(--radius-full); font-size: 17px; }
 .sheetbar .btn.link { background: var(--fill); font-weight: 600; }
 
 /* Pola edycji w miejscu: bez obwódki fokusu na każdej platformie – widać kursor, tekst się nie przesuwa. */
@@ -230,8 +235,22 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
   input, textarea, select { font-size: max(16px, 1em); }
   /* Dotyk: przycisk przygasa pod palcem jak w iOS (zamiast efektu najechania, którego tu nie ma). */
   button:not(:disabled):active { opacity: 0.55; transition: opacity 0s; }
-  button { transition: opacity 0.2s; touch-action: manipulation; }
+  button { transition: opacity var(--dur-anim); touch-action: manipulation; }
   .seg > button { min-height: 32px; }
   /* przytrzymanie przycisku nie zaznacza jego tekstu ani nie otwiera menu systemowego */
   button, .phonebar, .foot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 }
+
+/* GEN-06: na dotyku każdy przycisk ma obszar stuknięcia co najmniej --hit × --hit (44 px).
+   Mniejszy przycisk dostaje niewidoczny margines (::before); wygląd się nie zmienia. */
+@media (pointer: coarse) {
+  :where(button, [role="button"]) { position: relative; }
+  :where(button, [role="button"])::before { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit)) / 2)); }
+  /* kółko zadania: jego obszar wygrywa z sąsiednim tytułem */
+  .check { z-index: 1; }
+  /* wiersz na iPhonie przycina z lewej (przesunięcie), więc obszar kółka rośnie w prawo */
+  .phone .task .check::before { left: 0; right: calc(var(--hit) * -1 + 100%); }
+}
+
+/* Treść listy na szerokim oknie: najwyżej --content-max, wyrównana do lewej (tablica bez ograniczenia). */
+.desk .main > :not(.board) { max-width: var(--content-max); }

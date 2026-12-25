@@ -96,7 +96,7 @@
 {/each}
 
 <style>
-  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: 10px; transition: box-shadow var(--dur-anim); }
+  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: var(--radius-m); transition: box-shadow var(--dur-anim); }
   /* Ramka celu jako warstwa nad wierszami (wiersze mają własne tło i warstwę, które zasłaniały obwódkę). */
   :global(.phone) .group.over::after { inset: 0 -8px; }
   .group.over::after { content: ""; position: absolute; inset: 0; border: var(--stroke-target) solid var(--accent); border-radius: inherit; pointer-events: none; z-index: 3; }

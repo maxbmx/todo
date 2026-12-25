@@ -24,7 +24,7 @@ Każda nowa funkcja wymaga wpisu w specyfikacji i uzasadnienia; „przy okazji�
 
 Jedna baza kodu (Tauri 2 + Svelte 5) dla Maca, Windows, iPhone'a i przeglądarki.
 Każda zmiana obowiązuje na komputerze i na iPhonie; różnice wynikają tylko ze sposobu obsługi (mysz, klawiatura, dotyk).
-Wygląd i zachowanie według Apple Human Interface Guidelines. Wszystkie kolory, grubości i czasy pochodzą z tokenów (`src/ui/styles.css`), w jasnym i ciemnym motywie.
+Wygląd i zachowanie według własnego systemu projektowego (`specs/001-general/design/`). Apple Human Interface Guidelines są punktem odniesienia, nie obowiązkiem: gdzie się od nich odchodzimy, decyzja jest zapisana w specyfikacji. Wszystkie kolory, grubości, zaokrąglenia i czasy pochodzą z tokenów (`src/ui/styles.css`), w jasnym i ciemnym motywie.
 
 ### V. Spec-driven
 
@@ -56,4 +56,4 @@ Interfejs korzysta wyłącznie z założonych stylów: kontraktu stanów i token
 
 Konstytucja ma pierwszeństwo przed innymi dokumentami. Zmiana zasady wymaga zgody właściciela produktu, nowej wersji i daty poniżej.
 
-**Wersja**: 1.1.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-24
+**Wersja**: 1.2.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-25

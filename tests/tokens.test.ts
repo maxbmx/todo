@@ -52,6 +52,16 @@ describe("GEN-01 GEN-02 tokeny", () => {
     expect(found).toEqual([]);
   });
 
+  it("ruch: tylko dur-anim i ease, bez czasów i krzywych wpisanych wprost", () => {
+    const bad = sources.flatMap(([f, s]) =>
+      [...s.matchAll(/(?:transition|animation)(?:-duration|-timing-function)?:\s*([^;}]+)/g)]
+        .map((m) => m[1]!)
+        .filter((v) => !/^none\b/.test(v.trim()) && /\b\d*\.?\d+m?s\b(?!\S)|\bease(-in|-out|-in-out)?\b|cubic-bezier|linear\b/.test(v.replace(/var\(--[\w-]+\)/g, "").replace(/\b0s\b/g, "")))
+        .map((v) => `${f}: ${v.trim()}`),
+    );
+    expect(bad).toEqual([]);
+  });
+
   it("rozmiary tekstu i zaokrąglenia są ze skal w tokens.md", () => {
     const sizes = scale("font-size");
     const radii = scale("radius");

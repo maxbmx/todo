@@ -1,4 +1,5 @@
 import { dropSound, liftSound, unlockSound } from "./sound";
+import { motion } from "./motion";
 /**
  * Zmiana kolejności przeciąganiem: przeciągany element jedzie za wskaźnikiem,
  * a pozostałe płynnie się rozsuwają (animacja FLIP). Używane dla list w pasku bocznym,
@@ -20,7 +21,7 @@ export function flip(selector: string, keyAttr: string, skip: string | null, mut
       const dx = b.left - a.left;
       const dy = b.top - a.top;
       if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
-        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 180, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: motion().ms, easing: motion().ease });
       }
     }),
   );

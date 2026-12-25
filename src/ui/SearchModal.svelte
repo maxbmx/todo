@@ -51,12 +51,12 @@
 
 <style>
   .top { display: flex; align-items: flex-start; justify-content: center; padding-top: 120px; }
-  .box { width: 560px; max-width: calc(100% - 40px); background: var(--card); border-radius: 14px; box-shadow: var(--shadow-dlg); overflow: hidden; }
+  .box { width: 560px; max-width: calc(100% - 40px); background: var(--card); border-radius: var(--radius-l); box-shadow: var(--shadow-dlg); overflow: hidden; }
   .field { display: flex; align-items: center; gap: 8px; padding: 16px; color: var(--muted); box-shadow: inset 0 -0.5px 0 var(--sep); }
   .field input { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; color: var(--text); outline: none; }
-  kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: 5px; background: var(--fill); color: var(--muted); }
+  kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: var(--radius-s); background: var(--fill); color: var(--muted); }
   .results { max-height: 360px; overflow-y: auto; padding: 8px; }
-  .hit { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 8px; font-size: 14px; line-height: 20px; text-align: left; }
+  .hit { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: var(--radius-s); font-size: 14px; line-height: 20px; text-align: left; }
   .hit.on { background: var(--bg-selected); }
   .circle { flex: none; box-sizing: border-box; width: 16px; height: 16px; border-radius: 50%; border: var(--stroke) solid var(--circle); }
   .circle.done { background: var(--success); border-color: var(--success); }

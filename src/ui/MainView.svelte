@@ -164,11 +164,11 @@
   .scrim { position: fixed; inset: 0; z-index: 19; }
   .lookwrap { position: relative; display: inline-grid; }
   .lookbtn { display: inline-grid; border-radius: 50%; }
-  .seg.icons { gap: 0; padding: 4px; border-radius: 8px; }
-  .seg.icons > button { width: 36px; height: 32px; border-radius: 6px; }
+  .seg.icons { gap: 0; padding: 4px; border-radius: var(--radius-m); }
+  .seg.icons > button { width: 36px; height: 32px; border-radius: var(--radius-s); }
   .listmenu { right: 0; top: calc(100% + 6px); }
   .listmenu .danger { color: var(--red); }
-  .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--danger); font-size: 13px; line-height: 16px; }
+  .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--danger); font-size: 13px; line-height: 16px; }
   .saveerr .grow { flex: 1; }
   .saveerr .btn { font-size: 13px; }
   .empty { margin: 110px 0 0; text-align: center; color: var(--faint); }
@@ -176,10 +176,10 @@
   .phone { flex: 1 0 auto; overflow: visible; padding: calc(8px + env(safe-area-inset-top)) 16px 120px; font-size: 17px; }
   .phonebar { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
   .back { display: flex; align-items: center; gap: 2px; color: var(--blue); margin-left: -6px; min-height: 44px; }
-  .ibtn.big { width: 40px; height: 40px; border-radius: 10px; }
+  .ibtn.big { width: 40px; height: 40px; border-radius: var(--radius-m); }
   .phone .head { margin: 4px 0 8px; }
   .phone .title { height: 40px; font-size: 32px; line-height: 40px; }
-  .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: 10px; background: var(--fill); color: var(--muted); margin-bottom: 8px; }
+  .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: var(--radius-m); background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .psearch input { flex: 1; color: var(--text); }
-  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 16px; background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
 </style>

@@ -8,7 +8,8 @@ Wszystkie wartości wyglądu mają jedno źródło: zmienne CSS w `src/ui/styles
 | `src/ui/styles.css`, `@media (prefers-color-scheme: dark)` | ciemny dla „Jak system” |
 | `src/ui/styles.css`, `:root[data-theme="dark"]` | ciemny wybrany w Ustawieniach (te same wartości co wyżej) |
 | `src/ui/styles.css`, `@media (prefers-reduced-motion: reduce)` | „Ogranicz ruch”: czasy animacji = 0 |
-| `src/app/dnd.svelte.ts` (`HOLD_MS`), `src/app/reorder.ts`, `src/app/store.svelte.ts` | czasy używane w kodzie (`dur-hold`, `dur-done`) |
+| `src/app/motion.ts` | odczyt `dur-anim` i `ease` dla animacji uruchamianych z kodu |
+| `src/app/dnd.svelte.ts` (`HOLD_MS`), `src/app/reorder.ts`, `src/app/store.svelte.ts` | czasy, które nie są ruchem (`dur-hold`, `dur-done`) |
 | `src/app/model.ts` (paleta) | 8 kolorów list – to dane w plikach, nie tokeny wyglądu (`data-model.md`) |
 | `index.html`, `src/ui/App.svelte` | `theme-color` paska systemu: wartości `bg`, przełączane razem z motywem |
 
@@ -16,7 +17,8 @@ Komponenty (`src/ui/*.svelte`) używają tylko `var(--…)`. Test `tests/tokens.
 
 1. tabela poniżej i `styles.css` mają te same tokeny i wartości (jasny i ciemny),
 2. w stylach komponentów i poza blokami tokenów nie ma kolorów zapisanych wprost (`#…`, `rgb(…)`),
-3. rozmiary tekstu i zaokrąglenia pochodzą ze skal na dole tego pliku.
+3. rozmiary tekstu pochodzą ze skali na dole tego pliku, zaokrąglenia tylko z tokenów `radius-*`,
+4. każde przejście i animacja używa `dur-anim` i `ease` (żadnych czasów i krzywych wpisanych wprost).
 
 Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token tylko według GEN-01.
 
@@ -59,11 +61,16 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `shadow-lift` | 0 12px 32px rgba(0, 0, 0, 0.24) | 0 12px 32px rgba(0, 0, 0, 0.6) | Uniesiony element (S-07) |
 | `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, panel nad listą |
 | `shadow-dlg` | 0 20px 60px rgba(0, 0, 0, 0.3) | 0 20px 60px rgba(0, 0, 0, 0.7) | Okna (potwierdzenie, wyszukiwanie) |
-| `radius` | 8px | 8px | Przyciski w paskach |
+| `radius-s` | 6px | 6px | Elementy wewnątrz innych (pozycja menu, wynik wyszukiwania, segment, kod, skrót, obwódka fokusu) |
+| `radius-m` | 10px | 10px | Wiersze, karty, pola, przyciski, grupy, komunikaty w treści |
+| `radius-l` | 14px | 14px | Unoszące się i duże: okna, menu, arkusz, komunikat, kolumna tablicy, pływający +, grupy w szczegółach i ustawieniach na iPhonie |
+| `radius-full` | 999px | 999px | Pigułki (filtry, „Gotowe” w arkuszu, uchwyt arkusza, paski szkieletu) |
 | `stroke` | 1px | 1px | Obwódka kółka |
 | `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
-| `dur-anim` | 200ms | 200ms | Rozsuwanie, zanikanie, wjazd po upuszczeniu |
-| `dur-tilt` | 150ms | 150ms | Obrót uniesionej karty |
+| `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, arkusz, obrót i wjazd przy przeciąganiu |
+| `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
+| `hit` | 44px | 44px | Najmniejszy obszar stuknięcia na dotyku (mniejszy przycisk dostaje niewidoczny margines) |
+| `content-max` | 720px | 720px | Największa szerokość treści listy na komputerze (tablica bez ograniczenia) |
 <!-- tokens:end -->
 
 ## Czasy w kodzie
@@ -82,6 +89,6 @@ Wartości z tych skal wpisuje się wprost w style komponentów; inna wartość =
 Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 20, 28, 32; na dotyku pola `max(16px, 1em)`.
 
 <!-- scale:radius -->
-Zaokrąglenie (px): 0, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 24, 26, 99, 50%, `inherit`, `var(--radius)`.
+Zaokrąglenie: `var(--radius-s)`, `var(--radius-m)`, `var(--radius-l)`, `var(--radius-full)`, a poza tym tylko 0, 50% (koło) i `inherit`.
 
-Skala zaokrągleń ma za dużo stopni. Propozycja do ustalenia z właścicielem produktu: 6 (małe), 10 (wiersze, pola, przyciski), 14 (okna, arkusz), 50% / 99 (koła, pigułki). Do tego czasu wartości zostają, a nowych nie dodajemy.
+Ustalone z właścicielem produktu 2026-12-25 (wcześniej 19 różnych wartości).

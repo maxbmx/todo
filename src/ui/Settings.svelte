@@ -77,7 +77,7 @@
   .bar > :first-child { justify-self: start; }
   .bar strong { font-size: 16px; }
   .sect { margin: 10px 12px 0; text-align: left; }
-  .group { overflow: hidden; border-radius: 10px; }
+  .group { overflow: hidden; border-radius: var(--radius-m); }
   .vault { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-bottom: 0.5px solid var(--sep); }
   .col { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
   .small { font-size: 12px; }
@@ -90,13 +90,13 @@
   .lead { margin: 4px; font-size: 17px; line-height: 24px; }
   .rec { min-height: 56px; }
   .mark { color: var(--blue); font-weight: 600; }
-  .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 12px; background: var(--blue); color: var(--on-accent); font-weight: 600; }
+  .open { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: var(--radius-m); background: var(--blue); color: var(--on-accent); font-weight: 600; }
   .theme > button { font-size: 13px; }
-  .create { min-height: 44px; border-radius: 12px; background: var(--fill); color: var(--blue); font-weight: 500; }
+  .create { min-height: 44px; border-radius: var(--radius-m); background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
   .set > * { flex-shrink: 0; }
   .phone { gap: 0; padding-left: 16px; padding-right: 16px; }
-  .phone .group { border-radius: 26px; }
+  .phone .group { border-radius: var(--radius-l); }
   .phone .item { min-height: 52px; padding: 0 18px; font-size: 17px; }
   .phone .vault { padding: 14px 18px; font-size: 17px; }
   .phone .small { font-size: 15px; }

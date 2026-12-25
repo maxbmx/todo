@@ -96,21 +96,21 @@
 <style>
   .board { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
   .board.dragging { scroll-snap-type: none; }
-  .col { position: relative; min-width: 0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
+  .col { position: relative; min-width: 0; border-radius: var(--radius-l); padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
   /* Kolumna docelowa: niebieska obwódka. */
   /* Zadania bez sekcji: bez tła kolumny – karty leżą wprost na tablicy, sekcje pozostają „pudełkami”. */
   .col.loose { background: none; }
   .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
-  .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-tilt) ease-out; }
+  .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
   h2 { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px; font-size: 13px; }
   .name { cursor: grab; }
   .count { color: var(--muted); font-weight: 400; }
   .col-input { flex: 1; min-width: 0; margin: 0 8px 0 0; padding: 0; font: inherit; font-weight: 600; background: none; }
-  .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
+  .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: var(--radius-m); color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: var(--bg-hover); } }
-  .newcol { min-height: 44px; border-radius: 14px; }
+  .newcol { min-height: 44px; border-radius: var(--radius-l); }
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 290px; scroll-snap-align: start; }
   .phone.dragging { scroll-snap-type: none; }

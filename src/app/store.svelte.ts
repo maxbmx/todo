@@ -74,6 +74,8 @@ class Store {
   files = $state.raw<Record<string, string>>({});
   settings = $state<Settings>({ ...DEFAULTS });
   ready = $state(false);
+  /** GEN-11: trwa wczytywanie folderu (szkielet ekranu). */
+  loading = $state(false);
   /** Ekran startowy (wybór vaulta) zakończony. */
   welcomeDone = $state(false);
   error = $state("");
@@ -156,6 +158,13 @@ class Store {
     if (saved) this.settings = { ...DEFAULTS, ...saved, recent: saved.recent ?? [] };
     const params = new URLSearchParams(location.search);
     if (params.has("demo")) {
+      // Testy stanu wczytywania: ?demo&delay=<ms> opóźnia wczytanie przykładowego folderu.
+      const delay = Number(params.get("delay")) || 0;
+      if (delay) {
+        this.ready = true;
+        this.loading = true;
+        await new Promise((r) => setTimeout(r, delay));
+      }
       await this.open(new DemoVault(), false);
       this.welcomeDone = true;
     } else {
@@ -208,6 +217,15 @@ class Store {
   }
 
   private async open(vault: Vault, remember: boolean): Promise<void> {
+    this.loading = true;
+    try {
+      await this.openInner(vault, remember);
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  private async openInner(vault: Vault, remember: boolean): Promise<void> {
     this.stopWatch?.();
     this.vault = vault;
     this.files = {};

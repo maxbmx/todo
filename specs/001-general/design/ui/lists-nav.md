@@ -25,11 +25,11 @@ Przejście do dowolnej listy, notatki, wyszukiwania lub kosza jednym kliknięcie
 | Element | Mac | iPhone |
 | --- | --- | --- |
 | Tło | `side` | `side` |
-| Wiersz | min. 28 px, padding 4 × 8 px, zaokrąglenie 8 px | 56 px, zaokrąglenie 10 px, 17 px tekst |
+| Wiersz | min. 28 px, padding 4 × 8 px, zaokrąglenie `radius-m` | 56 px, `radius-m`, 17 px tekst |
 | Wybrana lista | tło `bg-active`, semibold | – (każda lista to osobny ekran) |
 | Liczba zadań | 12 px, `muted` | 17 px, `faint` |
 | Ikona | 16–18 px w kolorze listy | pole 32 px |
-| Stopka | „Nowa lista”, „Ustawienia” 28 px | pasek dolny: „Nowa lista” 40 px, „Ustawienia” 40 × 40 px |
+| Stopka | „Nowa lista”, „Ustawienia” 28 px | pasek dolny: „Nowa lista” 40 px, „Ustawienia” 40 × 40 px (obszar stuknięcia 44 px) |
 
 - Skrót ⌘K przy „Szukaj” widoczny po najechaniu i przy fokusie, 11 px na tle `fill`.
 
@@ -60,4 +60,4 @@ Przejście do dowolnej listy, notatki, wyszukiwania lub kosza jednym kliknięcie
 - [x] Ta sama kolejność na Macu i iPhonie.
 - [x] Inbox pierwszy (LIST-01).
 - [x] Brak przewijania poziomego przy 320 px.
-- [ ] „Nowa lista” i „Ustawienia” na iPhonie ≥ 44 px wysokości (teraz 40) – do ustalenia.
+- [x] Obszar stuknięcia „Nowa lista” i „Ustawienia” ≥ 44 × 44 px (GEN-06).

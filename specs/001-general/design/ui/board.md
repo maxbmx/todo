@@ -18,14 +18,15 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
   - NewSectionButton
 
 ## 4. Wygląd
-- Kolumna: tło `side`, zaokrąglenie 14 px, padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
+- Kolumna: tło `side`, zaokrąglenie `radius-l` (14 px), padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
 - Nagłówek kolumny: Mac 13 px semibold, iPhone 15 px; liczba zadań `muted`, regular.
-- Karta: tło `card`, zaokrąglenie 10 px (iPhone 12 px), padding 10 × 12 px (iPhone 12 px), `shadow-card`.
+- Karta: tło `card`, zaokrąglenie `radius-m` (10 px), padding 10 × 12 px (iPhone 12 px), `shadow-card`.
 - „+ Dodaj zadanie”: `accent`, 13 px (iPhone 15 px), wysokość 32 px (iPhone 40 px).
 
 ## 5. Interakcje
 - Dodawanie, edycja i odhaczanie kart – jak w liście ([task-list.md](./task-list.md)).
 - Przeciąganie kart między kolumnami i kolumn za nagłówek (DND-01, DND-02); kolumny „Bez sekcji” nie da się przestawić.
+- Na dotyku lewe 44 px karty to obszar stuknięcia kółka; przeciąganie zaczyna się przytrzymaniem w pozostałej części karty.
 - Nowa sekcja: kolumna od razu z polem nazwy (SEC-01).
 
 ## 6. Stany widoku
@@ -34,8 +35,8 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
 - **W trakcie przeciągania** – przyciąganie przy przewijaniu wyłączone; cel ma ramkę 2 px `accent`.
 
 ## 7. Animacje
-- Uniesiona kolumna: obrót 2,5°, 150 ms ease-out, `shadow-lift`.
-- Rozsuwanie kart i wjazd po upuszczeniu: 200 ms.
+- Uniesiona kolumna: obrót 2,5° w `dur-anim`, `shadow-lift`.
+- Rozsuwanie kart i wjazd po upuszczeniu: `dur-anim`, `ease`.
 
 ## 8. Responsywność
 - iPhone: przewijanie poziome palcem, przyciąganie „mandatory” do początku kolumny.

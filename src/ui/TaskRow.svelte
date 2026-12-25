@@ -277,10 +277,10 @@
 <style>
   .wrap { position: relative; }
   /* S-05: wykonane zostaje dur-done (4 s), potem znika w dur-anim. */
-  .task { transition: opacity var(--dur-anim) linear, background var(--dur-anim); }
+  .task { transition: opacity var(--dur-anim) var(--ease), background var(--dur-anim); }
   .task.fading { opacity: 0; }
   .wrap.phone:not(.card) { overflow: hidden; }
-  .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
+  .task { display: flex; align-items: flex-start; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: var(--radius-m); user-select: none; -webkit-user-select: none; cursor: default; touch-action: pan-y; }
   .task:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
   .title { line-height: 20px; overflow-wrap: anywhere; color: var(--text); }
@@ -295,12 +295,12 @@
   .edit-input { width: 100%; height: 20px; line-height: 20px; margin: 0; padding: 0; color: var(--text); }
   .warn { flex: none; display: grid; place-items: center; height: 20px; color: var(--warning); }
   /* Karta tablicy: te same stany co wiersz (tło nakładane na kartę). */
-  .card .task { margin: 0; padding: 10px 12px; gap: 8px; border-radius: 10px; background: var(--card); box-shadow: var(--shadow-card); cursor: grab; touch-action: none; transition: background-image var(--dur-anim); }
+  .card .task { margin: 0; padding: 10px 12px; gap: 8px; border-radius: var(--radius-m); background: var(--card); box-shadow: var(--shadow-card); cursor: grab; touch-action: none; transition: background-image var(--dur-anim); }
   @media (hover: hover) { .card .task:hover { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); } }
   .card .task.sel, .card .task.sel:hover { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .card .task.deleted { cursor: default; }
   /* Telefon */
-  .phone .task { -webkit-touch-callout: none; margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform 0.25s ease; }
+  .phone .task { -webkit-touch-callout: none; margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform var(--dur-anim) var(--ease); }
   .phone .task:active { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); }
   .phone .task.sel { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .phone .title { line-height: 24px; }
@@ -309,11 +309,11 @@
   .phone .notes-input { font-size: 16px; line-height: 22px; }
   .phone .notes, .phone .meta { font-size: 14px; }
   .phone .check { margin-top: 0; }
-  .phone.card .task { padding: 12px; border-radius: 12px; border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
+  .phone.card .task { padding: 12px; border-radius: var(--radius-m); border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
   /* S-09: akcje przesunięcia jak w iOS */
-  .act { width: 88px; background: var(--success); color: var(--on-accent); font-weight: 600; font-size: 15px; transition: opacity 0.15s; }
+  .act { width: 88px; background: var(--success); color: var(--on-accent); font-weight: 600; font-size: 15px; transition: opacity var(--dur-anim); }
   .act.restore { background: var(--accent); }
   .act.del { background: var(--danger); }
 </style>

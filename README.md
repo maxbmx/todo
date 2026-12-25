@@ -171,7 +171,7 @@ src/core/       format zadań (Obsidian Tasks), sekcje, nagłówek listy, indeks
 src/vault/      dostęp do folderu vaulta: komputer (Tauri), przeglądarka (File System Access), przykładowy
 src/app/        stan aplikacji, historia cofania, widoki, przeciąganie
 src/platform/   magazyn ustawień, skrót globalny, otwieranie linków, wykrywanie platformy
-src/ui/         komponenty Svelte i style (tokeny Apple HIG, te same na Macu i iPhonie)
+src/ui/         komponenty Svelte i style (tokeny z specs/001-general/design/tokens.md, te same na Macu i iPhonie)
 src-tauri/      powłoka natywna i uprawnienia
 tests/          testy jednostkowe
 e2e/            testy aplikacji (przykładowy vault)

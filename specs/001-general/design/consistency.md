@@ -14,7 +14,7 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 - **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki i tła, tekst nie przesuwa się. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
 - **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⓘ = szczegóły). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
 - **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
-- **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius`; akcja niszcząca – tekst `danger` (w pasku) albo całe tło `danger` (w szczegółach). Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
+- **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `danger` (w pasku) albo całe tło `danger` (w szczegółach). Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
 - **Ekran „Listy” na iPhonie** = pasek boczny Maca: Szukaj, Inbox, listy, Ostatnio usunięte; stopka „Nowa lista” + ustawienia.
 - **„Opróżnij”** na iPhonie w górnym pasku (tytuł nie jest ucinany), na Macu w nagłówku.
 - **Dotyk (iOS Safari / PWA)**: pola tekstowe ≥ 16 px (bez powiększania strony), brak szarego błysku przy stuknięciu, przycisk przygasa pod palcem, efekty najechania tylko dla myszy, przytrzymanie nie otwiera menu systemowego, przeciąganie palcem nie przerywa się po `pointercancel`, warstwa akcji przesunięcia istnieje tylko w trakcie przesunięcia, kolor paska systemu zgodny z wybranym motywem.
@@ -37,3 +37,9 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-24 | Animacja wjazdu po upuszczeniu i dojazd sąsiadów (`dur-anim`) |
 | 2026-12-24 | Dźwięki: oderwanie, odłożenie, wykonanie zadania |
 | 2026-12-24 | Pływający + bez cienia; cienie tylko dla elementów unoszących się nad treścią |
+| 2026-12-25 | Apple HIG to punkt odniesienia, nie obowiązek; odstępstwa zapisujemy tutaj |
+| 2026-12-25 | Obszar stuknięcia na dotyku co najmniej 44 × 44 px (`hit`), bez zmiany wyglądu przycisków |
+| 2026-12-25 | Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkiego, także okien i arkusza (`dur-tilt` usunięty) |
+| 2026-12-25 | Treść listy na komputerze najwyżej 720 px (`content-max`), wyrównana do lewej; tablica bez ograniczenia |
+| 2026-12-25 | Cztery zaokrąglenia: 6 / 10 / 14 px i pigułka (`radius-s/m/l/full`) |
+| 2026-12-25 | Stan wczytywania: statyczny szkielet ekranu, pojawia się po 200 ms (GEN-11) |

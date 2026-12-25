@@ -20,7 +20,7 @@
     } else if (last) {
       leaving = last;
       last = null;
-      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-tilt")) || 0;
+      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-anim")) || 0;
       setTimeout(() => (leaving = null), ms);
     }
   });
@@ -86,7 +86,7 @@
     </div>
   {/if}
 {:else if leaving}
-  <!-- S-07: po upuszczeniu obrót cofa się płynnie w dur-tilt -->
+  <!-- S-07: po upuszczeniu obrót cofa się płynnie w dur-anim -->
   <div class="ghost out" style:left="{leaving.x}px" style:top="{leaving.y}px" style:width="{leaving.w}px" style:transform-origin="{leaving.ox}px {leaving.oy}px">
     <span class="check" class:done={leaving.done}></span><span>{leaving.title}</span>
   </div>
@@ -102,7 +102,7 @@
     .confirm { width: 280px; padding: 20px 16px 16px; gap: 4px; }
     .confirm strong { font-size: 17px; }
     .confirm .muted { font-size: 13px; }
-    .actions .btn { min-height: 44px; font-size: 17px; border-radius: 12px; }
+    .actions .btn { min-height: 44px; font-size: 17px; border-radius: var(--radius-m); }
   }
   /* Telefon: komunikat z lewej, obok pływającego +, nigdy pod nim; na ekranie list nad stopką. */
   .toast.phone { left: 16px; right: 92px; transform: none; justify-content: space-between; white-space: normal; }
@@ -114,7 +114,7 @@
   .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 20px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; font-size: 13px; }
   .k { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--sep); }
-  kbd { font: 500 12px/1 -apple-system, system-ui, sans-serif; padding: 4px 6px; border-radius: 5px; background: var(--fill); white-space: nowrap; }
-  .ghost { position: fixed; z-index: 100; display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-tilt) ease-out; }
-  .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-tilt) ease-in; }
+  kbd { font: 500 12px/1 -apple-system, system-ui, sans-serif; padding: 4px 6px; border-radius: var(--radius-s); background: var(--fill); white-space: nowrap; }
+  .ghost { position: fixed; z-index: 100; display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-anim) var(--ease); }
+  .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-anim) var(--ease); }
 </style>

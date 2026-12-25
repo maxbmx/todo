@@ -97,9 +97,10 @@ test.describe("iPhone", () => {
     await page.keyboard.press("Escape");
     // przeciągnij kartę w lewo: przy krawędzi tablica sama się przewija do kolumny Sprzedaż
     const src = (await col.locator(".task", { hasText: "Nowa karta" }).boundingBox())!;
-    await page.mouse.move(src.x + 20, src.y + 10);
+    // chwyt za tekst karty (lewe 44 px to obszar stuknięcia kółka, GEN-06)
+    await page.mouse.move(src.x + 80, src.y + 10);
     await page.mouse.down();
-    await page.mouse.move(src.x + 30, src.y + 20, { steps: 3 });
+    await page.mouse.move(src.x + 90, src.y + 20, { steps: 3 });
     await page.mouse.move(8, src.y + 20, { steps: 10 });
     const sales = page.locator(".col", { hasText: "Sprzedaż" });
     await expect.poll(async () => { const b = await sales.boundingBox(); return !!b && b.x < 30 && b.x + b.width > 60; }, { timeout: 5000 }).toBe(true);

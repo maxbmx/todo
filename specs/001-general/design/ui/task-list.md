@@ -4,7 +4,7 @@
 Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
 
 ## 2. Layout
-- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; wypełnia całą dostępną szerokość (bez maksimum – zob. README).
+- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; treść (nagłówek, grupy, pusty stan) najwyżej 720 px (`content-max`), wyrównana do lewej (GEN-12).
   - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
   - Nagłówek, pod nim (16 px odstępu) grupy zadań.
 - **iPhone**: pełna szerokość ekranu.
@@ -44,11 +44,11 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 | Nagłówek sekcji | 15/20 px, semibold, `text`; linia 0,5 px pod spodem | 17/24 px, semibold, bez linii |
 | Tytuł zadania | 14/20 px, regular, `text` | 17/24 px, regular |
 | Opis pod tytułem (1 linia) | 12 px, `text-muted` | 14 px |
-| Wiersz zadania | 32 px (padding 6 × 10 px), zaokrąglenie 8 px, bez linii | min. 53 px (padding 14 px), linia 0,5 px `sep` na dole, bez zaokrągleń |
+| Wiersz zadania | 32 px (padding 6 × 10 px), zaokrąglenie `radius-m`, bez linii | min. 53 px (padding 14 px), linia 0,5 px `sep` na dole, bez zaokrągleń |
 | Kółko | 20 × 20 px, obwódka 1 px `circle` | 24 × 24 px |
 | Odstęp kółko–tekst | 10 px | 12 px |
-| Przyciski w nagłówku | 32 × 32 px, tło `fill`, zaokrąglenie 8 px; „+” tło `accent` | „Więcej” 40 × 40 px |
-| Pływający + | – | 56 × 56 px, zaokrąglenie 16 px, `accent`, bez cienia; 20 px od prawej, 24 px + bezpieczny obszar od dołu |
+| Przyciski w nagłówku | 32 × 32 px, tło `fill`, zaokrąglenie `radius-m`; „+” tło `accent` | „Więcej” 40 × 40 px (obszar stuknięcia 44 px) |
+| Pływający + | – | 56 × 56 px, zaokrąglenie `radius-l`, `accent`, bez cienia; 20 px od prawej, 24 px + bezpieczny obszar od dołu |
 
 - Tło białe (`bg`), w ciemnym motywie `bg` ciemne.
 - Wykonane: kółko wypełnione `success` z ✓, tytuł `text-muted`, przekreślony.
@@ -89,14 +89,14 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - **Pusta lista** – tekst na środku, 110 px od nagłówka, `faint`: „Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.” (iPhone: „Stuknij dwa razy…”). Znika, gdy otwarty jest nowy wiersz.
 - **Domyślny** – zadania niewykonane, w grupach.
 - **Z wykonanymi** – „Pokaż wykonane zadania (n)” w menu; wykonane na miejscu, przekreślone.
-- **Błąd zapisu** – pasek nad listą (tło `danger` 12%, zaokrąglenie 10 px): „Nie udało się zapisać zmian…” + „Spróbuj ponownie” (iPhone: „Ponów”); zadania pliku z ⚠ (S-11).
-- **Wczytywanie** – brak osobnego stanu (zob. README).
+- **Błąd zapisu** – pasek nad listą (tło `danger` 12%, `radius-m`): „Nie udało się zapisać zmian…” + „Spróbuj ponownie” (iPhone: „Ponów”); zadania pliku z ⚠ (S-11).
+- **Wczytywanie** – szkielet ekranu ([app.md](./app.md#6-stany-widoku), GEN-11).
 
 ## 7. Animacje
 - Kółko (wypełnienie): 200 ms (`dur-anim`).
-- Zniknięcie wykonanego: przezroczystość, 200 ms, liniowo, po 4 s.
+- Zniknięcie wykonanego: przezroczystość w `dur-anim`, krzywa `ease`, po 4 s.
 - Tło najechania i zaznaczenia: 200 ms.
-- Przeciąganie: rozsuwanie sąsiadów i wjazd po upuszczeniu 200 ms, obrót 150 ms.
+- Przeciąganie: rozsuwanie sąsiadów, wjazd po upuszczeniu i obrót – wszystko `dur-anim`, krzywa `ease`.
 - `prefers-reduced-motion`: wszystko natychmiast.
 
 ## 8. Responsywność
@@ -117,5 +117,5 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - [x] Długie tytuły zawijają się (Mac i iPhone).
 - [x] Pusta lista, domyślny, z wykonanymi, błąd zapisu – obsłużone.
 - [x] Pole nowego zadania ma fokus od razu, także po stuknięciu w + na iPhonie (TASK-02).
-- [ ] Obszar dotyku kółka ≥ 44 × 44 px (teraz 24 × 24) – do ustalenia.
-- [ ] Maksymalna szerokość treści na szerokim oknie – do ustalenia.
+- [x] Obszar stuknięcia kółka 44 × 46 px (kółko 24 × 24; obszar rośnie w prawo, bo wiersz przycina lewą krawędź) – GEN-06.
+- [x] Treść listy najwyżej 720 px na szerokim oknie (GEN-12).

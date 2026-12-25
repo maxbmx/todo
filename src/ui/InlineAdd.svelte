@@ -21,12 +21,12 @@
 </div>
 
 <style>
-  .add { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; }
+  .add { display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 6px 10px; margin: 0 -10px; border-radius: var(--radius-m); }
   .dash { flex: none; box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) dashed var(--accent); }
   input { flex: 1; min-width: 0; height: 20px; outline: none; }
-  .card { margin: 0; min-height: 40px; padding: 8px 12px; border-radius: 10px; background: var(--card); gap: 8px; }
+  .card { margin: 0; min-height: 40px; padding: 8px 12px; border-radius: var(--radius-m); background: var(--card); gap: 8px; }
   .phone { margin: 0; padding: 14px 0; gap: 12px; font-size: 17px; border-radius: 0; box-shadow: inset 0 -0.5px 0 var(--sep); }
   .phone .dash { width: 24px; height: 24px; }
   .phone input { height: 24px; }
-  .phone.card { padding: 12px; border-radius: 12px; box-shadow: none; }
+  .phone.card { padding: 12px; border-radius: var(--radius-m); box-shadow: none; }
 </style>

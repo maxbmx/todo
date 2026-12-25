@@ -5,7 +5,7 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 
 ## 2. Layout
 - **Mac**: okno na środku, 560 px (maks. szerokość okna − 40 px), 120 px od góry; nad treścią przyciemnienie `scrim`.
-- **iPhone**: osobny ekran z polem wyszukiwania (38 px, tło `fill`, zaokrąglenie 10 px) i wynikami jak lista zadań.
+- **iPhone**: osobny ekran z polem wyszukiwania (38 px, tło `fill`, `radius-m`) i wynikami jak lista zadań.
 
 ## 3. Hierarchia komponentów
 - SearchModal (Mac)
@@ -17,7 +17,7 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 ## 4. Wygląd
 - Okno: tło `card`, zaokrąglenie 14 px, `shadow-dlg`.
 - Pole: 16/20 px, padding 16 px, linia 0,5 px `sep` pod spodem.
-- Wynik: 14/20 px, padding 8 px, zaokrąglenie 8 px; wybrany – tło `bg-selected`; nazwa listy 12/16 px `muted`.
+- Wynik: 14/20 px, padding 8 px, zaokrąglenie `radius-s`; wybrany – tło `bg-selected`; nazwa listy 12/16 px `muted`.
 - Wyniki: maks. 360 px wysokości, przewijane.
 
 ## 5. Interakcje
@@ -30,7 +30,7 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 - **Wyniki** – lista, pierwszy wybrany.
 
 ## 7. Animacje
-- Pojawienie okna: 180 ms (skala 0,97 → 1), przyciemnienie 150 ms (zob. README – czasy poza tokenami).
+- Pojawienie okna (skala 0,97 → 1) i przyciemnienie: `dur-anim`, `ease`.
 
 ## 8. Responsywność
 - ≤ 700 px – ekran wyszukiwania zamiast okna.

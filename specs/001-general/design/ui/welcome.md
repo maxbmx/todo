@@ -8,7 +8,7 @@ Wskazanie folderu z listami przy pierwszym uruchomieniu albo wypróbowanie aplik
 
 ## 3. Hierarchia komponentów
 - Welcome
-  - AppIcon (zaokrąglenie 18 px)
+  - AppIcon (zaokrąglenie `radius-l`)
   - Title „Todo”
   - Lead – opis
   - PrimaryButton „Otwórz folder vaulta…”
@@ -21,7 +21,7 @@ Wskazanie folderu z listami przy pierwszym uruchomieniu albo wypróbowanie aplik
 - Tytuł 28 px bold; opis 14 px interlinia 1,45, `muted`.
 - Przyciski 44 px, 15 px; główny `accent`.
 - Ostatnio otwierane: wiersze 48 px, linia 0,5 px u góry.
-- Ostrzeżenie: tło `warning` 14%, zaokrąglenie 10 px, 13 px.
+- Ostrzeżenie: tło `warning` 14%, `radius-m`, 13 px.
 
 ## 5. Interakcje
 - „Otwórz folder vaulta…” – systemowy wybór folderu; potem krok 2.

@@ -7,7 +7,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Wiersz zadania | `src/ui/TaskRow.svelte` | kółko 20 px (iPhone 24 px), tytuł, notatki w jednej linii | stany S-01–S-11 ([states.md](./states.md)) |
 | Karta na tablicy | `src/ui/TaskRow.svelte` (`card`) | tło `card`, `shadow-card` | jak wiersz |
 | Nowe zadanie | `src/ui/InlineAdd.svelte` | przerywane kółko w `accent` | S-06 |
-| Przycisk w pasku | `.btn` w `src/ui/styles.css` | tło `fill`, zaokrąglenie `radius`, wciśnięty `fill-2` | na dotyku przygasa pod palcem |
+| Przycisk w pasku | `.btn` w `src/ui/styles.css` | tło `fill`, zaokrąglenie `radius-m`, wciśnięty `fill-2` | na dotyku przygasa pod palcem |
 | Przycisk główny | `.btn.primary` | tło `accent`, tekst `on-accent` | wyłączony: przezroczystość 40% |
 | Przycisk akcji w szczegółach | `.btn.accent` (`Detail.svelte`) | tekst `accent` | „Oznacz jako wykonane”, „Przywróć…” |
 | Przycisk niszczący | `.btn.danger`, `.btn.destroy` | w pasku tekst `red`; w szczegółach tło `danger`, tekst `on-accent` | zawsze z potwierdzeniem |

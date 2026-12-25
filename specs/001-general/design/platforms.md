@@ -14,6 +14,7 @@ Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, 
 ## Dotyk (iOS Safari / PWA)
 
 - Pola tekstowe ≥ 16 px – inaczej Safari powiększa stronę przy pisaniu.
+- Obszar stuknięcia każdego przycisku ≥ 44 × 44 px (`hit`): mniejszy przycisk dostaje niewidoczny margines (`::before`), wygląd się nie zmienia. Kółko zadania rośnie w prawo, bo wiersz przycina lewą krawędź.
 - Brak szarego błysku przy stuknięciu; przycisk przygasa pod palcem; efekty najechania tylko dla myszy (`@media (hover: hover)`).
 - Przytrzymanie nie otwiera menu systemowego ani zaznaczania tekstu na przyciskach.
 - Safari przerywa zdarzenia wskaźnika po przytrzymaniu (`pointercancel`): przeciąganie prowadzą dalej zdarzenia dotyku, kończy je podniesienie palca (DND-05).

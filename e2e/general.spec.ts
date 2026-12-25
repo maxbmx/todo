@@ -3,6 +3,32 @@ import { isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/001-general/spec.md (001 – zasady wspólne). Nazwa testu zaczyna się od ID wymagań. */
 
+test("GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto("./?demo&delay=1500");
+  const sk = page.getByRole("status").filter({ hasText: "Wczytywanie…" });
+  await expect(sk).toBeAttached();
+  // krótkie wczytanie nie miga: przez pierwsze dur-anim szkielet jest niewidoczny
+  expect(Number(await sk.evaluate((e) => getComputedStyle(e).opacity))).toBeLessThan(0.5);
+  await expect.poll(() => sk.evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
+  await expect(sk.locator(isPhone(page) ? ".prow" : ".row")).toHaveCount(5);
+  await expect(page.locator(".app")).toBeVisible({ timeout: 5000 });
+  await expect(sk).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("GEN-12: treść listy najwyżej 720 px na szerokim oknie, tablica bez ograniczenia", async ({ page }) => {
+  test.skip(isPhone(page), "tylko komputer");
+  await page.setViewportSize({ width: 2200, height: 900 });
+  const errors = await start(page);
+  await openList(page, /^Dom/);
+  for (const sel of [".head", ".group"]) expect(Math.round((await page.locator(sel).first().boundingBox())!.width)).toBeLessThanOrEqual(720);
+  await page.getByRole("button", { name: "Tablica" }).click();
+  expect((await page.locator(".board").boundingBox())!.width).toBeGreaterThan(1000);
+  expect(errors).toEqual([]);
+});
+
 test("GEN-04: klawiatura: strzałki, spacja, ? i N", async ({ page }) => {
   test.skip(isPhone(page), "klawiatura sprzętowa");
   await start(page);
@@ -18,6 +44,29 @@ test("GEN-04: klawiatura: strzałki, spacja, ? i N", async ({ page }) => {
 
 test.describe("iPhone", () => {
   phoneOnly();
+
+  test("GEN-06 iPhone: każdy widoczny przycisk ma obszar stuknięcia co najmniej 44 × 44 px", async ({ page }) => {
+    const misses = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>("button, [role=button]")]
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && getComputedStyle(e).visibility !== "hidden";
+          })
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            // obszar 44 × 44 może być przesunięty (kółko rośnie w prawo): szukamy kwadratu 44 px zawierającego przycisk
+            const xs = [r.x + r.width / 2 - 21, r.x + 1].map((x) => [x, x + 42]);
+            const cy = r.y + r.height / 2;
+            const hit = (x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+            return !xs.some(([a, b]) => hit(a!, cy) && hit(b!, cy) && hit(a! + 21, cy - 21) && hit(a! + 21, cy + 21));
+          })
+          .map((e) => `${e.getAttribute("aria-label") ?? e.textContent?.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}×${Math.round(e.getBoundingClientRect().height)}`),
+      );
+    expect(await misses()).toEqual([]);
+    await open(page, /Dom/);
+    expect(await misses()).toEqual([]);
+  });
 
   test("GEN-03 iPhone: regresja: menu sekcji i kolor listy zamyka stuknięcie obok", async ({ page }) => {
     await open(page, /Praca/);

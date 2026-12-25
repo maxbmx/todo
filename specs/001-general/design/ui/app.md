@@ -35,11 +35,18 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy, za
 
 ## 6. Stany widoku
 - **Bez folderu** – ekran startowy ([welcome.md](./welcome.md)).
-- **Wczytywanie** – tło `bg` bez treści (brak szkieletu, zob. rozbieżności w README).
+- **Wczytywanie** (GEN-11, `src/ui/Skeleton.svelte`) – szkielet ekranu, który zaraz się pojawi:
+  - Mac: pasek boczny 240 px (tło `side`) z 5 paskami 12 px, obok lista: pasek tytułu 24 px (200 px szerokości) i 5 wierszy 32 px – puste kółko 20 px i pasek 12 px różnej długości;
+  - iPhone: ekran „Listy” (tło `side`): pasek tytułu 32 px i 5 wierszy 56 px – kwadrat ikony 32 px (`radius-m`) i pasek 14 px;
+  - paski w kolorze `fill`, zaokrąglenie `radius-full`; bez ruchu i migotania;
+  - pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga), potem w `dur-anim`;
+  - `role="status"`, tekst dla czytnika „Wczytywanie…”.
+  Ten sam stan przy „Otwórz inny folder”.
 - **Błąd** – pasek u góry z opisem; przy błędzie zapisu pasek nad listą „Spróbuj ponownie” (GEN-05).
 - **Domyślny** – ostatnio otwarta lista (na iPhonie ekran „Listy”).
 
 ## 7. Animacje
+- Wszystkie przejścia i animacje: `dur-anim` (200 ms), krzywa `ease`; nic innego nie jest dozwolone (test `tests/tokens.test.ts`).
 - Wysunięcie panelu i paska bocznego: bez animacji położenia (pojawia się od razu).
 - „Ogranicz ruch”: wszystkie animacje i przejścia wyłączone (`animation: none`, czasy 0).
 
@@ -55,4 +62,5 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy, za
 - [x] Brak przewijania poziomego przy 320 px (pomiar; `e2e/screens.spec.ts`).
 - [x] Zmiana szerokości okna przełącza układ bez przeładowania.
 - [x] Obsługa bez myszy na Macu (GEN-04, `e2e/general.spec.ts`).
-- [ ] Stan wczytywania – brak, do ustalenia.
+- [x] Stan wczytywania – szkielet (GEN-11, `e2e/general.spec.ts`).
+- [x] Każdy przycisk na dotyku ma obszar stuknięcia ≥ 44 × 44 px (GEN-06, `e2e/general.spec.ts`).

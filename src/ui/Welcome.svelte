@@ -61,11 +61,11 @@
 <style>
   .welcome { box-sizing: border-box; min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); background: var(--bg-2); }
   .box { width: 100%; max-width: 420px; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
-  img { align-self: center; border-radius: 18px; }
+  img { align-self: center; border-radius: var(--radius-l); }
   h1 { margin: 0; font-size: 28px; }
   p { margin: 0; line-height: 1.45; }
   .big { min-height: 44px; font-size: 15px; }
-  .warn { overflow-wrap: anywhere; padding: 12px; border-radius: 10px; background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 13px; text-align: left; }
+  .warn { overflow-wrap: anywhere; padding: 12px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 13px; text-align: left; }
   .recent { display: flex; flex-direction: column; text-align: left; overflow: hidden; }
   .recent .caps { padding: 10px 14px 4px; }
   .item { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-top: 0.5px solid var(--sep); text-align: left; }
