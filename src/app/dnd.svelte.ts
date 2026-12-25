@@ -221,9 +221,10 @@ class Dnd {
   /** Kosz działa dopiero, gdy wskaźnik choć raz był poza nim: karta podniesiona tuż nad dolną krawędzią nie trafia do niego od razu. */
   private binReady = false;
   private overBin(x: number, y: number): boolean {
-    const r = document.querySelector("[data-trash]")?.getBoundingClientRect();
-    if (!r) return false;
-    const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    const b = document.querySelector<HTMLElement>("[data-trash]");
+    if (!b) return false;
+    // offset* zamiast getBoundingClientRect: w trakcie wjazdu kosza liczy się miejsce docelowe.
+    const inside = x >= b.offsetLeft && x <= b.offsetLeft + b.offsetWidth && y >= b.offsetTop && y <= b.offsetTop + b.offsetHeight;
     if (!inside) this.binReady = true;
     return inside && this.binReady;
   }
