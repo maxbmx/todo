@@ -139,6 +139,7 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `Delete` / `⌫` | usuń (można cofnąć) |
 | `⇧` i klik, `⇧↑` `⇧↓` | zaznacz kilka zadań po kolei |
 | `⌘` / `Ctrl` i klik | dodaj zadanie do zaznaczonych albo odejmij; kółko zamyka wszystkie zaznaczone, przeciągnięcie przenosi wszystkie |
+| przeciągnij i przesuń w prawo / w lewo | zrób z zadania podzadanie innego zadania / z podzadania zwykłe zadanie |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
 | `⌘,` | ustawienia |

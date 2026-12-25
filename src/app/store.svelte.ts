@@ -6,7 +6,7 @@ import { doneSound, setSounds } from "./sound";
 import { setHaptics } from "../platform/haptics";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
-  addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveBlocks, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, newFileContent,
+  addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveBlocks, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, nestBlocks, newFileContent,
   purgeTrash as purgeTrashMd, removeSection as removeSectionMd, renameSection as renameSectionMd, renameTitle, reorderSections, tasksIn, toggleTask as toggleTaskMd, updateTask,
 } from "../core/document";
 import { mergeText } from "../core/merge";
@@ -929,6 +929,7 @@ class Store {
       this.flash(`Usunięto ${n}`);
       return saving;
     }
+    if (target.drop?.startsWith("sub:")) return this.nest(tasks, target.drop.slice(4), target.before);
     const list = target.list ?? path;
     const section = target.list ? "" : target.drop?.startsWith("sec:") ? target.drop.slice(4) : null;
     if (section === null || target.list === path) return;
@@ -942,6 +943,20 @@ class Store {
     await saving;
   }
 
+  /** DND-11: zadania stają się podzadaniami innego zadania z tej samej listy; jeden krok ⌘Z. */
+  private async nest(tasks: UiTask[], parentId: string, beforeId: string | null): Promise<void> {
+    const parent = this.task(parentId);
+    const first = tasks[0];
+    if (!first || !parent || parent.deleted || parent.parent || tasks.some((t) => t.path !== parent.path)) return;
+    const before = this.task(beforeId);
+    const content = nestBlocks(this.files[parent.path] ?? "", tasks.map((t) => t.ref), parent.ref, before?.parent === parentId ? before.ref : null);
+    if (content === null) return;
+    const saving = this.commit({ [parent.path]: content });
+    if (tasks.some((t) => t.id === this.selected)) this.selected = null;
+    this.flash(`Przeniesiono ${tasks.length > 1 ? taskCount(tasks.length) : taskName(first)} pod ${taskName(parent)}`);
+    await saving;
+  }
+
   /** Przenosi zadanie: do listy (pasek boczny), do sekcji albo – podzadanie – w obrębie jego zadania. */
   async move(id: string, target: DropTarget): Promise<void> {
     const t = this.task(id);
@@ -949,8 +964,8 @@ class Store {
     const src = this.files[t.path] ?? "";
     const before = target.before ? this.task(target.before) : undefined;
     if (target.list) return target.list === t.path && !t.parent ? undefined : this.moveTo(id, target.list, "");
-    if (t.parent) {
-      if (target.drop !== `sub:${t.parent}`) return;
+    if (target.drop?.startsWith("sub:")) {
+      if (target.drop.slice(4) !== t.parent) return this.nest([t], target.drop.slice(4), target.before);
       const siblings = this.task(t.parent)?.subs ?? [];
       const content = moveSubtaskMd(src, t.ref, before?.parent === t.parent && before.id !== id ? before.ref : null, siblings.map((s) => s.ref));
       if (content !== src) await this.commit({ [t.path]: content });
@@ -961,7 +976,15 @@ class Store {
       const path = this.currentPath ?? t.path;
       if (path !== t.path) return;
       const ref = before && before.path === path && before.id !== id ? before.ref : null;
-      await this.commit({ [path]: moveTaskBefore(src, t.ref, ref, section) });
+      if (!t.parent) return this.commit({ [path]: moveTaskBefore(src, t.ref, ref, section) });
+      // DND-11: podzadanie staje się zwykłym zadaniem w miejscu upuszczenia.
+      const m = moveBlocks(src, null, [t.ref], section, ref);
+      if (!m) return;
+      const wasSelected = this.selected === id;
+      const saving = this.commit({ [path]: m.to });
+      if (wasSelected) this.selected = null;
+      this.flash(`Przeniesiono ${taskName(t)} do „${this.listOf(path)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
+      await saving;
     }
   }
 

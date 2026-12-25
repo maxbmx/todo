@@ -30,5 +30,8 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Code review: przy wolnym zapisie „Cofnij” mogło cofnąć inną zmianę niż opisana | UNDO-04 | `e2e/review.spec.ts` „UNDO-04 regresja: …” |
 | 2026-12-25 | Code review: skróty działały w trakcie przeciągania, pod menu i na przycisku z fokusem | GEN-04, TASK-11 | `e2e/review.spec.ts` |
 | 2026-12-25 | Komunikat „Wykonane” nie mówił, co zostało wykonane | UNDO-04 | `e2e/trash-undo.spec.ts` „UNDO-04 regresja: komunikat mówi…” |
+| 2026-12-25 | Przeciąganiem nie dało się zrobić podzadania ani przenieść podzadania do innego zadania; przyczyną była błędna zasada w specyfikacji, którą testy tylko potwierdzały | DND-11 | `e2e/nesting.spec.ts` „DND-11 regresja: …” |
+| 2026-12-25 | Enter i Spacja na wierszu z fokusem omijały zaznaczoną grupę (znalezione w testach) | TASK-15 | `e2e/multi.spec.ts` |
+| 2026-12-25 | Nowe podzadanie brało wcięcie z „zadania” w bloku kodu (znalezione w testach) | TASK-14 | `tests/nesting.test.ts` |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

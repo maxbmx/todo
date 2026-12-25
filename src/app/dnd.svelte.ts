@@ -13,6 +13,9 @@ import { store, type DropTarget } from "./store.svelte";
  * Przy krawędzi tablicy lub ekranu widok sam się przewija.
  */
 const HOLD_MS = 400; // token dur-hold
+/** DND-11: o ile w prawo trzeba przesunąć zadanie, żeby stało się podzadaniem, i kiedy przestaje nim być (podzadania są wcięte o 30–40 px). */
+const NEST = 28;
+const NEST_KEEP = 14;
 class Dnd {
   drag = $state<{ id: string; /** Przeciągane zadania: chwycone albo cała zaznaczona grupa (DND-13). */ ids: string[]; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
   target = $state<DropTarget>({ before: null, drop: null, list: null });
@@ -75,6 +78,9 @@ class Dnd {
     const first = !this.drag;
     if (first) {
       this.binReady = false;
+      this.nested = !!store.task(p.id)?.parent;
+      this.column = null;
+      this.minX = p.sx;
       if (store.groupSize && !store.isSelected(p.id)) store.selected = p.id; // chwycone spoza grupy jedzie samo
     }
     this.drag = { id: p.id, ids: this.drag?.ids ?? store.groupOf(p.id), x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
@@ -185,8 +191,6 @@ class Dnd {
   private hit(x: number, y: number): DropTarget {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
     if (this.overBin(x, y)) return { before: null, drop: null, list: null, trash: true };
-    const parent = store.task(this.drag?.id ?? null)?.parent;
-    if (parent) return this.hitSub(parent, x, y);
     const list = el?.closest<HTMLElement>("[data-list]");
     if (list) return { before: null, drop: null, list: list.dataset.list ?? null };
     let group = el?.closest<HTMLElement>("[data-drop]:not([data-drop^='sub:'])") ?? null;
@@ -213,6 +217,8 @@ class Dnd {
       group = best;
     }
     if (!group) return { before: null, drop: null, list: null };
+    const sub = this.hitSub(group, x, y);
+    if (sub) return sub;
     const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot]):not([data-sub])")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
     const next = cards.find((c) => {
       const r = (c.closest("[data-block]") ?? c).getBoundingClientRect();
@@ -232,18 +238,48 @@ class Dnd {
     return inside && this.binReady;
   }
 
-  /** DND-11: podzadanie zmienia miejsce tylko wśród podzadań swojego zadania; poza nimi nie ma celu (zostaje tam, gdzie było). */
-  private hitSub(parent: string, x: number, y: number): DropTarget {
-    const drop = `sub:${parent}`;
-    const box = [...document.querySelectorAll<HTMLElement>("[data-drop^='sub:']")].find((e) => e.dataset.drop === drop);
-    const r = box?.getBoundingClientRect();
-    if (!box || !r || y < r.top - 24 || y > r.bottom + 24 || x < r.left - 60 || x > r.right + 24) return { before: null, drop: null, list: null };
-    const rows = [...box.querySelectorAll<HTMLElement>("[data-sub]")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
-    const next = rows.find((c) => {
+  /** DND-11: czy przeciągane zadanie jest teraz wcięte (ma być podzadaniem), w której grupie i od jakiego x liczy się ruch w prawo. */
+  private nested = false;
+  private column: string | null = null;
+  private minX = 0;
+
+  /**
+   * Wysokość wybiera miejsce, a wcięcie poziom: kopia przesunięta w prawo zostaje podzadaniem zadania nad wskaźnikiem,
+   * w lewo – zwykłym zadaniem. Liczy się też sam ruch w prawo w tej kolumnie, żeby karta przeciągnięta
+   * z innej kolumny i puszczona niedokładnie nie stała się podzadaniem przypadkiem.
+   */
+  private hitSub(group: HTMLElement, x: number, y: number): DropTarget | null {
+    const d = this.drag;
+    const own = store.task(d?.id ?? null);
+    if (!d || !own || !store.isList) return null;
+    const drop = group.dataset.drop ?? null;
+    if (drop !== this.column) {
+      if (this.column !== null) {
+        this.minX = x;
+        if (!own.parent) this.nested = false;
+      }
+      this.column = drop;
+    }
+    this.minX = Math.min(this.minX, x);
+    const row = (e: HTMLElement) => e.querySelector<HTMLElement>("[data-tid]:not([data-slot])");
+    const above = [...group.querySelectorAll<HTMLElement>("[data-block]")].filter((b) => {
+      const e = row(b);
+      if (!e || e.dataset.sub !== undefined || d.ids.includes(e.dataset.tid ?? "")) return false;
+      const r = e.getBoundingClientRect();
+      return r.top + r.height / 2 <= y;
+    }).pop();
+    if (!above) return null;
+    const offset = d.x - above.getBoundingClientRect().left;
+    this.nested = this.nested ? offset >= NEST_KEEP : Math.min(offset, x - this.minX) >= NEST;
+    const parent = store.task(row(above)?.dataset.tid ?? null);
+    // Otwarte zadanie nie wchodzi pod wykonane, bo zniknęłoby razem z nim.
+    if (!this.nested || !parent || parent.deleted || (parent.done && !own.done && own.parent !== parent.id)) return null;
+    const next = [...above.querySelectorAll<HTMLElement>("[data-sub]")].find((c) => {
+      if (d.ids.includes(c.dataset.tid ?? "")) return false;
       const b = c.getBoundingClientRect();
       return y < b.top + b.height / 2;
     });
-    return { before: next?.dataset.tid ?? null, drop, list: null };
+    return { before: next?.dataset.tid ?? null, drop: `sub:${parent.id}`, list: null };
   }
 
   /** Grupa jest celem (podświetlenie), gdy kursor jest nad nią i to nie jest pasek boczny. */

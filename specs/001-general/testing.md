@@ -49,3 +49,7 @@ Każdy scenariusz akceptacyjny ze `spec.md` na Macu (Chrome) i iPhonie (Chrome, 
 ## 4. Regresyjne
 
 Rejestr: [regressions.md](./regressions.md).
+
+## Specyfikacja też może być błędna
+
+Test zgodny ze specyfikacją nie dowodzi, że funkcja jest użyteczna. Przy każdej funkcji przeciągania sprawdzamy macierz „co × dokąd” (zadanie, podzadanie, zadanie z podzadaniami, grupa × inne miejsce, sekcja, inne zadanie, inna lista, kosz). Każde pole, które nic nie robi, jest ograniczeniem: trzeba je wprost pokazać właścicielowi produktu przed wdrożeniem.

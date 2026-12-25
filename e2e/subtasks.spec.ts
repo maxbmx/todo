@@ -100,7 +100,7 @@ for (const view of ["lista", "tablica"]) {
     expect(await files(page)).toEqual(all);
   });
 
-  test("DND-11: podzadanie zmienia kolejność tylko w swoim zadaniu, zadanie jedzie z podzadaniami (" + view + ")", async ({ page }) => {
+  test("DND-11: podzadanie zmienia kolejność w swoim zadaniu, zadanie jedzie z podzadaniami (" + view + ")", async ({ page }) => {
     await seed(page, view);
     const grab = async (row: ReturnType<Page["locator"]>) => { const b = (await row.boundingBox())!; return { x: b.x + 120, y: b.y + b.height / 2 }; };
     const a = await grab(page.locator("[data-sub]", { hasText: "Pomalować" }));
@@ -110,14 +110,7 @@ for (const view of ["lista", "tablica"]) {
     await page.mouse.up();
     await expect(subs(page)).toHaveText(["Pomalować", "Kupić farbę", "Zabezpieczyć podłogę"]);
     expect(await file(page, "dom.md")).toContain("    - [ ] Zabezpieczyć podłogę\n        - [ ] Folia\n- [ ] Zakupy");
-    // upuszczone poza swoim zadaniem wraca na miejsce
-    const saved = await files(page);
-    const c = await grab(page.locator("[data-sub]", { hasText: "Pomalować" }));
     const far = (await task(page, "Porządki").boundingBox())!;
-    await lift(page, c, { x: c.x, y: far.y + far.height + 40 });
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    expect(await files(page)).toEqual(saved);
     // całe zadanie pod ostatnie: z opisem, podzadaniami i głębszym poziomem
     const p = (await task(page, "Remont").first().boundingBox())!;
     await lift(page, { x: p.x + 120, y: p.y + 14 }, { x: p.x + 120, y: far.y + far.height + 6 });

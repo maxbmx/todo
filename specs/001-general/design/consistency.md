@@ -58,3 +58,4 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Nagłówek listy (nazwa i przyciski) na całą szerokość; 720 px ogranicza tylko treść listy |
 | 2026-12-25 | Przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczyste (`drag-opacity` 0.8), żeby było widać miejsce pod nimi |
 | 2026-12-25 | Edytowane zadanie ma własne, szare tło `bg-edit`, żeby odróżniało się od niebieskiego zaznaczenia |
+| 2026-12-25 | Poziom zadania wybiera się wcięciem przy przeciąganiu: w prawo – podzadanie, w lewo – zadanie; zastępuje ustalenie, że podzadania nie wychodzą poza swoje zadanie |

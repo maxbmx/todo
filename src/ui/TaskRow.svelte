@@ -73,6 +73,8 @@
   const subs = $derived(sub ? [] : store.subsOf(t));
   const adding = $derived(store.inline === `sub:${t.id}`);
   const subKey = $derived(`sub:${t.id}`);
+  /** DND-11: przeciągane zadanie trafi pod to zadanie. */
+  const nesting = $derived(!sub && dnd.isOver(subKey));
   const menuOpen = $derived(store.menu?.id === t.id);
   let editStarted = 0;
   /** Drugie kliknięcie dwukliku trafia już w pole i przeglądarka zaznacza słowo – S-04: kursor zostaje na końcu. */
@@ -254,7 +256,7 @@
 {#if dnd.slotBefore(t.id)}
   <div class="slot" class:onboard={card && !sub} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
 {/if}
-<div class="block" class:card class:phone class:sub class:has={subs.length > 0 || adding} data-block>
+<div class="block" class:card class:phone class:sub class:has={subs.length > 0 || adding || nesting} class:over={nesting} data-block>
 <div class="wrap" class:card class:phone class:sub bind:this={wrapEl}>
   {#if phone && !card && !t.deleted && (revealed !== null || swipe !== 0) && !dragged}
     <div class="under" class:shown={revealed !== null || swipe !== 0} aria-hidden={revealed === null && swipe === 0}>
@@ -314,7 +316,7 @@
     {/if}
   </div>
 </div>
-{#if subs.length || adding}
+{#if subs.length || adding || nesting}
   <div class="subs" class:gone={dragged} data-drop={subKey}>
     {#each subs as s (s.id)}
       <Self t={s} {card} {phone} />
@@ -322,7 +324,7 @@
     {#if dnd.slotEnd(subKey, subs.map((s) => s.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
     {#if adding}
       <div data-flip="inline"><InlineAdd {card} {phone} sub /></div>
-    {:else}
+    {:else if subs.length}
       <button class="addsub" data-flip="add:{t.id}" onclick={() => store.openSub(t.id)}><Icon name="plus" size={16} />Dodaj podzadanie</button>
     {/if}
   </div>
@@ -334,6 +336,10 @@
   /* TASK-14: podzadania zaczynają się tam, gdzie tytuł zadania (kółko + odstęp). */
   .subs { padding-left: calc(20px + 10px); }
   .subs.gone { display: none; }
+  /* S-08: zadanie, pod które trafi przeciągane. */
+  .block { position: relative; }
+  .block.over::after { content: ""; position: absolute; inset: 0 -10px; border: var(--stroke-target) solid var(--accent); border-radius: var(--radius-m); pointer-events: none; z-index: calc(var(--z-raised) + 1); }
+  .block.card.over::after { inset: 0; }
   .addsub { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   .phone .subs { padding-left: calc(24px + 12px); }
   .phone .addsub { min-height: 40px; font-size: 15px; }

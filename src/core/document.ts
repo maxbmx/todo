@@ -246,14 +246,52 @@ export function moveBlocks(from: string, to: string | null, refs: TaskRef[], sec
   return { from: dest, to: dest };
 }
 
+/** Wcięcie nowego podzadania zadania z linii [from, to): jak u jego podzadań, inaczej jak w reszcie pliku, inaczej 4 spacje. „Zadania” w blokach kodu się nie liczą. */
+function subIndent(content: string, from: number, to: number): string {
+  const nested = tasksIn({ path: "", content }).filter((r) => indentWidth(r.raw) > 0).sort((a, b) => indentWidth(a.raw) - indentWidth(b.raw));
+  return /^\s*/.exec((nested.find((r) => r.line > from && r.line < to) ?? nested[0])?.raw ?? "")?.[0] || "    ";
+}
+
+/**
+ * DND-11: robi z zadań podzadania `parent` – przed podzadaniem `before` albo na końcu – w kolejności z pliku.
+ * Podzadania przenoszonego zadania stają się podzadaniami tego samego `parent`, zaraz za nim: interfejs pokazuje
+ * jeden poziom, więc inaczej zniknęłyby z widoku. Null, gdy celu nie ma albo jest wśród przenoszonych.
+ */
+export function nestBlocks(content: string, refs: TaskRef[], parent: TaskRef, before: TaskRef | null = null): string | null {
+  const lines = splitLines(content);
+  const starts = [...new Set(refs.map((r) => locate(lines, r)))].sort((a, b) => a - b);
+  const top = locate(lines, parent);
+  const at = before ? locate(lines, before) : -1;
+  if (!starts.length || (starts[0] ?? -1) < 0 || top < 0 || (before && at < 0)) return null;
+  const ranges = starts.map((i) => blockRange(lines, i)).filter(([a], i, all) => !all.slice(0, i).some(([, end]) => a < end));
+  const inside = (i: number) => ranges.some(([a, b]) => i >= a && i < b);
+  const [from, to] = blockRange(lines, top);
+  if (inside(top) || (before && (inside(at) || at <= from || at >= to))) return null;
+  const pad = /^\s*/.exec((before && lines[at]) || "")?.[0] || subIndent(content, from, to);
+  const moved = ranges.flatMap(([a, b]) => {
+    const own = indentWidth(lines[a] ?? "");
+    const block = lines.slice(a, b).map((l) => dedent(l, own));
+    const text = block.join("\n");
+    const subs = own ? [] : (subtasksOf(text, tasksIn({ path: parent.path, content: text })).get(0) ?? []).map((s) => s.line);
+    let base = 0;
+    return block.map((l, i) => {
+      if (subs.includes(i)) base = indentWidth(l);
+      return l.trim() ? pad + dedent(l, base) : l;
+    });
+  });
+  const target = before ? at : to;
+  for (const [a, b] of [...ranges].reverse()) lines.splice(a, b - a);
+  lines.splice(target - ranges.reduce((n, [a, b]) => n + (a < target ? b - a : 0), 0), 0, ...moved);
+  return lines.join(eolOf(content));
+}
+
 /** Dopisuje podzadanie na końcu bloku zadania, z wcięciem jak u istniejących (inaczej jak w reszcie pliku, inaczej 4 spacje). */
 export function addSubtask(content: string, parent: TaskRef, title: string): string {
   return withLines(content, (lines) => {
     const index = locate(lines, parent);
     if (index < 0) return;
     const [from, to] = blockRange(lines, index);
-    const nested = (a: number, b: number) => lines.slice(a, b).find((l) => indentWidth(l) > 0 && parseTask(l));
-    const indent = /^\s*/.exec(nested(from + 1, to) ?? nested(0, lines.length) ?? "")?.[0] || "    ";
+    const indent = subIndent(content, from, to);
     lines.splice(to, 0, serializeTask({ indent, done: false, text: title }));
   });
 }
