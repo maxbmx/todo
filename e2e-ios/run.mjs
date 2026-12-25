@@ -16,7 +16,7 @@ async function call(method, path, body) {
 }
 const s = await call("POST", "/session", { capabilities: { alwaysMatch: {
   platformName: "iOS", browserName: "Safari", "appium:automationName": "XCUITest", "appium:udid": process.env.UDID,
-  "appium:safariInitialUrl": PAGE, "appium:connectHardwareKeyboard": false, "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
+  "appium:safariInitialUrl": PAGE, "appium:connectHardwareKeyboard": false, "appium:simulatorStartupTimeout": 600000, "appium:isHeadless": true, "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
   "appium:newCommandTimeout": 600, "appium:webviewConnectTimeout": 60000,
 } } });
 const S = `/session/${s.sessionId}`;

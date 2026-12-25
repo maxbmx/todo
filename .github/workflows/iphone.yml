@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   iphone:
     runs-on: macos-15
@@ -24,11 +28,11 @@ jobs:
       - name: Symulator
         run: |
           xcrun simctl list devices available | grep iPhone | tail -20
-          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(k,x) for k,v in sorted(d.items()) for x in v if x['name'] in ('iPhone 16','iPhone 17')]; print(c[-1][1]['udid'])")
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(k,x) for k,v in sorted(d.items()) for x in v if x['name'] in ('iPhone 16','iPhone 17')]; print([x for x in c if x[1]['name']==c[-1][1]['name']][-1][1]['udid'])")
           echo "UDID=$UDID" >> "$GITHUB_ENV"
           defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b | tail -3
+          time xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl list devices booted
       - name: Appium
         run: |
           npm install -g appium@2 --silent
