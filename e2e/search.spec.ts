@@ -65,7 +65,7 @@ test.describe("iPhone", () => {
     // otwiera listę zadania i podświetla je do pierwszego stuknięcia
     await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Dom");
     await expect(page.locator(".task.sel")).toContainText("Wymienić żarówkę");
-    await page.mouse.click(200, 700);
+    await page.mouse.click(200, 500);
     await expect(page.locator(".task.sel")).toHaveCount(0);
   });
 });

@@ -25,6 +25,8 @@
   import type { UiTask } from "../app/model";
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
+  import InlineAdd from "./InlineAdd.svelte";
+  import Self from "./TaskRow.svelte";
   import MoreIcon from "./MoreIcon.svelte";
   import { renderMarkdown } from "../core/markdown";
   import { openExternal } from "../platform/os";
@@ -59,10 +61,15 @@
   const fading = $derived(store.recentDone[t.id] === "fade");
   /** S-11: zmiana tego zadania nie zapisała się do pliku. */
   const attention = $derived(store.failed.includes(t.path));
-  const label = $derived(`${t.title}, ${t.deleted ? "usunięte" : t.done ? "wykonane" : "niewykonane"}${t.section ? `, sekcja ${t.section}` : ""}`);
+  const label = $derived(`${t.title}, ${t.deleted ? "usunięte" : t.done ? "wykonane" : "niewykonane"}${t.section ? `, sekcja ${t.section}` : ""}${t.parent ? `, podzadanie: ${store.task(t.parent)?.title ?? ""}` : ""}`);
   // MVP: bez dat i tagów; w wynikach wyszukiwania widać, z której listy jest zadanie.
   const meta = $derived(list?.name ?? "");
 
+  /** TASK-14: podzadania pod zadaniem, wcięte do początku tytułu. */
+  const sub = $derived(!!t.parent && store.isList);
+  const subs = $derived(sub ? [] : store.subsOf(t));
+  const adding = $derived(store.inline === `sub:${t.id}`);
+  const subKey = $derived(`sub:${t.id}`);
   const menuOpen = $derived(store.menu?.id === t.id);
   let editStarted = 0;
   /** Drugie kliknięcie dwukliku trafia już w pole i przeglądarka zaznacza słowo – S-04: kursor zostaje na końcu. */
@@ -235,9 +242,10 @@
 </script>
 
 {#if dnd.slotBefore(t.id)}
-  <div class="slot" class:onboard={card} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
+  <div class="slot" class:onboard={card && !sub} data-tid={t.id} data-slot style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>
 {/if}
-<div class="wrap" class:card class:phone bind:this={wrapEl}>
+<div class="block" class:card class:phone class:sub class:has={subs.length > 0 || adding} data-block>
+<div class="wrap" class:card class:phone class:sub bind:this={wrapEl}>
   {#if phone && !card && !t.deleted && (revealed !== null || swipe !== 0) && dnd.drag?.id !== t.id}
     <div class="under" class:shown={revealed !== null || swipe !== 0} aria-hidden={revealed === null && swipe === 0}>
       <button class="act" class:restore={t.done} data-nodrag style:opacity={offset > 0 ? 1 : 0} onclick={() => { revealed = null; void store.toggle(t.id); }}>{t.done ? "Przywróć" : "Wykonane"}</button>
@@ -251,6 +259,7 @@
     class:fading
     class:deleted={t.deleted}
     data-tid={t.id}
+    data-sub={sub ? t.parent : undefined}
     data-dragged={dnd.drag?.id === t.id}
     role="button"
     tabindex="0"
@@ -294,9 +303,34 @@
     {/if}
   </div>
 </div>
+{#if subs.length || adding}
+  <div class="subs" class:gone={dnd.drag?.id === t.id} data-drop={subKey}>
+    {#each subs as s (s.id)}
+      <Self t={s} {card} {phone} />
+    {/each}
+    {#if dnd.slotEnd(subKey, subs.map((s) => s.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
+    {#if adding}
+      <div data-flip="inline"><InlineAdd {card} {phone} sub /></div>
+    {:else}
+      <button class="addsub" data-flip="add:{t.id}" onclick={() => store.openSub(t.id)}><Icon name="plus" size={16} />Dodaj podzadanie</button>
+    {/if}
+  </div>
+{/if}
+</div>
 
 <style>
   .wrap { position: relative; }
+  /* TASK-14: podzadania zaczynają się tam, gdzie tytuł zadania (kółko + odstęp). */
+  .subs { padding-left: calc(20px + 10px); }
+  .subs.gone { display: none; }
+  .addsub { display: flex; align-items: center; gap: 8px; min-height: 28px; color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
+  .phone .subs { padding-left: calc(24px + 12px); }
+  .phone .addsub { min-height: 40px; font-size: 15px; }
+  /* Karta z podzadaniami: jedna karta wokół zadania i podzadań. */
+  .block.card { border-radius: var(--radius-m); }
+  .block.card.has { background: var(--card); box-shadow: var(--shadow-card); padding-bottom: 4px; }
+  .block.card .subs { padding: 0 0 0 40px; }
+  .block.card.phone .subs { padding: 0 0 0 48px; }
   /* S-05: wykonane zostaje dur-done (4 s), potem znika w dur-anim. */
   .task { transition: opacity var(--dur-anim) var(--ease), background var(--dur-anim); }
   .task.fading { opacity: 0; }
@@ -329,6 +363,8 @@
   @media (hover: hover) { .card .task:hover { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); } }
   .card .task.sel, .card .task.sel:hover { background-image: linear-gradient(var(--bg-selected), var(--bg-selected)); }
   .card .task.deleted { cursor: default; }
+  .block.card.has > .wrap .task { background-color: transparent; box-shadow: none; }
+  .card.sub .task { padding: 4px 12px 4px 0; background-color: transparent; box-shadow: none; border-radius: var(--radius-s); }
   /* Telefon */
   .phone .task { -webkit-touch-callout: none; margin: 0; padding: 14px 0; gap: 12px; border-radius: 0; background: var(--bg); font-size: 17px; border-bottom: 0.5px solid var(--sep); transition: transform var(--dur-anim) var(--ease); }
   .phone .task:active { background-image: linear-gradient(var(--bg-hover), var(--bg-hover)); }
@@ -341,6 +377,7 @@
   .phone .meta { font-size: 14px; }
   .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: var(--radius-m); border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
+  .phone.card.sub .task { padding: 8px 12px 8px 0; background: none; }
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
   /* S-09: akcje przesunięcia jak w iOS */

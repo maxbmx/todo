@@ -130,15 +130,16 @@
     }
     const board = store.isList && store.currentList()?.view === "board";
     const groups = groupsFor(store, board);
-    const flat = groups.flatMap((g) => g.items.map((t) => t.id));
+    const flat = store.order();
     // ⌘↑ / ⌘↓ przesuwa zaznaczone zadanie w obrębie jego sekcji
     if (mod(e) && (k === "ArrowDown" || k === "ArrowUp") && store.selected && store.isList) {
       e.preventDefault();
-      const g = groups.find((x) => x.items.some((t) => t.id === store.selected));
-      const ids = g?.items.map((t) => t.id) ?? [];
+      const up = store.task(store.task(store.selected)?.parent ?? null); // podzadanie przesuwa się w obrębie swojego zadania
+      const g = up ? undefined : groups.find((x) => x.items.some((t) => t.id === store.selected));
+      const ids = (up ? store.subsOf(up) : (g?.items ?? [])).map((t) => t.id);
       const i = ids.indexOf(store.selected);
-      if (!g || i < 0) return;
-      const drop = `sec:${g.section ?? ""}`;
+      if (i < 0) return;
+      const drop = up ? `sub:${up.id}` : `sec:${g?.section ?? ""}`;
       if (k === "ArrowUp" && i > 0) return void store.move(store.selected, { drop, before: ids[i - 1] ?? null, list: null });
       if (k === "ArrowDown" && i < ids.length - 1) return void store.move(store.selected, { drop, before: ids[i + 2] ?? null, list: null });
       return;
@@ -192,7 +193,7 @@
   function select(id: string | undefined) {
     (document.activeElement as HTMLElement | null)?.blur?.();
     store.selected = id ?? null;
-    if (id) requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest" }));
+    if (id) requestAnimationFrame(() => store.reveal(id));
   }
   function focusSearch() {
     if (phone) {

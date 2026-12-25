@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { taskMenu, addSection, board, file, isPhone, lift, open, openList, phoneOnly, sections, start, task } from "./helpers";
+import { failWrites, files, home, redo, taskAction, taskMenu, undo, addSection, board, file, isPhone, lift, open, openList, phoneOnly, sections, start, task } from "./helpers";
 
 /* Wymagania: specs/004-sections/spec.md (004 – sekcje). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -108,10 +108,80 @@ test("GEN-03 regresja: menu sekcji i zadania wygląda jak menu listy", async ({ 
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("menuitem", { name: "Dodaj zadanie" })).toBeFocused();
     await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "Przenieś do listy…" })).toBeFocused();
+    await page.keyboard.press("End");
     await expect(page.getByRole("menuitem", { name: "Usuń sekcję" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(page.getByRole("button", { name: "Więcej: W toku" })).toBeFocused();
   }
+});
+
+for (const view of ["lista", "tablica"]) {
+  test("SEC-07 SEC-08: ⋯ sekcji: przeniesienie całej sekcji do innej listy, ⌘Z przywraca oba pliki (" + view + ")", async ({ page }) => {
+    await start(page);
+    await openList(page, /^Praca/);
+    if (view === "tablica") await board(page);
+    const before = await files(page);
+    const move = async (list: string) => {
+      const more = page.getByRole("button", { name: "Więcej: W toku" });
+      await more.scrollIntoViewIfNeeded();
+      await more.click();
+      await page.getByRole("menuitem", { name: "Przenieś do listy…" }).click();
+      await expect(page.getByRole("menuitem", { name: "Praca", exact: true })).toHaveCount(0);
+      await page.getByRole("menuitem", { name: list, exact: true }).click();
+    };
+    await move("Dom");
+    await expect.poll(() => sections(page)).toEqual(["Sprzedaż"]);
+    await expect(page.getByRole("status")).toContainText("Przeniesiono sekcję „W toku” do „Dom”");
+    const after = await files(page);
+    // wykonane zadanie (ukryte na ekranie) też się przenosi
+    for (const line of ["## W toku", "Telefon do zespołu", "Co tydzień w piątek", "- [x] Nowa umowa wysłana"]) {
+      expect(after["dom.md"]).toContain(line);
+      expect(after["praca.md"]).not.toContain(line);
+    }
+    const lines = (f: Record<string, string>) => Object.values(f).join("\n").split("\n").filter((l) => l.trim()).sort();
+    expect(lines(after)).toEqual(lines(before));
+    await undo(page);
+    await expect.poll(() => sections(page)).toEqual(["Sprzedaż", "W toku"]);
+    expect(await files(page)).toEqual(before);
+    await redo(page);
+    expect(await files(page)).toEqual(after);
+  });
+}
+
+test("SEC-07: zajęta nazwa dostaje numer; usunięte zadanie wraca z kosza do nowej listy", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  await addSection(page, "W toku");
+  await openList(page, /^Praca/);
+  await taskAction(page, "Telefon do zespołu", "Usuń zadanie");
+  await page.getByRole("button", { name: "Więcej: W toku" }).click();
+  await page.getByRole("menuitem", { name: "Przenieś do listy…" }).click();
+  await page.getByRole("menuitem", { name: "Dom", exact: true }).click();
+  await openList(page, /^Dom/);
+  await expect.poll(() => sections(page)).toEqual(["W toku", "W toku 2"]);
+  if (isPhone(page)) await home(page);
+  await openList(page, /^Ostatnio usunięte/);
+  await taskAction(page, "Telefon do zespołu", "Przywróć");
+  await openList(page, /^Dom/);
+  await expect(page.locator("[data-drop='sec:W toku 2'] .task", { hasText: "Telefon do zespołu" })).toBeVisible();
+});
+
+test("SEC-07 GEN-05: błąd zapisu w trakcie przenoszenia nie gubi sekcji w plikach", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  const src = await file(page, "praca.md");
+  await failWrites(page, "dom.md"); // nie da się zapisać pliku docelowego – źródło zostaje nietknięte
+  await page.getByRole("button", { name: "Więcej: W toku" }).click();
+  await page.getByRole("menuitem", { name: "Przenieś do listy…" }).click();
+  await page.getByRole("menuitem", { name: "Dom", exact: true }).click();
+  await expect(page.locator(".saveerr")).toBeVisible();
+  expect(await file(page, "praca.md")).toBe(src);
+  await failWrites(page, false);
+  await page.getByRole("button", { name: /^(Spróbuj ponownie|Ponów)$/ }).first().click();
+  await expect(page.locator(".saveerr")).toHaveCount(0);
+  expect(await file(page, "dom.md")).toContain("## W toku");
+  expect(await file(page, "praca.md")).not.toContain("## W toku");
 });
 
 test.describe("iPhone", () => {

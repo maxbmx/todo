@@ -31,6 +31,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
         - TaskTitle, TaskNotes (opis, do 3 linii)
         - MoreButton ⋯ → menu zadania
         - Warn ⚠ (S-11)
+        - Podzadania: TaskRow ×n, „+ Dodaj podzadanie” (TASK-14)
       - InlineAdd – nowe zadanie w miejscu
   - EmptyState
   - Fab „+” (iPhone)
@@ -94,6 +95,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - **Wczytywanie** – szkielet ekranu ([app.md](./app.md#6-stany-widoku), GEN-11).
 
 ## 7. Animacje
+- Dodanie i zniknięcie zadania: GEN-14.
 - Kółko (wypełnienie): 200 ms (`dur-anim`).
 - Zniknięcie wykonanego: przezroczystość w `dur-anim`, krzywa `ease`, po 4 s.
 - Tło najechania i zaznaczenia: 200 ms.

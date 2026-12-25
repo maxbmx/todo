@@ -7,7 +7,7 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 ## Najważniejsze cechy
 
 - **Vault jak w Obsidianie:** „Otwórz folder vaulta…”, potem wybór folderu z listami (domyślnie `todo`). Każdy plik `.md` to jedna lista.
-- **Proste MVP:** zadania z tytułem i notatkami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
+- **Proste MVP:** zadania z tytułem, notatkami i podzadaniami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
 - **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Na Macu/Windows chowa się przyciskiem w lewym górnym rogu albo `⌘\`; schowany wysuwa się po najechaniu na ten przycisk.
 - **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera listę i zaznacza zadanie, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
 - **Nowe zadanie w miejscu:** ⌘N, przycisk + albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem (w przeglądarce także sam klawisz N). Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.

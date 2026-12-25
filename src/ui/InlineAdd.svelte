@@ -5,14 +5,14 @@
    * Nowe zadanie w miejscu, jak zwykły wiersz z przerywanym kółkiem (lista i tablica, Mac i iPhone).
    * Enter zapisuje i od razu daje kolejny wiersz, kliknięcie obok zapisuje i zamyka, Esc anuluje.
    */
-  let { card = false, phone = false }: { card?: boolean; phone?: boolean } = $props();
+  let { card = false, phone = false, sub = false }: { card?: boolean; phone?: boolean; sub?: boolean } = $props();
   let text = $state("");
   let skip = false;
 </script>
 
-<div class="add" class:card class:phone>
+<div class="add" class:card class:phone class:sub>
   <span class="dash" aria-hidden="true"></span>
-  <input data-inline-input aria-label="Tytuł nowego zadania" autocomplete="off" enterkeyhint="done" placeholder="Nowe zadanie" bind:value={text}
+  <input data-inline-input aria-label={sub ? "Tytuł nowego podzadania" : "Tytuł nowego zadania"} autocomplete="off" enterkeyhint="done" placeholder={sub ? "Nowe podzadanie" : "Nowe zadanie"} bind:value={text}
     onblur={() => { if (skip) { skip = false; return; } const v = text; text = ""; void store.submitInline(v, false); }}
     onkeydown={(e) => {
       if (e.key === "Enter") { e.preventDefault(); const v = text; text = ""; if (v.trim()) void store.submitInline(v, true); else { skip = true; store.inline = null; } }
@@ -29,4 +29,7 @@
   .phone .dash { width: 24px; height: 24px; }
   .phone input { height: 24px; }
   .phone.card { padding: 12px; border-radius: var(--radius-m); box-shadow: none; }
+  /* Podzadanie na karcie: bez własnej karty, ten sam rząd co pozostałe podzadania. */
+  .card.sub { min-height: 28px; padding: 4px 12px 4px 0; background: none; }
+  .phone.card.sub { padding: 8px 12px 8px 0; }
 </style>

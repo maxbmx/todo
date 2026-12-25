@@ -1,14 +1,15 @@
 import { flushSync } from "svelte";
 import { groupsFor } from "./groups";
+import { stopLeaving, withMotion } from "./listmotion";
 import { doneSound } from "./sound";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
-  addSection as addSectionMd, deleteTask as deleteTaskMd, insertTask, moveTaskBefore, newFileContent, purgeTrash as purgeTrashMd, removeSection as removeSectionMd,
-  renameSection as renameSectionMd, renameTitle, reorderSections, taskBlock, tasksIn, toggleTask as toggleTaskMd, updateTask,
+  addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, newFileContent,
+  purgeTrash as purgeTrashMd, removeSection as removeSectionMd, renameSection as renameSectionMd, renameTitle, reorderSections, tasksIn, toggleTask as toggleTaskMd, updateTask,
 } from "../core/document";
 import { mergeText } from "../core/merge";
 import { joinTags, readMeta, writeMeta } from "../core/meta";
-import { parseTask, type Task } from "../core/task";
+import type { Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
@@ -65,7 +66,7 @@ export interface NewTasks {
 
 export interface DropTarget {
   before: string | null; // id zadania
-  drop: string | null; // "sec:<nazwa>" | "day:<data>" | "non:"
+  drop: string | null; // "sec:<nazwa>" | "sub:<id zadania>" (kolejność podzadań) | "non:"
   list: string | null; // ścieżka listy w pasku bocznym
   trash?: boolean; // pole „Usuń” na tablicy (DND-10)
 }
@@ -102,7 +103,7 @@ class Store {
   menu = $state.raw<{ id: string; rect: { left: number; right: number; top: number; bottom: number }; cursor: boolean } | null>(null);
   /** Zadanie, które ma przejść do edycji w miejscu (Enter na zaznaczonym). */
   editing = $state<string | null>(null);
-  /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji). */
+  /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji) albo podzadań ("sub:<id zadania>"). */
   inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
   /** Komunikat; `rev` = numer zmiany w historii, którą cofa jego „Cofnij” (brak = komunikat bez cofania). */
@@ -135,10 +136,12 @@ class Store {
   indexPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}${INDEX_FILE}`);
   listOrder = $derived(this.indexPath in this.files ? parseIndex(this.files[this.indexPath] ?? "") : (this.settings.listOrder?.map((p) => p.split("/").pop() ?? p) ?? DEFAULT_ORDER));
   userLists = $derived(orderLists(this.lists.filter((l) => !l.inbox && !l.deleted), this.listOrder));
-  /** Wszystkie zadania, także te w „Ostatnio usuniętych”. */
+  /** Wszystkie zadania najwyższego poziomu, także te w „Ostatnio usuniętych”; podzadania są w `subs`. */
   allTasks = $derived<UiTask[]>(buildTasks(this.files));
   tasks = $derived<UiTask[]>(this.allTasks.filter((t) => !t.deleted));
-  trash = $derived<UiTask[]>(this.allTasks.filter((t) => t.deleted));
+  /** Kosz: usunięte zadania (z podzadaniami w środku) i pojedyncze usunięte podzadania. */
+  trash = $derived<UiTask[]>(this.allTasks.flatMap((t) => (t.deleted ? [t] : t.subs.filter((s) => s.deleted))));
+  private byId = $derived(new Map(this.allTasks.flatMap((t) => [t, ...t.subs]).map((t) => [t.id, t])));
   current = $derived(this.lists.find((l) => l.path === this.view) ?? null);
   isList = $derived(!!this.current || this.view === "inbox");
   currentPath = $derived(this.view === "inbox" ? this.inboxPath : (this.current?.path ?? null));
@@ -437,7 +440,8 @@ class Store {
     if (!h) return;
     this.redoStack.push(h);
     this.typing = { key: "", at: 0 };
-    await this.apply(h.before);
+    // Odwrotna kolejność plików niż przy zmianie: znów najpierw ten, do którego zadanie wraca.
+    await this.apply(Object.fromEntries(Object.entries(h.before).reverse()));
     this.afterHistory();
   }
 
@@ -453,7 +457,7 @@ class Store {
     this.toast = null;
     this.confirm = null;
     for (const id of [...this.doneTimers.keys()]) if (!this.task(id)?.done) this.forgetDone(id);
-    if (this.selected && !this.allTasks.some((t) => t.id === this.selected)) this.selected = null;
+    if (this.selected && !this.task(this.selected)) this.selected = null;
     if (typeof this.view === "string" && this.view.endsWith(".md") && !(this.view in this.files)) this.view = "inbox";
   }
 
@@ -467,7 +471,22 @@ class Store {
 
   // ================= widoki =================
   task(id: string | null): UiTask | undefined {
-    return id ? this.allTasks.find((t) => t.id === id) : undefined;
+    return id ? this.byId.get(id) : undefined;
+  }
+
+  /** Podzadania widoczne pod zadaniem: bez usuniętych; wykonane jak zadania (TASK-14). */
+  subsOf(t: UiTask): UiTask[] {
+    if (t.deleted || !this.isList) return [];
+    return t.subs.filter((s) => !s.deleted && (this.showDone || !s.done || s.id in this.recentDone));
+  }
+
+  private matches(t: UiTask, q: string): boolean {
+    return fold(`${t.title} ${t.notes} ${t.tags.join(" ")} ${this.listOf(t.path)?.name ?? ""}`).includes(q);
+  }
+  /** Wyszukiwanie: zadania i podzadania, bez usuniętych. */
+  private find(text: string): UiTask[] {
+    const q = fold(text.trim());
+    return q ? this.tasks.flatMap((t) => [t, ...t.subs.filter((s) => !s.deleted)]).filter((t) => this.matches(t, q)) : [];
   }
 
   listOf(path: string): UiList | undefined {
@@ -475,15 +494,8 @@ class Store {
   }
 
   inView(id: ViewId): (t: UiTask) => boolean {
-    const q = fold(this.query.trim());
-    switch (id) {
-      case "inbox":
-        return (t) => t.path === this.inboxPath;
-      case "search":
-        return (t) => !!q && fold(`${t.title} ${t.notes} ${t.tags.join(" ")} ${this.listOf(t.path)?.name ?? ""}`).includes(q);
-      default:
-        return (t) => t.path === id;
-    }
+    const path = id === "inbox" ? this.inboxPath : id;
+    return (t) => t.path === path;
   }
 
   count(id: ViewId): number {
@@ -494,10 +506,9 @@ class Store {
 
   visible(): UiTask[] {
     if (this.view === "trash") return this.trash;
+    if (this.view === "search") return this.find(this.query);
     const f = this.inView(this.view);
-    const showAll = this.view === "search" || (this.isList && this.showDone);
-    const items = this.tasks.filter((t) => f(t) && (showAll || !t.done || t.id in this.recentDone));
-    return items;
+    return this.tasks.filter((t) => f(t) && (this.showDone || !t.done || t.id in this.recentDone));
   }
 
   /** Sekcje w kolejności nagłówków w pliku (SEC-06); "" = zadania bez sekcji, zawsze pierwsze. */
@@ -512,6 +523,7 @@ class Store {
   }
 
   go(view: ViewId): void {
+    stopLeaving();
     this.menu = null;
     this.view = view;
     this.prevView = view;
@@ -524,9 +536,7 @@ class Store {
 
   /** Wyniki okna wyszukiwania: tytuł, notatki i nazwa listy, bez polskich znaków i wielkości liter. */
   get sqHits(): UiTask[] {
-    const q = fold(this.sq.trim());
-    if (!q) return [];
-    return this.tasks.filter((t) => fold(`${t.title} ${t.notes} ${t.tags.join(" ")} ${this.listOf(t.path)?.name ?? ""}`).includes(q)).slice(0, 20);
+    return this.find(this.sq).slice(0, 20);
   }
 
   openSearch(): void {
@@ -546,10 +556,16 @@ class Store {
     if (!t) return;
     this.closeSearch();
     this.go(t.path === this.inboxPath ? "inbox" : t.path);
-    if (t.done) this.revealDone = true;
+    if (t.done || this.task(t.parent)?.done) this.revealDone = true;
     this.selected = t.id;
     // Znalezione zadanie może być poza ekranem (np. w dalszej kolumnie tablicy).
-    queueMicrotask(() => requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(t.id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })));
+    queueMicrotask(() => requestAnimationFrame(() => this.reveal(t.id, true)));
+  }
+
+  /** Przewija do zadania. Id zawiera znak \u0000, którego nie da się zapisać w selektorze CSS, więc porównujemy atrybut. */
+  reveal(id: string, smooth = false): void {
+    const el = [...document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].find((e) => e.dataset.tid === id);
+    el?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: smooth ? "smooth" : "auto" });
   }
 
   /** SET-04: szerokość paska bocznego w trakcie przeciągania uchwytu; zapis dopiero po puszczeniu. */
@@ -582,8 +598,17 @@ class Store {
   /** Otwiera wiersz nowego zadania na końcu sekcji bieżącej listy (na iPhonie i Macu tak samo). */
   openInline(section = ""): void {
     if (!this.isList) this.go("inbox");
+    this.showInline(`sec:${section}`);
+  }
+
+  /** „Dodaj podzadanie”: wiersz na końcu podzadań tego zadania. */
+  openSub(id: string): void {
+    this.showInline(`sub:${id}`);
+  }
+
+  private showInline(key: string): void {
     this.selected = null;
-    this.inline = `sec:${section}`;
+    this.inline = key;
     // iOS pokazuje klawiaturę tylko przy fokusie w tym samym stuknięciu: najpierw wiersz w DOM, potem fokus od razu.
     flushSync();
     const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
@@ -597,6 +622,7 @@ class Store {
     if (!keepOpen) this.inline = null;
     const path = this.currentPath;
     if (!key || !path || !text.trim()) return;
+    if (key.startsWith("sub:")) return this.addSubtask(key.slice(4), text);
     await this.addTasks({ title: text, notes: "", list: path, section: key.slice(4) });
   }
 
@@ -608,20 +634,44 @@ class Store {
       const task: Task = { indent: "", done: false, text: title };
       content = insertTask(content, task, c.section, titles.length === 1 ? c.notes : "");
     }
-    await this.commit({ [c.list]: content });
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit({ [c.list]: content })));
+    await saving;
   }
 
+  async addSubtask(parent: string, title: string): Promise<void> {
+    const t = this.task(parent);
+    const clean = title.replace(/\s+/g, " ").trim();
+    if (!t || t.parent || !clean) return;
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit({ [t.path]: addSubtaskMd(this.files[t.path] ?? "", t.ref, clean) })));
+    await saving;
+  }
+
+  /** Podzadania odhaczone razem z zadaniem – ponowne otwarcie zadania w ciągu dur-done otwiera też je. */
+  private closedWith = new Map<string, string[]>();
+
+  /** Odhacza albo otwiera. Odhaczenie zadania odhacza też jego otwarte podzadania (jeden krok ⌘Z); odwrotnie nie. */
   async toggle(id: string): Promise<void> {
     const t = this.task(id);
-    if (!t) return;
-    const content = toggleTaskMd(this.files[t.path] ?? "", t.ref, this.day);
+    if (!t || t.deleted) return;
     const willBeDone = !t.done;
-    await this.commit({ [t.path]: content });
+    const back = this.closedWith.get(id) ?? [];
+    const subs = t.subs.filter((s) => !s.deleted && (willBeDone ? !s.done : s.done && back.includes(s.id)));
+    let content = this.files[t.path] ?? "";
+    for (const x of [t, ...subs]) content = toggleTaskMd(content, x.ref, this.day);
+    const saving = this.commit({ [t.path]: content });
+    for (const x of [t, ...subs]) {
+      if (willBeDone) this.keepDone(x.id); // id zależy od treści, nie od statusu, więc po odhaczeniu jest to samo
+      else this.forgetDone(x.id);
+    }
     if (willBeDone) {
+      if (subs.length) this.closedWith.set(id, subs.map((x) => x.id));
       doneSound();
-      this.flash("Wykonane");
-      this.keepDone(t.id); // id zależy od treści, nie od statusu, więc po odhaczeniu jest to samo
-    } else this.forgetDone(t.id);
+    }
+    // Komunikat od razu, zanim zapis się skończy – inaczej jego „Cofnij” mogłoby dotyczyć następnej zmiany.
+    if (willBeDone) this.flash("Wykonane");
+    await saving;
   }
 
   /** Wykonane zostaje widoczne przez dur-done, potem gaśnie w dur-anim; każde wywołanie liczy od nowa. */
@@ -630,7 +680,7 @@ class Store {
     this.recentDone = { ...this.recentDone, [id]: "show" };
     const fade = () => {
       this.recentDone = { ...this.recentDone, [id]: "fade" };
-      this.doneTimers.set(id, setTimeout(() => this.forgetDone(id), DONE_FADE_MS));
+      this.doneTimers.set(id, setTimeout(() => withMotion(() => this.forgetDone(id)), DONE_FADE_MS));
     };
     this.doneTimers.set(id, setTimeout(fade, DONE_SHOW_MS));
   }
@@ -638,6 +688,7 @@ class Store {
   private forgetDone(id: string): void {
     clearTimeout(this.doneTimers.get(id));
     this.doneTimers.delete(id);
+    this.closedWith.delete(id);
     if (!(id in this.recentDone)) return;
     const { [id]: _, ...rest } = this.recentDone;
     this.recentDone = rest;
@@ -653,7 +704,7 @@ class Store {
     const content = updateTask(this.files[t.path] ?? "", t.ref, task, patch.notes);
     // commit zmienia pliki od razu (synchronicznie), zapis na dysk trwa w tle.
     const saving = this.commit({ [t.path]: content }, typing ? { typingKey: `${t.path}|${t.ref.line}` } : {});
-    const same = this.tasks.find((x) => x.path === t.path && x.ref.line === t.ref.line);
+    const same = [...this.byId.values()].find((x) => x.path === t.path && x.ref.line === t.ref.line);
     if (this.selected === id) this.selected = same?.id ?? null;
     if (same && same.id !== id && id in this.recentDone) {
       this.forgetDone(id);
@@ -680,18 +731,19 @@ class Store {
     const at = this.selected === id ? this.order().indexOf(id) : -1;
     if (this.selected === id) this.selected = null;
     this.confirm = null;
-    const saving = this.commit(t.deleted ? { [t.path]: deleteTaskMd(this.files[t.path] ?? "", t.ref) } : this.toTrash([t]));
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit(t.deleted ? { [t.path]: deleteTaskMd(this.files[t.path] ?? "", t.ref) } : this.toTrash([t]))));
     if (at >= 0) {
       const left = this.order();
       this.selected = left[Math.min(at, left.length - 1)] ?? null;
     }
-    await saving;
     this.flash(t.deleted ? "Usunięto na zawsze" : "Przeniesiono do Ostatnio usuniętych");
+    await saving;
   }
 
   /** Id zadań w kolejności na ekranie – po nich chodzą strzałki. */
   order(): string[] {
-    return groupsFor(this, this.board).flatMap((g) => g.items.map((t) => t.id));
+    return groupsFor(this, this.board).flatMap((g) => g.items.flatMap((t) => [t.id, ...this.subsOf(t).map((s) => s.id)]));
   }
 
   /** Zmiany plików: zadania zostają na swoim miejscu, oznaczone jako usunięte (`- [-] … ❌ dzisiaj`). */
@@ -715,7 +767,9 @@ class Store {
     let content = updateTask(this.files[t.path] ?? "", t.ref, task);
     const list = this.listOf(t.path);
     if (list?.deleted) content = writeMeta(content, { deleted: undefined });
-    await this.commit({ [t.path]: content });
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit({ [t.path]: content })));
+    await saving;
     if (this.selected === id) this.selected = null;
     this.flash(`Przywrócono do listy „${list?.name ?? "Inbox"}”`);
   }
@@ -758,47 +812,34 @@ class Store {
     this.redoStack = [];
   }
 
-  /** „Przenieś do…”: zadanie (z opisem i statusem) na koniec wybranej sekcji wybranej listy. */
+  /** „Przenieś do…”: zadanie albo podzadanie (z opisem, statusem i podzadaniami) na koniec wybranej sekcji wybranej listy. */
   async moveTo(id: string, list: string, section: string): Promise<void> {
     const t = this.task(id);
-    if (!t) return;
-    if (list === t.path) {
-      if (section === t.section) return;
-      await this.commit({ [list]: moveTaskBefore(this.files[list] ?? "", t.ref, null, section) });
-    } else {
-      const src = this.files[t.path] ?? "";
-      const block = taskBlock(src, t.ref);
-      const task = block ? parseTask(block.lines[0] ?? "") : null;
-      if (!block || !task) return;
-      const notes = block.lines.slice(1).map((l) => l.trim()).join("\n");
-      await this.commit({ [t.path]: deleteTaskMd(src, t.ref), [list]: insertTask(this.ensureFile(list), { ...task, indent: "" }, section, notes) });
-    }
-    const moved = this.tasks.filter((x) => x.path === list && x.section === section && x.ref.task.text === t.ref.task.text).pop();
-    if (this.selected === id) this.selected = moved?.id ?? null;
+    if (!t || (list === t.path && section === t.section && !t.parent)) return;
+    const same = list === t.path;
+    const m = moveBlock(this.files[t.path] ?? "", same ? null : this.ensureFile(list), t.ref, section);
+    if (!m) return;
+    const wasSelected = this.selected === id;
+    // Najpierw plik docelowy: przerwany zapis może zostawić zadanie w dwóch miejscach, ale nigdy w żadnym.
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit(same ? { [list]: m.to } : { [list]: m.to, [t.path]: m.from })));
+    if (wasSelected) this.selected = this.tasks.filter((x) => x.path === list && x.section === section && x.ref.task.text === t.ref.task.text).pop()?.id ?? null;
     this.flash(`Przeniesiono do „${this.listOf(list)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
+    await saving;
   }
 
-  /** Przenosi zadanie: do listy (pasek boczny) albo do sekcji (przed innym zadaniem albo na koniec). */
+  /** Przenosi zadanie: do listy (pasek boczny), do sekcji albo – podzadanie – w obrębie jego zadania. */
   async move(id: string, target: DropTarget): Promise<void> {
     const t = this.task(id);
     if (!t) return;
     const src = this.files[t.path] ?? "";
     const before = target.before ? this.task(target.before) : undefined;
-    if (target.list && target.list !== t.path) {
-      const block = taskBlock(src, t.ref);
-      if (!block) return;
-      const dest = this.ensureFile(target.list);
-      const [first, ...rest] = block.lines;
-      const task = parseTask(first ?? "");
-      if (!task) return;
-      const destContent = insertTask(dest, task, "", rest.map((l) => l.trim()).join("\n"));
-      const wasSelected = this.selected === id;
-      await this.commit({ [t.path]: deleteTaskMd(src, t.ref), [target.list]: destContent });
-      if (wasSelected) {
-        const moved = this.tasks.filter((x) => x.path === target.list && x.ref.task.text === task.text);
-        this.selected = moved[moved.length - 1]?.id ?? null;
-      }
-      this.flash(`Przeniesiono do listy „${this.listOf(target.list)?.name ?? "Inbox"}”`);
+    if (target.list) return target.list === t.path && !t.parent ? undefined : this.moveTo(id, target.list, "");
+    if (t.parent) {
+      if (target.drop !== `sub:${t.parent}`) return;
+      const siblings = this.task(t.parent)?.subs ?? [];
+      const content = moveSubtaskMd(src, t.ref, before?.parent === t.parent && before.id !== id ? before.ref : null, siblings.map((s) => s.ref));
+      if (content !== src) await this.commit({ [t.path]: content });
       return;
     }
     if (target.drop?.startsWith("sec:")) {
@@ -901,6 +942,18 @@ class Store {
     const clean = to.trim();
     if (!clean || clean === from) return;
     await this.commit({ [path]: renameSectionMd(this.files[path] ?? "", from, clean) });
+  }
+
+  /** SEC-07: cała sekcja na koniec innej listy; jeden krok ⌘Z. Widok zostaje na liście, z której wyszła. */
+  async moveSection(path: string, name: string, list: string): Promise<void> {
+    if (list === path) return;
+    const m = moveSectionMd(this.files[path] ?? "", this.ensureFile(list), name);
+    if (!m) return;
+    this.selected = null;
+    let saving: Promise<void> | undefined;
+    withMotion(() => (saving = this.commit({ [list]: m.to, [path]: m.from }))); // najpierw plik docelowy, jak w moveTo
+    this.flash(`Przeniesiono sekcję „${name}” do „${this.listOf(list)?.name ?? "Inbox"}”${m.title === name ? "" : ` jako „${m.title}”`}`);
+    await saving;
   }
 
   async removeSection(path: string, name: string): Promise<void> {

@@ -37,6 +37,35 @@ function noteLines(task: Task, notes: string | undefined): string[] {
   return notes.replace(/\s+$/, "").split(/\r?\n/).map((l) => (l.trim() ? `${pad}${l.trimEnd()}` : `${pad}`.trimEnd() || pad));
 }
 
+/**
+ * TASK-13: podzadania – wcięte pola wyboru w bloku zadania (zadanie + wszystko głębiej wcięte pod nim, do pustej linii).
+ * Klucz: numer linii zadania najwyższego poziomu, wartość: jego bezpośrednie podzadania. Głębsze poziomy zostają w pliku
+ * i jadą z blokiem, ale nie ma ich na liście.
+ */
+export function subtasksOf(content: string, refs: TaskRef[]): Map<number, TaskRef[]> {
+  const lines = splitLines(content);
+  const out = new Map<number, TaskRef[]>();
+  let parent: TaskRef | null = null;
+  let end = 0;
+  let level = 0; // wcięcie bezpośrednich podzadań bieżącego zadania
+  for (const r of refs) {
+    const w = indentWidth(r.raw);
+    if (w === 0) {
+      parent = r;
+      end = blockRange(lines, r.line)[1];
+      level = Infinity;
+      continue;
+    }
+    if (!parent || r.line >= end) continue;
+    if (w > level) continue; // wnuk
+    level = w;
+    const list = out.get(parent.line);
+    if (list) list.push(r);
+    else out.set(parent.line, [r]);
+  }
+  return out;
+}
+
 export interface Section {
   title: string;
   line: number;
@@ -160,6 +189,64 @@ export function taskBlock(content: string, ref: TaskRef): { start: number; lines
   return { start: from, lines: lines.slice(from, to) };
 }
 
+/** Zdejmuje z linii wcięcie szerokości `width` (tabulator = 4), zachowując to, co głębsze. */
+function dedent(line: string, width: number): string {
+  let i = 0;
+  let w = 0;
+  while (i < line.length && w < width && (line[i] === " " || line[i] === "\t")) w += line[i++] === "\t" ? 4 : 1;
+  return line.slice(i);
+}
+
+/** Blok zadania bez jego wcięcia: opis i podzadania zachowują wcięcia względem zadania. */
+function takeBlock(lines: string[], ref: TaskRef): string[] | null {
+  const index = locate(lines, ref);
+  if (index < 0) return null;
+  const [from, to] = blockRange(lines, index);
+  const base = indentWidth(lines[from] ?? "");
+  return lines.splice(from, to - from).map((l) => dedent(l, base));
+}
+
+/**
+ * Przenosi zadanie albo podzadanie (z opisem i całym drzewem pod nim) na koniec sekcji innego albo tego samego pliku.
+ * Podzadanie staje się zwykłym zadaniem. `to` = null oznacza ten sam plik.
+ */
+export function moveBlock(from: string, to: string | null, ref: TaskRef, section: string): { from: string; to: string } | null {
+  const src = splitLines(from);
+  const block = takeBlock(src, ref);
+  if (!block) return null;
+  const rest = src.join(eolOf(from));
+  const dest = insertBlock(to ?? rest, block, section);
+  return { from: to === null ? dest : rest, to: dest };
+}
+
+/** Dopisuje podzadanie na końcu bloku zadania, z wcięciem jak u istniejących (inaczej jak w reszcie pliku, inaczej 4 spacje). */
+export function addSubtask(content: string, parent: TaskRef, title: string): string {
+  return withLines(content, (lines) => {
+    const index = locate(lines, parent);
+    if (index < 0) return;
+    const [from, to] = blockRange(lines, index);
+    const nested = (a: number, b: number) => lines.slice(a, b).find((l) => indentWidth(l) > 0 && parseTask(l));
+    const indent = /^\s*/.exec(nested(from + 1, to) ?? nested(0, lines.length) ?? "")?.[0] || "    ";
+    lines.splice(to, 0, serializeTask({ indent, done: false, text: title }));
+  });
+}
+
+/** Zmienia kolejność podzadań: `ref` (z drzewem pod nim) przed `before` albo na koniec (null) wśród `siblings`. */
+export function moveSubtask(content: string, ref: TaskRef, before: TaskRef | null, siblings: TaskRef[]): string {
+  return withLines(content, (lines) => {
+    const last = siblings.filter((s) => s.line !== ref.line).pop();
+    const anchor = before ?? last;
+    if (!anchor || anchor.line === ref.line) return;
+    const index = locate(lines, ref);
+    if (index < 0) return;
+    const [from, to] = blockRange(lines, index);
+    const block = lines.splice(from, to - from);
+    const at = locate(lines, { ...anchor, line: anchor.line > from ? anchor.line - block.length : anchor.line });
+    if (at < 0) return void lines.splice(from, 0, ...block);
+    lines.splice(before ? at : blockRange(lines, at)[1], 0, ...block);
+  });
+}
+
 /** Usuwa zadanie razem z notatkami i podzadaniami. */
 export function deleteTask(content: string, ref: TaskRef): string {
   return withLines(content, (lines) => {
@@ -190,6 +277,11 @@ function insertionIndex(lines: string[], section: string): number {
 
 /** Dopisuje zadanie na końcu sekcji ("" = przed pierwszą sekcją). Brakującą sekcję tworzy na końcu pliku. */
 export function insertTask(content: string, task: Task, section = "", notes = ""): string {
+  return insertBlock(content, [serializeTask(task), ...noteLines(task, notes)], section);
+}
+
+/** Wstawia gotowe linie na końcu sekcji. */
+function insertBlock(content: string, block: string[], section: string): string {
   const eol = eolOf(content);
   const lines = content === "" ? [] : splitLines(content);
   let index = insertionIndex(lines, section);
@@ -200,7 +292,6 @@ export function insertTask(content: string, task: Task, section = "", notes = ""
   }
   // Pod tytułem "# …" zostaw pustą linię odstępu.
   const afterTitle = /^#\s/.test(lines[index - 1] ?? "");
-  const block = [serializeTask(task), ...noteLines(task, notes)];
   lines.splice(index, 0, ...(afterTitle ? ["", ...block] : block));
   while (lines.length > 1 && lines[lines.length - 1] === "" && lines[lines.length - 2] === "") lines.pop();
   if (lines[lines.length - 1] !== "") lines.push("");
@@ -288,12 +379,39 @@ export function addSection(content: string, title: string): string {
   return lines.join(eol);
 }
 
+/**
+ * SEC-07: przenosi całą sekcję (nagłówek i wszystko do następnego nagłówka: zadania w każdym statusie, opisy, zwykły tekst)
+ * na koniec innego pliku. Gdy nazwa jest tam zajęta, dostaje numer. Zwraca oba pliki i nazwę w nowym miejscu.
+ */
+export function moveSection(from: string, to: string, title: string): { from: string; to: string; title: string } | null {
+  const lines = splitLines(from);
+  const heads = sectionsOf(from);
+  const i = heads.findIndex((h) => h.title === title);
+  const head = heads[i];
+  if (!head) return null;
+  const block = lines.splice(head.line, (heads[i + 1]?.line ?? lines.length) - head.line);
+  const trim = (l: string[]) => { while (l.length && (l[l.length - 1] ?? "").trim() === "") l.pop(); };
+  trim(block);
+  if (i === heads.length - 1) {
+    trim(lines);
+    lines.push(""); // plik kończy się jedną pustą linią, bez śladu po sekcji
+  }
+  const taken = new Set(sectionsOf(to).map((s) => s.title));
+  let name = title;
+  for (let n = 2; taken.has(name); n++) name = `${title} ${n}`;
+  if (name !== title) block[0] = (block[0] ?? "").replace(/^(#{2,6}\s+).*$/, (_, h: string) => h + name);
+  const dest = splitLines(to);
+  trim(dest);
+  dest.push(...(dest.length ? [""] : []), ...block, "");
+  return { from: lines.join(eolOf(from)), to: dest.join(eolOf(to)), title: name };
+}
+
 export function renameSection(content: string, from: string, to: string): string {
   const clean = to.replace(/\s+/g, " ").trim();
   if (!clean || from === clean || sectionsOf(content).some((s) => s.title === clean)) return content;
   return withLines(content, (lines) => {
     const index = lines.findIndex((l) => sectionTitle(l) === from);
-    if (index >= 0) lines[index] = (lines[index] ?? "").replace(/^(#{2,6}\s+).*$/, `$1${clean}`);
+    if (index >= 0) lines[index] = (lines[index] ?? "").replace(/^(#{2,6}\s+).*$/, (_, h: string) => h + clean);
   });
 }
 

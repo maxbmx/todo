@@ -58,10 +58,27 @@ show_completed: true
 - Pola Obsidian Tasks (daty `📅 ⏳ 🛫`, `🔁`, `⏰`, tagi `#…`, priorytety) są odczytywane jako część zadania i zapisywane bez zmian; interfejs ich nie pokazuje ani nie edytuje.
 - Odhaczenie zadania z `🔁` w MVP tylko oznacza je jako wykonane (bez tworzenia kolejnego wystąpienia).
 
+### Podzadania
+
+```markdown
+- [ ] Remont
+    Opis zadania
+    - [ ] Kupić farbę
+        Opis podzadania
+        - [ ] Głębszy poziom – zostaje w pliku, nie ma go w interfejsie
+    - [x] Zabezpieczyć podłogę ✅ 2026-12-23
+```
+
+- Podzadanie to pole wyboru wcięte pod zadaniem (tabulator albo spacje), w bloku zadania – do pierwszej pustej linii lub linii bez wcięcia.
+- Nowe podzadanie trafia na koniec bloku, z wcięciem jak u istniejących podzadań zadania, inaczej jak w reszcie pliku, inaczej 4 spacje.
+- Opis zadania stoi przed podzadaniami.
+- Przeniesiony blok zachowuje wcięcia względem swojej pierwszej linii.
+
 ## Kosz
 
 - Usunięcie: zadanie dostaje status `-` i `❌ <dzisiaj>` w tym samym pliku i sekcji.
 - Przywrócenie: status wraca do `- [ ]` (albo `- [x]`, jeśli przed usunięciem było wykonane – zapisane jako `✅`), w tym samym miejscu.
+- Usunięte zadanie zabiera podzadania (ich status się nie zmienia); usunięte pojedyncze podzadanie zostaje pod zadaniem jako `- [-] … ❌`.
 - Usunięcie listy: frontmatter `deleted: <dzisiaj>`, wszystkie zadania dostają `-` / `❌`. Przywrócenie dowolnego zadania z tej listy usuwa `deleted` (lista wraca z nazwą, ikoną, kolorem i sekcjami).
 - Czyszczenie przy wczytaniu folderu: zadania z `❌` starszym niż 30 dni są usuwane z pliku; usunięta lista starsza niż 30 dni, w której nie zostało nic poza usuniętymi zadaniami, jest usuwana jako plik. Czyszczenie nie trafia do historii ⌘Z.
 - „Opróżnij” usuwa od razu wszystkie usunięte zadania i usunięte listy (z potwierdzeniem).

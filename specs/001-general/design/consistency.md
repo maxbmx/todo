@@ -49,3 +49,5 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Opis w wierszu i na karcie sformatowany, do 3 linii |
 | 2026-12-25 | Pole „Usuń” na tablicy w trakcie przeciągania: `pop`, `shadow-pop`, `radius-l`, wjazd od dołu w `dur-anim`, ramka celu w `danger` |
 | 2026-12-25 | Szerokość paska bocznego 200–400 px, uchwyt bez własnego wyglądu (tylko kursor i fokus) |
+| 2026-12-25 | Podzadania jednego poziomu, wcięte do początku tytułu; na tablicy wewnątrz karty zadania |
+| 2026-12-25 | Ruch przy dodaniu i zniknięciu zadania (GEN-14); bez animacji znaku wykonania i bez konfetti |

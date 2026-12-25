@@ -4,11 +4,8 @@
   import { reorderDown } from "../app/reorder";
   import type { Group } from "../app/groups";
   import { store } from "../app/store.svelte";
-  import Icon from "./Icon.svelte";
   import InlineAdd from "./InlineAdd.svelte";
-  import Menu from "./Menu.svelte";
-  import MenuItem from "./MenuItem.svelte";
-  import MoreIcon from "./MoreIcon.svelte";
+  import SectionMenu from "./SectionMenu.svelte";
   import TaskRow from "./TaskRow.svelte";
 
   /** Widok listy: grupy (sekcje, dni, Zaległe) z zadaniami. */
@@ -17,8 +14,6 @@
   const showList = $derived(store.view === "search");
   const path = $derived(store.currentPath);
   const shown = $derived(reo.arrange("sections", groups, (g) => (g.kind === "section" ? (g.section ?? "") : `#${g.key}`)));
-  /** Otwarte menu sekcji: klucz grupy i przycisk, przy którym stoi. */
-  let secMenu = $state<{ key: string; anchor: HTMLElement } | null>(null);
   /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
   function secDown(e: PointerEvent, g: Group) {
     if (g.kind !== "section" || !g.section || !path || (e.target as HTMLElement).closest("button")) return;
@@ -41,7 +36,6 @@
   async function rename(g: Group, value: string) {
     if (path && g.section && value.trim() && value.trim() !== g.section) await store.renameSection(path, g.section, value);
   }
-  const addIn = (g: Group) => store.openInline(g.section ?? "");
   /** Nowa sekcja: zaznacza nazwę, żeby od razu wpisać własną. */
   function fresh(el: HTMLInputElement, name: string) {
     const n = store.newSection;
@@ -62,24 +56,17 @@
   <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" && !lifted ? g.section : undefined}
     style={lifted ? reo.style("y") : undefined}>
     {#if g.kind === "section"}
-      <h2 class="hdr sec" onpointerdown={(e) => secDown(e, g)}>
+      <h2 class="hdr sec" data-flip={g.key} onpointerdown={(e) => secDown(e, g)}>
         <input use:fresh={g.section ?? ""} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę, przeciągnij, aby przenieść"
           onblur={(e) => rename(g, (e.target as HTMLInputElement).value)}
           onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = g.title; el.blur(); } }} />
-        <button class="ibtn plain" aria-label="Więcej: {g.title}" title="Więcej" aria-haspopup="menu" aria-expanded={secMenu?.key === g.key} onclick={(e) => (secMenu = secMenu?.key === g.key ? null : { key: g.key, anchor: e.currentTarget })}><MoreIcon /></button>
+        {#if path && g.section}<SectionMenu {path} section={g.section} />{/if}
       </h2>
-      {#if secMenu?.key === g.key}
-        <Menu anchor={secMenu.anchor} label="Menu sekcji {g.title}" onclose={() => (secMenu = null)}>
-          <MenuItem onclick={() => { secMenu = null; addIn(g); }}>Dodaj zadanie</MenuItem>
-          <hr />
-          <MenuItem danger onclick={() => { secMenu = null; if (path) void store.removeSection(path, g.section ?? ""); }}>Usuń sekcję</MenuItem>
-        </Menu>
-      {/if}
     {/if}
     {#each g.items as t (t.id)}
       <TaskRow {t} {phone} {showList} />
     {/each}
-    {#if store.inline === g.key}<InlineAdd {phone} />{/if}
+    {#if store.inline === g.key}<div data-flip="inline"><InlineAdd {phone} /></div>{/if}
     {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
   </section>
 {/each}

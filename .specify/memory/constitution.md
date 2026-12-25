@@ -17,7 +17,7 @@ Usuwanie trafia najpierw do „Ostatnio usuniętych” i wymaga potwierdzenia pr
 
 ### III. Prostota (MVP)
 
-Zadanie ma tytuł, opis w Markdown i status. Bez dat, przypomnień, priorytetów, tagów i list inteligentnych w interfejsie.
+Zadanie ma tytuł, opis w Markdown, status i podzadania jednego poziomu (decyzja właściciela produktu, 2026-12-25). Bez dat, przypomnień, priorytetów, tagów i list inteligentnych w interfejsie.
 Każda nowa funkcja wymaga wpisu w specyfikacji i uzasadnienia; „przy okazji” nie dodajemy niczego.
 
 ### IV. Jeden interfejs, wiele platform
@@ -56,4 +56,4 @@ Interfejs korzysta wyłącznie z założonych stylów: kontraktu stanów i token
 
 Konstytucja ma pierwszeństwo przed innymi dokumentami. Zmiana zasady wymaga zgody właściciela produktu, nowej wersji i daty poniżej.
 
-**Wersja**: 1.2.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-25
+**Wersja**: 1.3.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-25

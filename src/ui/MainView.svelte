@@ -20,13 +20,13 @@
   const groups = $derived(groupsFor(store, board));
   const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
-  const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
+  const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.path === store.currentPath).reduce((n, t) => n + (t.done ? 1 : 0) + t.subs.filter((s) => s.done && !s.deleted).length, 0) : 0);
   const title = $derived(list?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
   const empty = $derived.by(() => {
     if (board || groups.some((g) => g.items.length)) return "";
     if (trash) return "Nic tu nie ma.";
     if (store.view === "search") return store.query ? "Brak wyników." : SEARCH_HINT;
-    return store.inline ? "" : emptyList(doneCount > 0, phone);
+    return store.inline ? "" : emptyList(store.tasks.some((t) => t.path === store.currentPath), phone);
   });
   let menu = $state(false);
   let more = $state<HTMLElement | null>(null);

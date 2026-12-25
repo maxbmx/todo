@@ -67,7 +67,7 @@ export const open = async (page: Page, name: RegExp) => {
   await home(page);
   await rowOf(page, name).first().click();
 };
-export const task = (page: Page, text: string) => page.locator(".task", { hasText: text });
+export const task = (page: Page, text: string) => page.locator(".task:not(.leaving)", { hasText: text });
 
 /** Przesunięcie wiersza zadania (dx > 0 w prawo). */
 export async function swipe(page: Page, text: string, dx: number) {

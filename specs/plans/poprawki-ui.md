@@ -893,10 +893,10 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 - [x] T15 Strzałki po listach i zadaniach
 - [x] T16 Dwuklik w pasku bocznym tworzy listę
 - [x] T17 Zmiana szerokości paska bocznego
-- [ ] T18 Przeniesienie sekcji do innej listy
-- [ ] T19 Podzadania: format i dane
-- [ ] T20 Podzadania w interfejsie
-- [ ] T21 Animacje dodania i usunięcia
+- [x] T18 Przeniesienie sekcji do innej listy
+- [x] T19 Podzadania: format i dane
+- [x] T20 Podzadania w interfejsie
+- [x] T21 Animacje dodania i usunięcia
 - [ ] T22 Ustawienia: dźwięki
 - [ ] T23 Ustawienia: haptyka
 - [ ] T24 Ustawienia: informacja o autorze

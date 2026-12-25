@@ -22,7 +22,7 @@
   const targets = $derived(
     [{ path: store.inboxPath, name: "Inbox" }, ...store.userLists]
       .flatMap((l) => ["", ...store.sectionsOf(l.path).filter(Boolean)].map((sec) => ({ path: l.path, sec, label: sec ? `${l.name} › ${sec}` : l.name })))
-      .filter((o) => !(o.path === t?.path && o.sec === t?.section)),
+      .filter((o) => !!t?.parent || !(o.path === t?.path && o.sec === t?.section)),
   );
 </script>
 
@@ -33,9 +33,10 @@
       <hr />
       <MenuItem danger onclick={run((id) => store.askRemove(id))}>Usuń na zawsze…</MenuItem>
     {:else if page === "main"}
+      {#if !t.parent && store.isList}<MenuItem onclick={run((id) => store.openSub(id))}>Dodaj podzadanie</MenuItem>{/if}
       <MenuItem onclick={() => (page = "move")}>Przenieś do…</MenuItem>
       <hr />
-      <MenuItem danger onclick={run((id) => store.askRemove(id))}>Usuń zadanie</MenuItem>
+      <MenuItem danger onclick={run((id) => store.askRemove(id))}>{t.parent ? "Usuń podzadanie" : "Usuń zadanie"}</MenuItem>
     {:else}
       {#each targets as o (`${o.path}\u0000${o.sec}`)}
         <MenuItem onclick={run((id) => store.moveTo(id, o.path, o.sec))}>{o.label}</MenuItem>

@@ -48,7 +48,7 @@ class Dnd {
     const el = e.target as HTMLElement;
     if (el.closest("input, textarea, .check, [data-nodrag]")) return;
     const card = e.currentTarget as HTMLElement;
-    const r = card.getBoundingClientRect();
+    const r = (card.closest("[data-block]") ?? card).getBoundingClientRect(); // zadanie razem z podzadaniami
     // Palec: start po przytrzymaniu. Mysz na wierszu telefonu (hold): ruch w pionie od razu przeciąga, w bok to przesunięcie.
     const touch = e.pointerType === "touch";
     this.pending = { id, sx: e.clientX, sy: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, w: r.width, h: r.height, touch, armed: !touch, vertical: hold && !touch };
@@ -180,13 +180,15 @@ class Dnd {
   private hit(x: number, y: number): DropTarget {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
     if (el?.closest("[data-trash]")) return { before: null, drop: null, list: null, trash: true };
+    const parent = store.task(this.drag?.id ?? null)?.parent;
+    if (parent) return this.hitSub(parent, x, y);
     const list = el?.closest<HTMLElement>("[data-list]");
     if (list) return { before: null, drop: null, list: list.dataset.list ?? null };
-    let group = el?.closest<HTMLElement>("[data-drop]") ?? null;
+    let group = el?.closest<HTMLElement>("[data-drop]:not([data-drop^='sub:'])") ?? null;
     if (!group && document.querySelector(".board")) {
       let best: HTMLElement | null = null;
       let bd = Infinity;
-      document.querySelectorAll<HTMLElement>(".board [data-drop]").forEach((c) => {
+      document.querySelectorAll<HTMLElement>(".board [data-drop]:not([data-drop^='sub:'])").forEach((c) => {
         const r = c.getBoundingClientRect();
         if (y < r.top - 40) return;
         const d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
@@ -198,7 +200,7 @@ class Dnd {
       // Widok listy: pod ostatnim zadaniem, między sekcjami albo nad pierwszą – najbliższa grupa w pionie.
       let best: HTMLElement | null = null;
       let bd = Infinity;
-      document.querySelectorAll<HTMLElement>("main [data-drop]").forEach((g) => {
+      document.querySelectorAll<HTMLElement>("main [data-drop]:not([data-drop^='sub:'])").forEach((g) => {
         const r = g.getBoundingClientRect();
         const d = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0;
         if (d < bd) { bd = d; best = g; }
@@ -206,12 +208,26 @@ class Dnd {
       group = best;
     }
     if (!group) return { before: null, drop: null, list: null };
-    const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
+    const cards = [...group.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot]):not([data-sub])")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
     const next = cards.find((c) => {
-      const r = c.getBoundingClientRect();
+      const r = (c.closest("[data-block]") ?? c).getBoundingClientRect();
       return y < r.top + r.height / 2;
     });
     return { before: next?.dataset.tid ?? null, drop: group.dataset.drop ?? null, list: null };
+  }
+
+  /** DND-11: podzadanie zmienia miejsce tylko wśród podzadań swojego zadania; poza nimi nie ma celu (zostaje tam, gdzie było). */
+  private hitSub(parent: string, x: number, y: number): DropTarget {
+    const drop = `sub:${parent}`;
+    const box = [...document.querySelectorAll<HTMLElement>("[data-drop^='sub:']")].find((e) => e.dataset.drop === drop);
+    const r = box?.getBoundingClientRect();
+    if (!box || !r || y < r.top - 24 || y > r.bottom + 24 || x < r.left - 60 || x > r.right + 24) return { before: null, drop: null, list: null };
+    const rows = [...box.querySelectorAll<HTMLElement>("[data-sub]")].filter((c) => c.dataset.tid !== this.drag?.id && c.dataset.dragged !== "true");
+    const next = rows.find((c) => {
+      const b = c.getBoundingClientRect();
+      return y < b.top + b.height / 2;
+    });
+    return { before: next?.dataset.tid ?? null, drop, list: null };
   }
 
   /** Grupa jest celem (podświetlenie), gdy kursor jest nad nią i to nie jest pasek boczny. */
@@ -237,7 +253,7 @@ export const dnd = new Dnd();
 async function land(slot: DOMRect, from: { x: number; y: number }, drop: string | null, text: string): Promise<void> {
   await tick();
   // Przeniesione zadanie: w docelowej grupie, z tą samą treścią, najbliżej miejsca upuszczenia.
-  const group = drop ? document.querySelector(`[data-drop="${CSS.escape(drop)}"]`) : document;
+  const group = drop ? [...document.querySelectorAll<HTMLElement>("[data-drop]")].find((e) => e.dataset.drop === drop) : document;
   const candidates = [...(group ?? document).querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].filter((e) => store.task(e.dataset.tid ?? null)?.ref.task.text === text);
   const el = candidates.sort((a, b) => Math.abs(a.getBoundingClientRect().top - slot.top) - Math.abs(b.getBoundingClientRect().top - slot.top))[0];
   if (!el?.animate) return;

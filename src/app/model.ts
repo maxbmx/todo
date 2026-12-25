@@ -1,4 +1,4 @@
-import { tasksIn, titleOf, sectionsOf, type TaskRef } from "../core/document";
+import { subtasksOf, tasksIn, titleOf, sectionsOf, type TaskRef } from "../core/document";
 import { readMeta, splitTags } from "../core/meta";
 
 /** Paleta list: 8 kolorów czytelnych w jasnym i ciemnym motywie (białe ikony na kolorze). */
@@ -70,6 +70,10 @@ export interface UiTask {
   section: string;
   /** W „Ostatnio usuniętych”: zadanie anulowane (- [-] … ❌ data). */
   deleted: boolean;
+  /** Id zadania, do którego należy to podzadanie (TASK-13); null = zwykłe zadanie. */
+  parent: string | null;
+  /** Bezpośrednie podzadania w kolejności z pliku, także wykonane i usunięte. */
+  subs: UiTask[];
 }
 
 /** Pliki w folderze, które nie są listami. */
@@ -110,27 +114,28 @@ export function buildLists(files: Record<string, string>, inboxPath: string): Ui
     .sort((a, b) => Number(b.inbox) - Number(a.inbox) || a.name.localeCompare(b.name, "pl"));
 }
 
+/** Zadania najwyższego poziomu ze wszystkich plików; podzadania są w ich `subs`. */
 export function buildTasks(files: Record<string, string>): UiTask[] {
   const out: UiTask[] = [];
+  /** Id = miejsce (plik albo zadanie nadrzędne) + treść + które to wystąpienie tej treści. */
+  const make = (ref: TaskRef, prefix: string, seen: Map<string, number>, parent: string | null): UiTask => {
+    const key = ref.task.text;
+    const n = seen.get(key) ?? 0;
+    seen.set(key, n + 1);
+    const { title, tags } = splitTags(key);
+    return { id: `${prefix}\u0000${key}\u0000${n}`, ref, path: ref.path, title: title || key, tags, notes: ref.notes, done: ref.task.done, section: ref.section, deleted: ref.task.status === "-", parent, subs: [] };
+  };
   for (const path of Object.keys(files).filter(isListFile)) {
+    const content = files[path] ?? "";
+    const refs = tasksIn({ path, content });
+    const subs = subtasksOf(content, refs);
     const seen = new Map<string, number>();
-    for (const ref of tasksIn({ path, content: files[path] ?? "" })) {
-      if (ref.task.indent.length > 0) continue; // podzadania należą do bloku rodzica
-      const key = ref.task.text;
-      const n = seen.get(key) ?? 0;
-      seen.set(key, n + 1);
-      const { title, tags } = splitTags(ref.task.text);
-      out.push({
-        id: `${path}\u0000${key}\u0000${n}`,
-        ref,
-        path,
-        title: title || ref.task.text,
-        tags,
-        notes: ref.notes,
-        done: ref.task.done,
-        section: ref.section,
-        deleted: ref.task.status === "-",
-      });
+    for (const ref of refs) {
+      if (ref.task.indent.length > 0) continue;
+      const t = make(ref, path, seen, null);
+      const inner = new Map<string, number>();
+      t.subs = (subs.get(ref.line) ?? []).map((s) => make(s, t.id, inner, t.id));
+      out.push(t);
     }
   }
   return out;

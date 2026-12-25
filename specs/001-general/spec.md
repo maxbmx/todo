@@ -26,6 +26,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-11** Wczytywanie folderu (start, „Otwórz inny folder”) pokazuje szkielet ekranu, który zaraz się pojawi: Mac – pasek boczny i 5 wierszy listy, iPhone – ekran „Listy” z 5 wierszami. Szkielet jest statyczny, pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga) i ma `role="status"` „Wczytywanie…”.
 - **GEN-12** Nagłówek listy i jej treść zajmują całą szerokość kolumny, tak samo w widoku listy i tablicy – bez ograniczenia szerokości (ustalone 2026-12-25: przy szerokiej tablicy ograniczony nagłówek był niespójny z resztą).
 - **GEN-13** Strzałki na Macu: gdy żadne zadanie nie jest zaznaczone (np. po kliknięciu listy), ↑ ↓ przechodzą po pozycjach paska bocznego – Inbox, listy, „Ostatnio usunięte” – bez zawijania. Enter albo → zaznacza pierwsze zadanie, kliknięcie zadania – kliknięte; wtedy ↑ ↓ chodzą po zadaniach. Esc albo ← czyści zaznaczenie i wraca do list.
+- **GEN-14** Nowe zadanie i podzadanie pojawia się w `dur-anim`, a usunięte, przeniesione i ukryte po wykonaniu gaśnie; sąsiednie zadania, nagłówki sekcji i przyciski „Dodaj…” dojeżdżają na nowe miejsca. Tylko po akcji w aplikacji: bez ruchu przy starcie, zmianie listy i widoku, wyszukiwaniu, ⌘Z i zmianie pliku z zewnątrz. Animowane są tylko `transform` i `opacity`; „Ogranicz ruch” = natychmiast.
 - **GEN-10** Odporność: dowolna seria gestów (stuknięcia, przesunięcia, przeciąganie, edycja) nie powoduje błędów strony ani zawieszonych stanów.
 
 ## Kryteria sukcesu

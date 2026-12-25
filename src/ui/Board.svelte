@@ -6,6 +6,7 @@
   import { store } from "../app/store.svelte";
   import Icon from "./Icon.svelte";
   import InlineAdd from "./InlineAdd.svelte";
+  import SectionMenu from "./SectionMenu.svelte";
   import TaskRow from "./TaskRow.svelte";
 
   /** Tablica (kanban): kolumny = sekcje. Karty się przeciąga, nowe dodaje na dole kolumny. */
@@ -78,15 +79,16 @@
           <span class="name ellipsis" role="presentation" title={g.section ? "Kliknij dwa razy, aby zmienić nazwę" : undefined} onclick={() => colClick(g.section ?? "")} ondblclick={() => g.section && (editingCol = g.section)}>{g.section || "Bez sekcji"}</span>
         {/if}
         <span class="count">{count(g) || ""}</span>
+        {#if path && g.section && editingCol !== g.section}<SectionMenu {path} section={g.section} />{/if}
       </h2>
       {#each g.items as t (t.id)}
         <TaskRow {t} card {phone} />
       {/each}
       {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot onboard" style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{dragTask?.title}</span></div>{/if}
       {#if store.inline === g.key}
-        <InlineAdd card {phone} />
+        <div data-flip="inline"><InlineAdd card {phone} /></div>
       {:else}
-        <button class="add" onclick={() => store.openInline(g.section ?? "")}><Icon name="plus" size={16} />Dodaj zadanie</button>
+        <button class="add" data-flip="add:{g.key}" onclick={() => store.openInline(g.section ?? "")}><Icon name="plus" size={16} />Dodaj zadanie</button>
       {/if}
     </section>
   {/each}
@@ -107,7 +109,7 @@
   /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
   .col.lifted { position: fixed; z-index: var(--z-drag); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
-  h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
+  h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; margin: 0 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .name { flex: 1; min-width: 0; cursor: grab; }
   .count { flex: none; font-size: 14px; color: var(--muted); font-weight: 400; }
   .col-input { flex: 1; min-width: 0; margin: 0; padding: 0; height: 24px; font: inherit; font-weight: 600; background: none; }

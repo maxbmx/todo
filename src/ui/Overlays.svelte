@@ -8,6 +8,7 @@
   import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
+  import { motion } from "../app/motion";
   import { reo } from "../app/reo.svelte";
   type Leaving = { x: number; y: number; w: number; ox: number; oy: number; title: string; done: boolean };
   let leaving = $state<Leaving | null>(null);
@@ -22,8 +23,7 @@
     } else if (last) {
       leaving = last;
       last = null;
-      const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-anim")) || 0;
-      setTimeout(() => (leaving = null), ms);
+      setTimeout(() => (leaving = null), motion().ms);
     }
   });
   // Kursor zaciśniętej dłoni w trakcie każdego przeciągania (zadania, sekcje, listy).

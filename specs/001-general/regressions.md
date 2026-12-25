@@ -19,5 +19,10 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Zaznaczanie tekstu myszą w nazwie sekcji podnosiło sekcję | SEC-02 | `e2e/sections.spec.ts` „SEC-02 regresja: …” |
 | 2026-12-25 | Tablica przycinała uniesioną sekcję (rogi i cień) | DND-09 | `e2e/dnd.spec.ts` „DND-09 DND-08 regresja: …” |
 | 2026-12-25 | Esc nie anulował przeciągania sekcji i list | DND-08 | `e2e/dnd.spec.ts` „DND-08 regresja: …” |
+| 2026-12-25 | W wersji produkcyjnej animacje z kodu (rozsuwanie, wjazd po upuszczeniu) trwały 0,2 ms zamiast 200 ms (`.2s` czytane jako 0,2) | DND-07, GEN-14 | `tests/motion.test.ts`, `e2e/motion.spec.ts` „GEN-14: …” |
+| 2026-12-25 | Przeniesienie zadania do innej listy spłaszczało podzadania i odrywało ich opisy | TASK-07, TASK-13 | `tests/subtasks.test.ts` „regresja: …”, `e2e/subtasks.spec.ts` „TASK-07 TASK-13 regresja: …” |
+| 2026-12-25 | Lista bez oznaczenia znikała po usunięciu ostatniego zadania | LIST-08 | `e2e/lists.spec.ts` „LIST-08 regresja: …” |
+| 2026-12-25 | Klawisz mógł zadziałać na zaznaczonym zadaniu, którego już nie widać | UNDO-01 | `e2e/trash-undo.spec.ts` „UNDO-01 regresja: …” |
+| 2026-12-25 | Pogrubione, większe pozycje w menu sekcji (styl dziedziczony z nagłówka) | GEN-03 | `e2e/sections.spec.ts` „GEN-03 regresja: …” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

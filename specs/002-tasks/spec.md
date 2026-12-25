@@ -23,6 +23,8 @@
 - **TASK-10** Odhaczenie zadania gra krótki dwutonowy dźwięk ([consistency.md](../001-general/design/consistency.md)).
 - **TASK-11** Menu ⋯ zadania, to samo na liście i na tablicy: „Przenieś do…”, „Usuń zadanie”; w koszu „Przywróć” i „Usuń na zawsze…”. Mac: ⋯ widać po najechaniu, przy fokusie i zaznaczeniu, a prawy przycisk myszy otwiera to samo menu przy kursorze. iPhone: ⋯ po prawej w trakcie edycji (najpierw zapisuje zmiany), w koszu zawsze; stuknięcie zadania w koszu otwiera menu. Miejsce na ⋯ jest zarezerwowane, tekst nie skacze.
 - **TASK-12** Opis pod tytułem, na liście i na karcie: sformatowany, najwyżej 3 linie, linki klikalne; cały tekst w edycji.
+- **TASK-13** Podzadanie to wcięte pole wyboru pod zadaniem, po jego opisie ([data-model.md](../001-general/data-model.md#podzadania)); jeden poziom. Głębsze poziomy z Obsidiana zostają w pliku i jadą z zadaniem, ale interfejs ich nie pokazuje. Przeniesienie zadania zachowuje całe drzewo.
+- **TASK-14** Podzadania są pod zadaniem, wcięte do początku jego tytułu, na liście i na karcie (wewnątrz tej samej karty), ze stanami S-01–S-11 jak zadania. Pierwsze dodaje „Dodaj podzadanie” w menu ⋯, kolejne „+ Dodaj podzadanie” pod ostatnim; Enter dodaje następne, Esc anuluje. Podzadanie ma własne ⋯: „Przenieś do…” (staje się zwykłym zadaniem) i „Usuń podzadanie” (trafia do kosza, wraca pod swoje zadanie). Odhaczenie zadania odhacza jego otwarte podzadania w jednym kroku ⌘Z, a ponowne otwarcie w ciągu `dur-done` otwiera je z powrotem; odhaczenie ostatniego podzadania nie zamyka zadania. Liczniki list i kolumn liczą tylko zadania główne. Poza zakresem: zwijanie, drugi poziom, zamiana zadania w podzadanie.
 
 ## Przypadki brzegowe
 

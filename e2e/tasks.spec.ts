@@ -138,6 +138,8 @@ test("TASK-11: Mac: prawy przycisk myszy i klawiatura; menu mieści się w oknie
   await expect(menu).toBeVisible();
   await expect(page.locator(".ghost")).toHaveCount(0);
   await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Dodaj podzadanie" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitem", { name: "Przenieś do…" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitem", { name: "Praca › W toku" })).toBeVisible();
