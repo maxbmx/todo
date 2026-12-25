@@ -144,7 +144,7 @@ class Dnd {
     this.target = { before: null, drop: null, list: null };
     // Plik zmienia się od razu, zapis na dysk trwa w tle – lądowanie startuje bez czekania na zapis.
     if (target.drop || target.list || target.trash) dropSound();
-    const saving = target.trash ? store.remove(d.id) : store.move(d.id, target);
+    const saving = target.trash ? store.askRemove(d.id) : store.move(d.id, target);
     if (slot) await land(slot, from, target.drop, title);
     if (before) shift(before);
     this.landing = false;

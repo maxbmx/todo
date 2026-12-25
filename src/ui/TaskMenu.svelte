@@ -11,6 +11,10 @@
     void m;
     page = "main";
   });
+  // Zadanie zniknęło z pliku (synchronizacja) – menu też, inaczej blokowałoby skróty.
+  $effect(() => {
+    if (m && !t) store.menu = null;
+  });
   const close = () => (store.menu = null);
   /** Zamyka menu i wykonuje akcję; id zapamiętane wcześniej, bo po zamknięciu menu nie ma już zadania. */
   const run = (f: (id: string) => void) => () => {

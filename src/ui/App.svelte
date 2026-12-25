@@ -3,6 +3,7 @@
   import { onMount } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import { clampSide } from "../app/model";
+  import { reo } from "../app/reo.svelte";
   import { groupsFor } from "../app/groups";
   import { store } from "../app/store.svelte";
   import { isDesktop } from "../platform/os";
@@ -118,6 +119,9 @@
       store.shortcutsOpen = false;
       return;
     }
+    if (dnd.drag || reo.kind) return; // w trakcie przeciągania działa tylko Esc
+    // Przycisk z fokusem klawiatury sam obsługuje Enter i Spację; wyjątek to lista w pasku bocznym, z której Enter wchodzi do zadań.
+    if ((k === "Enter" || k === " ") && el.closest("button, a[href], [role=menuitem]") && !(k === "Enter" && !store.selected && el.closest(".side [data-list]"))) return;
     if (k === "?") return void (store.shortcutsOpen = true);
     if (k === "/") {
       e.preventDefault();
@@ -157,7 +161,7 @@
         requestAnimationFrame(() => document.querySelector(".side .active")?.scrollIntoView({ block: "nearest" }));
         return;
       }
-      if ((k === "Enter" || k === "ArrowRight") && flat.length && !(k === "Enter" && el.closest("button, a, [role=button], [role=separator]") && !el.closest(".side [data-list]"))) {
+      if ((k === "Enter" || k === "ArrowRight") && flat.length) {
         e.preventDefault();
         return select(flat[0]);
       }

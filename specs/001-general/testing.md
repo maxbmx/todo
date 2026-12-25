@@ -11,7 +11,7 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 
 | Obszar | e2e | Jednostkowe |
 | --- | --- | --- |
-| 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts`, `e2e/motion.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound`, `motion`, `coverage` |
+| 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts`, `e2e/motion.spec.ts`, `e2e/review.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound`, `motion`, `coverage`, `review` |
 | 002 Zadania | `e2e/tasks.spec.ts`, `e2e/subtasks.spec.ts` | `task`, `markdown`, `subtasks` |
 | 003 Listy | `e2e/lists.spec.ts` | `meta`, `index-file`, `plain-file` |
 | 004 Sekcje | `e2e/sections.spec.ts` | `document`, `subtasks` |

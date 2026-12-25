@@ -155,7 +155,6 @@ class Store {
 
   private history: { before: Snapshot; after: Snapshot }[] = [];
   private redoStack: { before: Snapshot; after: Snapshot }[] = [];
-  private typing = { key: "", at: 0 };
   private known: Record<string, string> = {}; // ostatnio zapisana/wczytana treść (baza do scalania)
   private stopWatch: (() => void) | null = null;
   private reloadBusy = false;
@@ -338,23 +337,15 @@ class Store {
    * Zmienia pliki i zapisuje je w vaulcie. Gdy plik zmienił się w międzyczasie z zewnątrz,
    * scala obie wersje (nic nie ginie). Każda zmiana trafia do historii ⌘Z.
    */
-  private async commit(changes: Snapshot, opts: { typingKey?: string } = {}): Promise<void> {
+  private async commit(changes: Snapshot): Promise<void> {
     const after = this.keepLists(changes);
     const before: Snapshot = {};
     for (const p of Object.keys(after)) before[p] = p in this.files ? (this.files[p] ?? "") : null;
-    const now = Date.now();
-    const coalesce = opts.typingKey && this.typing.key === opts.typingKey && now - this.typing.at < 1000 && this.history.length;
-    if (coalesce) {
-      const last = this.history[this.history.length - 1]!;
-      last.after = { ...last.after, ...after };
-    } else {
-      this.history.push({ before, after });
-      if (this.history.length > HISTORY) this.history.shift();
-      this.histRev++;
-      // Nowa zmiana: komunikat o poprzedniej znika, żeby jego „Cofnij” nie cofnęło czegoś innego niż opisuje.
-      if (this.toast?.rev !== undefined) this.toast = null;
-    }
-    this.typing = { key: opts.typingKey ?? "", at: now };
+    this.history.push({ before, after });
+    if (this.history.length > HISTORY) this.history.shift();
+    this.histRev++;
+    // Nowa zmiana: komunikat o poprzedniej znika, żeby jego „Cofnij” nie cofnęło czegoś innego niż opisuje.
+    if (this.toast?.rev !== undefined) this.toast = null;
     this.redoStack = [];
     await this.apply(after);
   }
@@ -387,8 +378,10 @@ class Store {
     return this.queue;
   }
 
-  private async persist(paths: string[]): Promise<void> {
+  private async persist(changed: string[]): Promise<void> {
     if (!this.vault) return;
+    // Najpierw pliki, których ostatni zapis się nie udał: dopóki cel przeniesienia nie jest zapisany, źródło zostaje na dysku z zadaniem.
+    const paths = [...new Set([...this.failed, ...changed])];
     this.saving = true;
     try {
       for (const p of paths) {
@@ -444,18 +437,21 @@ class Store {
     const h = this.history.pop();
     if (!h) return;
     this.redoStack.push(h);
-    this.typing = { key: "", at: 0 };
+    this.histRev++;
     // Odwrotna kolejność plików niż przy zmianie: znów najpierw ten, do którego zadanie wraca.
-    await this.apply(Object.fromEntries(Object.entries(h.before).reverse()));
-    this.afterHistory();
+    const saving = this.apply(Object.fromEntries(Object.entries(h.before).reverse()));
+    this.afterHistory(); // od razu, nie po zapisie – komunikat o cofniętej zmianie nie może cofnąć kolejnej
+    await saving;
   }
 
   async redo(): Promise<void> {
     const h = this.redoStack.pop();
     if (!h) return;
     this.history.push(h);
-    await this.apply(h.after);
+    this.histRev++;
+    const saving = this.apply(h.after);
     this.afterHistory();
+    await saving;
   }
 
   private afterHistory(): void {
@@ -700,7 +696,7 @@ class Store {
   }
 
   /** Zmienia pola zadania. Zwraca nowe id (zmienia się przy zmianie tytułu). */
-  async update(id: string, patch: { title?: string; notes?: string }, typing = false): Promise<string | null> {
+  async update(id: string, patch: { title?: string; notes?: string }): Promise<string | null> {
     const t = this.task(id);
     if (!t) return null;
     const task: Task = { ...t.ref.task };
@@ -708,12 +704,18 @@ class Store {
     if (patch.title !== undefined) task.text = joinTags(patch.title, t.tags.join(" ")) || t.ref.task.text;
     const content = updateTask(this.files[t.path] ?? "", t.ref, task, patch.notes);
     // commit zmienia pliki od razu (synchronicznie), zapis na dysk trwa w tle.
-    const saving = this.commit({ [t.path]: content }, typing ? { typingKey: `${t.path}|${t.ref.line}` } : {});
+    const saving = this.commit({ [t.path]: content });
     const same = [...this.byId.values()].find((x) => x.path === t.path && x.ref.line === t.ref.line);
     if (this.selected === id) this.selected = same?.id ?? null;
+    // Nowy tytuł = nowe id zadania i jego podzadań: odliczanie i lista odhaczonych razem przechodzą na nowe.
     if (same && same.id !== id && id in this.recentDone) {
-      this.forgetDone(id);
-      this.keepDone(same.id);
+      const closed = this.closedWith.get(id) ?? [];
+      const pairs = [[id, same.id] as const, ...t.subs.map((x, i) => [x.id, same.subs[i]?.id ?? ""] as const)].filter(([a, b]) => b && a in this.recentDone);
+      for (const [a, b] of pairs) {
+        this.forgetDone(a);
+        this.keepDone(b);
+      }
+      if (closed.length) this.closedWith.set(same.id, pairs.filter(([a]) => closed.includes(a)).map(([, b]) => b));
     }
     await saving;
     return same?.id ?? null;
@@ -757,7 +759,7 @@ class Store {
     const read = (p: string) => (p in out ? (out[p] ?? "") : (this.files[p] ?? ""));
     for (const t of items) {
       if (t.deleted) continue;
-      const trashed: Task = { ...t.ref.task, status: "-", done: true, cancelledDate: this.day, doneDate: t.done ? t.ref.task.doneDate : undefined };
+      const trashed: Task = { ...t.ref.task, status: "-", done: true, cancelledDate: this.day, doneDate: t.done ? (t.ref.task.doneDate ?? this.day) : undefined };
       out[t.path] = updateTask(read(t.path), t.ref, trashed);
     }
     return out;
@@ -774,9 +776,9 @@ class Store {
     if (list?.deleted) content = writeMeta(content, { deleted: undefined });
     let saving: Promise<void> | undefined;
     withMotion(() => (saving = this.commit({ [t.path]: content })));
-    await saving;
     if (this.selected === id) this.selected = null;
     this.flash(`Przywrócono do listy „${list?.name ?? "Inbox"}”`);
+    await saving;
   }
 
   /** Opróżnia „Ostatnio usunięte”: usuwa usunięte zadania i pliki usuniętych list (można cofnąć). */
@@ -792,8 +794,10 @@ class Store {
     for (const l of this.lists) if (l.deleted) out[l.path] = null;
     this.confirm = null;
     this.selected = null;
-    if (Object.keys(out).length) await this.commit(out);
-    this.flash("Opróżniono Ostatnio usunięte", Object.keys(out).length > 0);
+    const any = Object.keys(out).length > 0;
+    const saving = any ? this.commit(out) : undefined;
+    this.flash("Opróżniono Ostatnio usunięte", any);
+    await saving;
   }
 
   /**
@@ -885,11 +889,12 @@ class Store {
     const items = this.tasks.filter((t) => t.path === path);
     const snap = this.toTrash(items);
     snap[path] = writeMeta(snap[path] ?? this.files[path] ?? "", { deleted: this.day });
-    await this.commit(snap);
+    const saving = this.commit(snap);
     this.confirm = null;
     this.go("inbox");
     this.phoneScreen = "home"; // na telefonie wracamy do ekranu list
     this.flash(`Usunięto listę „${name}”`);
+    await saving;
   }
 
   /** Nowa lista z paska bocznego: sama nazwa, kolor i ikonę zmienia się potem dwuklikiem w ikonę. */
@@ -974,8 +979,9 @@ class Store {
   }
 
   async removeSection(path: string, name: string): Promise<void> {
-    await this.commit({ [path]: removeSectionMd(this.files[path] ?? "", name) });
+    const saving = this.commit({ [path]: removeSectionMd(this.files[path] ?? "", name) });
     this.flash(`Usunięto sekcję „${name}”`);
+    await saving;
   }
 
 }

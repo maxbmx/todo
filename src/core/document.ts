@@ -19,22 +19,38 @@ export interface TaskRef {
 
 const indentWidth = (line: string) => (/^\s*/.exec(line)?.[0].replace(/\t/g, "    ").length ?? 0);
 
-/** Linie notatek pod zadaniem w wierszu `index` (indeksy kolejnych linii). */
-function noteRange(lines: string[], index: number): [number, number] {
+const FENCE = /^\s*(```|~~~)/;
+
+/**
+ * Koniec bloku zadania w wierszu `index`: wszystko głębiej wcięte do pustej linii. Pusta linia w zamkniętym bloku kodu
+ * należy do zadania. `notes` = tylko opis, czyli do pierwszego podzadania albo nagłówka.
+ */
+function blockEnd(lines: string[], index: number, notes = false): number {
   const base = indentWidth(lines[index] ?? "");
   let end = index + 1;
   while (end < lines.length) {
     const l = lines[end] ?? "";
-    if (l.trim() === "" || indentWidth(l) <= base || parseTask(l) || sectionTitle(l)) break;
+    if (l.trim() === "" || indentWidth(l) <= base || (notes && (parseTask(l) || sectionTitle(l)))) break;
+    if (FENCE.test(l)) {
+      const mark = l.trim().slice(0, 3);
+      const close = lines.findIndex((x, i) => i > end && x.trim().startsWith(mark));
+      // Niezamknięty blok albo taki, w którym zaczyna się następne zadanie bez wcięcia, traktujemy jak zwykły tekst.
+      const inside = close > 0 && lines.slice(end, close + 1).every((x) => x.trim() === "" || indentWidth(x) > base);
+      if (inside) end = close;
+    }
     end++;
   }
-  return [index + 1, end];
+  return end;
 }
 
+/** Linie opisu pod zadaniem w wierszu `index`. */
+const noteRange = (lines: string[], index: number): [number, number] => [index + 1, blockEnd(lines, index, true)];
+
+/** Puste linie opisu są pomijane: w pliku kończą blok zadania, więc odcięłyby resztę opisu i podzadania. */
 function noteLines(task: Task, notes: string | undefined): string[] {
   if (!notes?.trim()) return [];
   const pad = `${task.indent}  `;
-  return notes.replace(/\s+$/, "").split(/\r?\n/).map((l) => (l.trim() ? `${pad}${l.trimEnd()}` : `${pad}`.trimEnd() || pad));
+  return notes.split(/\r?\n/).filter((l) => l.trim()).map((l) => `${pad}${l.trimEnd()}`);
 }
 
 /**
@@ -78,7 +94,7 @@ export function splitLines(content: string): string[] {
 }
 
 /** Zachowuje końce linii pliku (CRLF z Windows albo LF), żeby nie zmieniać całego pliku przy edycji jednej linii. */
-function eolOf(content: string): string {
+export function eolOf(content: string): string {
   return content.includes("\r\n") ? "\r\n" : "\n";
 }
 
@@ -173,28 +189,14 @@ export function updateTask(content: string, ref: TaskRef, task: Task, notes?: st
 }
 
 /** Zakres bloku zadania: linia zadania + notatki + podzadania (wszystko głębiej wcięte). */
-function blockRange(lines: string[], index: number): [number, number] {
-  const base = indentWidth(lines[index] ?? "");
-  let end = index + 1;
-  while (end < lines.length && (lines[end] ?? "").trim() !== "" && indentWidth(lines[end] ?? "") > base) end++;
-  return [index, end];
-}
+const blockRange = (lines: string[], index: number): [number, number] => [index, blockEnd(lines, index)];
 
-/** Linie bloku zadania (do cofnięcia usunięcia). */
-export function taskBlock(content: string, ref: TaskRef): { start: number; lines: string[] } | null {
-  const lines = splitLines(content);
-  const index = locate(lines, ref);
-  if (index < 0) return null;
-  const [from, to] = blockRange(lines, index);
-  return { start: from, lines: lines.slice(from, to) };
-}
-
-/** Zdejmuje z linii wcięcie szerokości `width` (tabulator = 4), zachowując to, co głębsze. */
+/** Zdejmuje z linii wcięcie szerokości `width` (tabulator = 4), zachowując to, co głębsze (nadmiar tabulatora jako spacje). */
 function dedent(line: string, width: number): string {
   let i = 0;
   let w = 0;
   while (i < line.length && w < width && (line[i] === " " || line[i] === "\t")) w += line[i++] === "\t" ? 4 : 1;
-  return line.slice(i);
+  return " ".repeat(Math.max(0, w - width)) + line.slice(i);
 }
 
 /** Blok zadania bez jego wcięcia: opis i podzadania zachowują wcięcia względem zadania. */
@@ -241,9 +243,13 @@ export function moveSubtask(content: string, ref: TaskRef, before: TaskRef | nul
     if (index < 0) return;
     const [from, to] = blockRange(lines, index);
     const block = lines.splice(from, to - from);
+    // Wcięcie jak u sąsiada: rodzeństwo z różnym wcięciem w pliku nie może stać się wnukiem.
+    const pad = /^\s*/.exec(anchor.raw)?.[0] ?? "";
+    const base = indentWidth(block[0] ?? "");
+    const moved = indentWidth(pad) === base ? block : block.map((l) => (l.trim() ? pad + dedent(l, base) : l));
     const at = locate(lines, { ...anchor, line: anchor.line > from ? anchor.line - block.length : anchor.line });
     if (at < 0) return void lines.splice(from, 0, ...block);
-    lines.splice(before ? at : blockRange(lines, at)[1], 0, ...block);
+    lines.splice(before ? at : blockRange(lines, at)[1], 0, ...moved);
   });
 }
 
@@ -318,12 +324,7 @@ export function moveTaskBefore(content: string, ref: TaskRef, before: TaskRef | 
   const lines = splitLines(content);
   const from = locate(lines, ref);
   if (from < 0) return content;
-  // Blok = zadanie + bardziej wcięte linie pod nim (podzadania, notatki).
-  const indentOf = (l: string) => (/^\s*/.exec(l)?.[0].replace(/\t/g, "  ").length ?? 0);
-  const base = indentOf(lines[from] ?? "");
-  let end = from + 1;
-  while (end < lines.length && (lines[end] ?? "").trim() !== "" && indentOf(lines[end] ?? "") > base) end++;
-  const block = lines.splice(from, end - from);
+  const block = lines.splice(from, blockEnd(lines, from) - from);
   if (before) {
     const target = locate(lines, before);
     if (target >= 0) {
@@ -386,23 +387,27 @@ export function addSection(content: string, title: string): string {
 export function moveSection(from: string, to: string, title: string): { from: string; to: string; title: string } | null {
   const lines = splitLines(from);
   const heads = sectionsOf(from);
-  const i = heads.findIndex((h) => h.title === title);
-  const head = heads[i];
-  if (!head) return null;
-  const block = lines.splice(head.line, (heads[i + 1]?.line ?? lines.length) - head.line);
+  if (!heads.some((h) => h.title === title)) return null;
   const trim = (l: string[]) => { while (l.length && (l[l.length - 1] ?? "").trim() === "") l.pop(); };
-  trim(block);
-  if (i === heads.length - 1) {
-    trim(lines);
-    lines.push(""); // plik kończy się jedną pustą linią, bez śladu po sekcji
+  // Dwa nagłówki o tej samej nazwie to na ekranie jedna sekcja, więc jadą oba.
+  const blocks: string[][] = [];
+  for (let i = heads.length - 1; i >= 0; i--) {
+    const h = heads[i]!;
+    if (h.title !== title) continue;
+    const block = lines.splice(h.line, (heads[i + 1]?.line ?? lines.length) - h.line);
+    trim(block);
+    blocks.unshift(block);
   }
+  trim(lines);
+  lines.push(""); // plik kończy się jedną pustą linią, bez śladu po sekcji
   const taken = new Set(sectionsOf(to).map((s) => s.title));
   let name = title;
   for (let n = 2; taken.has(name); n++) name = `${title} ${n}`;
-  if (name !== title) block[0] = (block[0] ?? "").replace(/^(#{2,6}\s+).*$/, (_, h: string) => h + name);
+  if (name !== title) for (const b of blocks) b[0] = (b[0] ?? "").replace(/^(#{2,6}\s+).*$/, (_, h: string) => h + name);
   const dest = splitLines(to);
   trim(dest);
-  dest.push(...(dest.length ? [""] : []), ...block, "");
+  for (const b of blocks) dest.push(...(dest.length ? [""] : []), ...b);
+  dest.push("");
   return { from: lines.join(eolOf(from)), to: dest.join(eolOf(to)), title: name };
 }
 

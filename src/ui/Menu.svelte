@@ -44,6 +44,11 @@
       const i = all.indexOf(document.activeElement as HTMLElement);
       const n = e.key === "Home" ? 0 : e.key === "End" ? all.length - 1 : e.key === "ArrowDown" ? i + 1 : i < 0 ? all.length - 1 : i - 1;
       all[Math.max(0, Math.min(all.length - 1, n))]?.focus();
+    } else if ((e.key === "Enter" || e.key === " ") && !el?.contains(e.target as Node)) {
+      // Fokus wypadł z menu (np. zmieniła się jego zawartość): klawisz nie może trafić w to, co pod spodem.
+      e.preventDefault();
+      e.stopPropagation();
+      items()[0]?.focus();
     } else if (e.key !== "Enter" && e.key !== " " && !e.metaKey && !e.ctrlKey) e.stopPropagation(); // litery i Backspace nie uruchamiają skrótów pod menu
   }
   $effect(() => {

@@ -54,7 +54,7 @@ show_completed: true
 ## Zadanie
 
 - `- [ ]` niewykonane, `- [x]` wykonane (`✅ data` dopisywane przy odhaczeniu), `- [-]` usunięte (`❌ data` – data usunięcia).
-- Opis: linie wcięte pod zadaniem (do pierwszej linii o mniejszym wcięciu).
+- Opis: linie wcięte pod zadaniem, do pustej linii, podzadania albo linii o mniejszym wcięciu. Pusta linia w zamkniętym bloku kodu należy do opisu; inne puste linie wpisane w aplikacji są pomijane, bo odcięłyby resztę opisu i podzadania.
 - Pola Obsidian Tasks (daty `📅 ⏳ 🛫`, `🔁`, `⏰`, tagi `#…`, priorytety) są odczytywane jako część zadania i zapisywane bez zmian; interfejs ich nie pokazuje ani nie edytuje.
 - Odhaczenie zadania z `🔁` w MVP tylko oznacza je jako wykonane (bez tworzenia kolejnego wystąpienia).
 

@@ -24,5 +24,10 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Lista bez oznaczenia znikała po usunięciu ostatniego zadania | LIST-08 | `e2e/lists.spec.ts` „LIST-08 regresja: …” |
 | 2026-12-25 | Klawisz mógł zadziałać na zaznaczonym zadaniu, którego już nie widać | UNDO-01 | `e2e/trash-undo.spec.ts` „UNDO-01 regresja: …” |
 | 2026-12-25 | Pogrubione, większe pozycje w menu sekcji (styl dziedziczony z nagłówka) | GEN-03 | `e2e/sections.spec.ts` „GEN-03 regresja: …” |
+| 2026-12-25 | Code review: pusta linia w opisie, blok kodu i różne wcięcia rozrywały zadanie z podzadaniami | TASK-13 | `tests/review.test.ts` „TASK-13 regresja: …” |
+| 2026-12-25 | Code review: łączenie zmian gubiło podzadania o tej samej nazwie i zmieniało końce linii CRLF | GEN-07 | `tests/review.test.ts` „GEN-07 regresja: …” |
+| 2026-12-25 | Code review: po nieudanym zapisie celu następna zmiana usuwała przeniesione zadanie z dysku | GEN-05, TASK-07 | `e2e/review.spec.ts` „GEN-05 TASK-07 regresja: …” |
+| 2026-12-25 | Code review: przy wolnym zapisie „Cofnij” mogło cofnąć inną zmianę niż opisana | UNDO-04 | `e2e/review.spec.ts` „UNDO-04 regresja: …” |
+| 2026-12-25 | Code review: skróty działały w trakcie przeciągania, pod menu i na przycisku z fokusem | GEN-04, TASK-11 | `e2e/review.spec.ts` |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.
