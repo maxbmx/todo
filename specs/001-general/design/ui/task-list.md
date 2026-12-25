@@ -41,7 +41,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 | Element | Mac | iPhone |
 | --- | --- | --- |
 | Nazwa listy | 28/36 px, bold (700) | 32/40 px, bold |
-| Nagłówek sekcji | 15/20 px, semibold, `text`; linia 0,5 px pod spodem | 17/24 px, semibold, bez linii |
+| Nagłówek sekcji | 18/24 px, semibold, `text`, bez linii | to samo |
 | Tytuł zadania | 14/20 px, regular, `text` | 17/24 px, regular |
 | Opis pod tytułem (1 linia) | 12 px, `text-muted` | 14 px |
 | Wiersz zadania | 32 px (padding 6 × 10 px), zaokrąglenie `radius-m`, bez linii | min. 53 px (padding 14 px), linia 0,5 px `sep` na dole, bez zaokrągleń |
@@ -86,7 +86,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - Według [../../../005-drag-and-drop/spec.md](../../../005-drag-and-drop/spec.md).
 
 ## 6. Stany widoku
-- **Pusta lista** – tekst na środku, 110 px od nagłówka, `faint`: „Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.” (iPhone: „Stuknij dwa razy…”). Znika, gdy otwarty jest nowy wiersz.
+- **Pusta lista** – tekst na środku, 110 px od nagłówka, `faint`: teksty według LIST-09 (pusta albo same ukryte wykonane; iPhone: „Stuknij dwa razy…”). Znika, gdy otwarty jest nowy wiersz.
 - **Domyślny** – zadania niewykonane, w grupach.
 - **Z wykonanymi** – „Pokaż wykonane zadania (n)” w menu; wykonane na miejscu, przekreślone.
 - **Błąd zapisu** – pasek nad listą (tło `danger` 12%, `radius-m`): „Nie udało się zapisać zmian…” + „Spróbuj ponownie” (iPhone: „Ponów”); zadania pliku z ⚠ (S-11).

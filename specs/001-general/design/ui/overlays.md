@@ -5,7 +5,7 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 
 ## 2. Layout
 - **Potwierdzenie**: okno na środku, Mac 300 px, iPhone 280 px; pod spodem `scrim`.
-- **Menu**: przy przycisku, który je otworzył, min. 210 px.
+- **Menu**: w warstwie nad aplikacją, 4 px pod przyciskiem, wyrównane do jego prawej krawędzi (nad nim, gdy na dole brakuje miejsca); min. 210 px, dłuższe się przewija.
 - **Komunikat**: Mac – na środku u dołu, 24 px od dołu; iPhone – od 16 px z lewej do 92 px z prawej (obok pływającego +), na ekranie „Listy” 72 px wyżej.
 - **Skróty klawiszowe** (`?`): okno 640 px, dwie kolumny.
 
@@ -20,12 +20,12 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 
 ## 4. Wygląd
 - Okno: tło `pop`, zaokrąglenie 14 px, `shadow-dlg`.
-- Menu: tło `pop`, zaokrąglenie `radius-l`, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie `radius-s`; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
+- Menu (jeden komponent `Menu.svelte` dla listy, sekcji i zadania; 14 px, iPhone 17 px, grubość 400, nie dziedziczy stylu miejsca): tło `pop`, zaokrąglenie `radius-l`, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie `radius-s`; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
 - Komunikat: tło `toast`, tekst `on-accent`, zaokrąglenie `radius-l`; „Cofnij” `toast-action`, semibold.
 - Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie `radius-m`.
 
 ## 5. Interakcje
-- Menu i okienka zamyka klik / stuknięcie obok i Esc (GEN-03).
+- Menu i okienka zamyka klik / stuknięcie obok, Esc i przewinięcie (GEN-03); ↑ ↓ wybierają pozycję, Enter ją uruchamia.
 - Potwierdzenie: Esc = Anuluj, klik w przyciemnienie = Anuluj.
 - Komunikat znika po 6 s albo przy następnej zmianie; „Cofnij” cofa tylko swoją zmianę (UNDO-04).
 

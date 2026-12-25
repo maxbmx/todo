@@ -116,3 +116,10 @@ export async function lift(page: Page, from: { x: number; y: number }, to: { x: 
     await page.waitForTimeout(16);
   }
 }
+
+/** „Przenieś do…” – cel jak w menu: „Lista” albo „Lista › Sekcja”. */
+export async function moveTask(page: Page, text: string, target: string) {
+  await openTask(page, text);
+  await page.getByRole("combobox", { name: "Przenieś do…" }).selectOption({ label: target });
+  await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
+}

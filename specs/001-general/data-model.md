@@ -6,7 +6,7 @@ Folder z listami (domyślnie `todo/` w vaultcie) zawiera wyłącznie pliki Markd
 | --- | --- |
 | `inbox.md` | Inbox – lista systemowa, zawsze pierwsza |
 | `index.md` | Kolejność list (opcjonalny, zarezerwowana nazwa) |
-| `*.md` | Jedna lista = jeden plik |
+| `*.md` | Jedna lista = jeden plik; pliki bez pól wyboru i bez oznaczenia listy aplikacja pomija (LIST-08) |
 
 ## Lista
 
@@ -31,7 +31,7 @@ show_completed: true
 - Frontmatter (wszystkie klucze opcjonalne; nieznane klucze zostają bez zmian):
   - `color` – jeden z 8 kolorów palety (hex),
   - `icon` – jedna z 8 ikon: `list`, `home`, `briefcase`, `cart`, `book`, `star`, `heart`, `flag`,
-  - `view: board` – tablica (brak = lista),
+  - `view: board` – tablica; `view: list` – oznacza listę bez zadań, założoną poza aplikacją (LIST-08); brak = lista,
   - `show_completed: true` – pokazuj wykonane (brak = ukryte),
   - `deleted: YYYY-MM-DD` – lista usunięta (w koszu); plik zostaje, lista znika z paska bocznego.
 - `# Nazwa` – nazwa listy; brak = nazwa pliku.

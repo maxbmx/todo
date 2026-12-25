@@ -43,3 +43,6 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Bez ograniczenia szerokości: nagłówek i treść listy na całą szerokość kolumny, w liście i na tablicy (wycofane krótko obowiązujące 720 px) |
 | 2026-12-25 | Cztery zaokrąglenia: 6 / 10 / 14 px i pigułka (`radius-s/m/l/full`) |
 | 2026-12-25 | Stan wczytywania: statyczny szkielet ekranu, pojawia się po 200 ms (GEN-11) |
+| 2026-12-25 | Nazwa sekcji 18/24 px wszędzie (lista i tablica, Mac i iPhone), bez kreski; 18 px dodane do skali |
+| 2026-12-25 | Menu to jeden komponent: ten sam krój, rozmiar i odstępy w liście, sekcji i zadaniu |
+| 2026-12-25 | Notatki wycofane: aplikacja pokazuje tylko listy zadań (LIST-08) |

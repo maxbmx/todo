@@ -880,12 +880,12 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 - [x] T02 Ponowne odhaczenie resetuje odliczanie
 - [x] T03 Sekcje zostają w kolejności z pliku
 - [x] T04 Uniesiona sekcja nie jest przycinana, Esc anuluje
-- [ ] T05 Spójny design system
-- [ ] T06 Menu sekcji bez pogrubienia
-- [ ] T07 Nazwy sekcji 18 px, bez kreski
-- [ ] T08 Podpowiedź w wyszukiwarce
-- [ ] T09 Teksty pustej listy
-- [ ] T10 Usunięcie notatek z aplikacji
+- [x] T05 Spójny design system
+- [x] T06 Menu sekcji bez pogrubienia
+- [x] T07 Nazwy sekcji 18 px, bez kreski
+- [x] T08 Podpowiedź w wyszukiwarce
+- [x] T09 Teksty pustej listy
+- [x] T10 Usunięcie notatek z aplikacji
 - [ ] T11 Usuwanie zadania bez potwierdzenia, Backspace
 - [ ] T12 Menu ⋯ zadania i opis w wierszu
 - [ ] T13 Usunięcie panelu i arkusza szczegółów

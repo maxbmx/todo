@@ -13,12 +13,11 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 | --- | --- | --- |
 | 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound` |
 | 002 Zadania | `e2e/tasks.spec.ts` | `task`, `markdown` |
-| 003 Listy | `e2e/lists.spec.ts` | `meta`, `index-file` |
+| 003 Listy | `e2e/lists.spec.ts` | `meta`, `index-file`, `plain-file` |
 | 004 Sekcje | `e2e/sections.spec.ts` | `document` |
 | 005 Przeciąganie | `e2e/dnd.spec.ts` | `arrange` |
 | 006 Kosz i cofanie | `e2e/trash-undo.spec.ts` | `document`, `task` |
 | 007 Wyszukiwanie | `e2e/search.spec.ts` | `merge` |
-| 008 Notatki | `e2e/notes.spec.ts` | `notes` |
 | 009 Ustawienia | `e2e/settings.spec.ts` | – |
 
 Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowego: `files`, `file`, `external` (zmiana z zewnątrz), `failWrites` (błąd zapisu), `undo`, `redo`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
@@ -29,7 +28,7 @@ Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowe
 
 ## 1. Jednostkowe (Vitest, `tests/`)
 
-Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), rozpoznawanie notatek (`notes.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
+Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), rozpoznawanie zwykłych plików (`plain-file.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
 
 ## 2. Funkcjonalne (Playwright, `e2e/`)
 

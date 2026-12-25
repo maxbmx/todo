@@ -75,7 +75,7 @@
             onblur={(e) => renameCol(g.section ?? "", (e.target as HTMLInputElement).value)}
             onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = g.section ?? ""; el.blur(); } }} />
         {:else}
-          <span class="name" role="presentation" title={g.section ? "Kliknij dwa razy, aby zmienić nazwę" : undefined} onclick={() => colClick(g.section ?? "")} ondblclick={() => g.section && (editingCol = g.section)}>{g.section || "Bez sekcji"}</span>
+          <span class="name ellipsis" role="presentation" title={g.section ? "Kliknij dwa razy, aby zmienić nazwę" : undefined} onclick={() => colClick(g.section ?? "")} ondblclick={() => g.section && (editingCol = g.section)}>{g.section || "Bez sekcji"}</span>
         {/if}
         <span class="count">{count(g) || ""}</span>
       </h2>
@@ -96,7 +96,7 @@
 </div>
 
 <style>
-  .board { display: grid; grid-auto-flow: column; grid-auto-columns: 272px; overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: var(--col-w); overflow-x: auto; gap: 16px; padding-bottom: 8px; align-items: start; scroll-snap-type: x proximity; }
   .board.dragging { scroll-snap-type: none; }
   .col { position: relative; min-width: 0; border-radius: var(--radius-l); padding: 8px; display: flex; flex-direction: column; gap: 8px; background: var(--side); transition: box-shadow var(--dur-anim); }
   /* Kolumna docelowa: niebieska obwódka. */
@@ -105,20 +105,20 @@
   .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
-  .col.lifted { position: fixed; z-index: 100; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
+  .col.lifted { position: fixed; z-index: var(--z-drag); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
-  h2 { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px; font-size: 13px; }
-  .name { cursor: grab; }
-  .count { color: var(--muted); font-weight: 400; }
-  .col-input { flex: 1; min-width: 0; margin: 0 8px 0 0; padding: 0; font: inherit; font-weight: 600; background: none; }
+  h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 2px 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
+  .name { flex: 1; min-width: 0; cursor: grab; }
+  .count { flex: none; font-size: 14px; color: var(--muted); font-weight: 400; }
+  .col-input { flex: 1; min-width: 0; margin: 0; padding: 0; height: 24px; font: inherit; font-weight: 600; background: none; }
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: var(--radius-m); color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: var(--bg-hover); } }
   .newcol { min-height: 44px; border-radius: var(--radius-l); }
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
-  .phone .col { flex: 0 0 290px; scroll-snap-align: start; }
+  .phone .col { flex: 0 0 var(--col-w-phone); scroll-snap-align: start; }
   .phone.dragging { scroll-snap-type: none; }
-  .phone .hole { flex: 0 0 290px; }
+  .phone .hole { flex: 0 0 var(--col-w-phone); }
   .phone .newcol { flex: 0 0 160px; min-height: 52px; }
-  .phone h2 { font-size: 15px; }
+  .phone .count { font-size: 17px; }
   .phone .add { min-height: 40px; font-size: 15px; }
 </style>

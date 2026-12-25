@@ -5,4 +5,4 @@
 ## Wymagania
 
 - **SRCH-01** Mac: ⌘K lub „Szukaj” w pasku bocznym otwiera okno na środku; strzałki wybierają wynik, Enter otwiera zadanie na jego liście (także wykonane), Esc zamyka. iPhone: wiersz „Szukaj” na ekranie „Listy” otwiera pole wyszukiwania; stuknięcie wyniku otwiera zadanie.
-- **SRCH-02** Wyszukiwanie pomija wielkość liter i polskie znaki; obejmuje tytuły, opisy i nazwy list, ale nie kosz.
+- **SRCH-02** Wyszukiwanie pomija wielkość liter i polskie znaki; obejmuje tytuły, opisy i nazwy list, ale nie kosz ani zwykłe pliki. Puste pole ma podpowiedź „Wpisz fragment tytułu, opisu lub nazwy listy.” (Mac i iPhone).

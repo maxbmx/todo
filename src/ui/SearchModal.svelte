@@ -1,5 +1,6 @@
 <script lang="ts">
   import { store } from "../app/store.svelte";
+  import { SEARCH_HINT } from "./texts";
   import Icon from "./Icon.svelte";
 
   /** Wyszukiwanie na Macu/Windows (⌘K, /): okno na środku, strzałki wybierają, Enter otwiera, Esc zamyka. */
@@ -44,7 +45,7 @@
           <span class="l">{store.listOf(t.path)?.name ?? "Inbox"}</span>
         </button>
       {/each}
-      {#if !hits.length}<p class="none">{store.sq.trim() ? "Brak wyników." : "Wpisz, czego szukasz."}</p>{/if}
+      {#if !hits.length}<p class="none">{store.sq.trim() ? "Brak wyników." : SEARCH_HINT}</p>{/if}
     </div>
   </div>
 </div>

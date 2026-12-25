@@ -39,8 +39,8 @@
 </div>
 
 <style>
-  .scrim { position: fixed; inset: 0; z-index: 20; }
-  .look { position: absolute; left: 0; top: calc(100% + 4px); z-index: 21; padding: 8px; border-radius: var(--radius-m); background: var(--card); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 8px; }
+  .scrim { position: fixed; inset: 0; z-index: var(--z-menu); }
+  .look { position: absolute; left: 0; top: calc(100% + 4px); z-index: calc(var(--z-menu) + 1); padding: 8px; border-radius: var(--radius-m); background: var(--card); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; gap: 8px; }
   .grid { display: grid; grid-template-columns: repeat(4, 28px); gap: 8px; }
   .sep { height: 0.5px; background: var(--sep); }
   .sw, .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; }

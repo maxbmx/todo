@@ -3,9 +3,8 @@ import type { store as Store } from "./store.svelte";
 
 export interface Group {
   key: string; // "sec:<nazwa>" | "plain"
-  kind: "section" | "header" | "plain";
+  kind: "section" | "plain";
   title: string;
-  danger?: boolean;
   section?: string; // dla sekcji listy
   items: UiTask[];
 }

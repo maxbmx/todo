@@ -68,6 +68,47 @@ test("SEC-02 regresja: zaznaczanie tekstu myszą w nazwie nie podnosi sekcji", a
   expect(await f.evaluate((e: HTMLInputElement) => e.selectionEnd! - e.selectionStart!)).toBeGreaterThan(2);
 });
 
+test("SEC-02 GEN-01: nazwa sekcji 18 px bez kreski w liście i na tablicy, długa nazwa nie wypycha licznika", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  const look = (sel: string) => page.locator(sel).first().evaluate((e) => { const s = getComputedStyle(e); return [s.fontSize, s.lineHeight, s.fontWeight, getComputedStyle(e.closest("h2")!).boxShadow]; });
+  expect(await look(".hdr.sec input")).toEqual(["18px", "24px", "600", "none"]);
+  await page.locator(".hdr.sec input").first().fill("Bardzo długa nazwa sekcji, która nie mieści się w jednej kolumnie");
+  await page.keyboard.press("Enter");
+  await board(page);
+  const long = page.locator(".col[data-sec^='Bardzo']");
+  expect(await look(".col[data-sec] .name")).toEqual(["18px", "24px", "600", "none"]);
+  const c = (await long.boundingBox())!;
+  const n = (await long.locator(".count").boundingBox())!;
+  expect(n.x + n.width).toBeLessThanOrEqual(c.x + c.width);
+  const h = (await long.locator("h2").boundingBox())!.height;
+  await long.locator(".name").dblclick();
+  await expect(page.locator(".col-input")).toHaveCSS("font-size", "18px");
+  expect((await long.locator("h2").boundingBox())!.height).toBe(h);
+});
+
+test("GEN-03 regresja: menu sekcji wygląda jak menu listy", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  const look = () => page.getByRole("menuitem").first().evaluate((e) => { const s = getComputedStyle(e); return [s.fontWeight, s.fontSize, s.lineHeight, s.padding, s.color]; });
+  await page.getByRole("button", { name: "Więcej", exact: true }).click();
+  const list = await look();
+  expect(list[0]).toBe("400");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await page.getByRole("button", { name: "Więcej: W toku" }).click();
+  expect(await look()).toEqual(list);
+  // klawiatura: strzałki po pozycjach, Esc zamyka i wraca do przycisku
+  if (!isPhone(page)) {
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "Dodaj zadanie" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("menuitem", { name: "Usuń sekcję" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("button", { name: "Więcej: W toku" })).toBeFocused();
+  }
+});
+
 test.describe("iPhone", () => {
   phoneOnly();
 

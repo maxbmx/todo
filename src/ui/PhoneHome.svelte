@@ -34,15 +34,6 @@
     <ListRow {l} phone />
   {/each}
   {#if store.newList}<NewListRow phone />{/if}
-  {#if store.notes.length}
-    <div class="gap" aria-hidden="true"></div>
-    {#each store.notes as n (n.path)}
-      <button class="row" onclick={() => store.go(n.path)}>
-        <span class="ico"><Icon name="note" size={24} stroke="var(--muted)" /></span>
-        <span class="grow ellipsis">{n.name}</span>
-      </button>
-    {/each}
-  {/if}
   {#if store.trash.length}
     <div class="gap" aria-hidden="true"></div>
     <button class="row" onclick={() => store.go("trash")}>
@@ -71,5 +62,5 @@
   .tall { height: 40px; }
   .ibtn.tall { width: 40px; border-radius: var(--radius-m); }
   .btn.tall { border-radius: var(--radius-m); padding: 0 12px 0 8px; }
-  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: var(--z-bar); }
 </style>

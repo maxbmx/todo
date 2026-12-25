@@ -15,6 +15,8 @@
 - **LIST-05** „Pokaż wykonane zadania” per lista (`show_completed: true`); zostaje po zmianie listy i ponownym otwarciu.
 - **LIST-06** Widok Lista / Tablica per lista (`view: board`); przełączenie nie zmienia danych.
 - **LIST-07** Kolejność list w `index.md` (linki do plików); brak indeksu = kolejność alfabetyczna; brakujące pliki pomijane, nowe listy na końcu alfabetycznie. Zmiana kolejności przeciąganiem (DND-03).
+- **LIST-08** Plik `.md` bez żadnego pola wyboru i bez oznaczenia listy we frontmatterze (`color`, `icon`, `view`, `show_completed`, `deleted`) nie jest listą: aplikacja go nie pokazuje, nie przeszukuje i nie zmienia, a nowa lista o tej samej nazwie dostaje w nazwie pliku numer. Pierwsze zadanie dopisane w pliku robi z niego listę. Gdy zmiana w aplikacji usuwa ostatnie pole wyboru z listy bez oznaczenia, w tym samym kroku ⌘Z dostaje `view: list`, żeby nie zniknęła. Inbox jest zawsze listą.
+- **LIST-09** Pusta lista ma tekst: „Nie masz jeszcze zadań. Kliknij dwa razy w puste miejsce, aby dodać nowe zadanie.”, a gdy wszystkie jej zadania są wykonane i ukryte – „Wszystkie zadania wykonane. Kliknij dwa razy…”. Na iPhonie „Stuknij dwa razy…”.
 
 ## Przypadki brzegowe
 

@@ -9,7 +9,7 @@ test("SRCH-01: Mac: wyszukiwanie w oknie ⌘K – strzałki, Enter otwiera zadan
   await page.locator(".side .nav", { hasText: "Szukaj" }).click();
   const q = page.getByRole("textbox", { name: "Szukaj zadań" });
   await expect(q).toBeFocused();
-  await expect(page.getByText("Wpisz, czego szukasz.")).toBeVisible();
+  await expect(page.getByText("Wpisz fragment tytułu, opisu lub nazwy listy.")).toBeVisible();
   await q.press("Escape");
   await expect(q).toHaveCount(0);
   await page.keyboard.press("Control+k");
@@ -36,6 +36,22 @@ test("SRCH-01: Mac: wyszukiwanie w oknie ⌘K – strzałki, Enter otwiera zadan
   await page.keyboard.press("Control+k");
   await expect(q).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("SRCH-02: podpowiedź i wyszukiwanie po tytule, opisie i nazwie listy, bez zwykłych plików", async ({ page }) => {
+  await start(page);
+  await page.getByRole("button", { name: /^Szukaj/ }).first().click();
+  const hint = page.getByText("Wpisz fragment tytułu, opisu lub nazwy listy.");
+  await expect(hint).toBeVisible();
+  const input = page.getByRole("textbox", { name: "Szukaj zadań" });
+  const hit = (t: string) => page.locator(".hit, .task", { hasText: t });
+  for (const [q, want] of [["zarowke", "Wymienić żarówkę w garderobie"], ["wariantami", "Oferta dla klienta"], ["hobby", "Przegląd roweru"]] as const) {
+    await input.fill(q);
+    await expect(hit(want)).toBeVisible();
+    await expect(hint).toHaveCount(0);
+  }
+  await input.fill("przepisów");
+  await expect(page.getByText("Brak wyników.")).toBeVisible();
 });
 
 test.describe("iPhone", () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import componentsDoc from "../specs/001-general/design/components.md?raw";
 import doc from "../specs/001-general/design/tokens.md?raw";
 
 /* GEN-01 GEN-02: tokeny w specs/001-general/design/tokens.md i src/ui/styles.css są te same; komponenty używają tylko tokenów i skal. */
@@ -77,5 +78,26 @@ describe("GEN-01 GEN-02 tokeny", () => {
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it("warstwy: z-index tylko z tokenów z-*", () => {
+    const bad = sources.flatMap(([f, s]) => [...s.matchAll(/z-index:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => !/^(var\(--z-[a-z]+\)|calc\(var\(--z-[a-z]+\) [+-] [12]\))$/.test(v)).map((v) => `${f}: ${v}`));
+    expect(bad).toEqual([]);
+  });
+
+  it("odstępy (gap, padding, margin) są ze skali w tokens.md", () => {
+    const line = scale("space");
+    const ok = new Set((/: ([\d., ]+)\./.exec(line)?.[1] ?? "").split(",").map((v) => v.trim()));
+    expect(ok.size).toBeGreaterThan(8);
+    const bad = sources.flatMap(([f, s]) =>
+      [...s.matchAll(/(?:^|[\s;{])(?:gap|(?:padding|margin)(?:-[a-z]+)?):\s*([^;}]+)/g)].flatMap((m) => [...m[1]!.matchAll(/-?([\d.]+)px/g)].filter((v) => !ok.has(v[1]!)).map((v) => `${f}: ${m[0]!.trim()} (${v[0]})`)),
+    );
+    expect(bad).toEqual([]);
+  });
+
+  it("components.md opisuje każdy komponent z src/ui i tylko istniejące", () => {
+    const real = Object.keys(components).map((p) => p.split("/").pop()!).sort();
+    const listed = [...new Set([...componentsDoc.matchAll(/src\/ui\/(\w+\.svelte)/g)].map((m) => m[1]!))].sort();
+    expect(listed).toEqual(real);
   });
 });

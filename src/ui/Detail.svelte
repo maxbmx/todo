@@ -130,10 +130,10 @@
 {/if}
 
 <style>
-  .aside { position: relative; z-index: 1; flex: 0 0 330px; min-width: 0; border-left: 0.5px solid var(--sep); padding: 40px 20px 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); overflow-y: auto; }
+  .aside { position: relative; z-index: var(--z-raised); flex: 0 0 330px; min-width: 0; border-left: 0.5px solid var(--sep); padding: 40px 20px 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); overflow-y: auto; }
   /* Wąskie okno: szczegóły nachodzą na listę zamiast ją ściskać (lista zachowuje swoją szerokość). */
   @media (max-width: 1000px) {
-    .aside { position: absolute; top: 0; right: 0; bottom: 0; width: 330px; z-index: 12; box-shadow: var(--shadow-pop); }
+    .aside { position: absolute; top: 0; right: 0; bottom: 0; width: 330px; z-index: var(--z-bar); box-shadow: var(--shadow-pop); }
   }
   .sheet { top: 60px; display: flex; flex-direction: column; gap: 14px; }
   .top { display: flex; justify-content: space-between; align-items: center; }
@@ -162,7 +162,7 @@
   .attn { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 12px; }
   .attn :global(svg) { color: var(--warning); }
   .grow { flex: 1; min-width: 0; }
-  .bg { position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
+  .bg { position: fixed; inset: 0; z-index: calc(var(--z-dialog) - 2); background: var(--scrim); }
   .sheet { transition: transform var(--dur-anim) var(--ease); }
   .sheetbar { touch-action: none; }
   .grab { width: 36px; height: 5px; margin: -6px auto 2px; border-radius: var(--radius-full); background: var(--circle); }

@@ -36,7 +36,7 @@
   .bar { display: block; height: 12px; border-radius: var(--radius-full); background: var(--fill); }
   .bar.title { height: 24px; border-radius: var(--radius-s); margin-bottom: 16px; }
   .circle { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); }
-  .side { flex: none; width: 240px; padding: 48px 16px; display: flex; flex-direction: column; gap: 16px; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); }
+  .side { flex: none; width: var(--side-w); padding: 48px 16px; display: flex; flex-direction: column; gap: 16px; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); }
   .list { flex: 1; min-width: 0; padding: 40px 16px; }
   .row { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; }
   .row .bar { flex: none; }

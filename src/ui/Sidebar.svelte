@@ -45,15 +45,6 @@
     <ListRow {l} />
   {/each}
   {#if store.newList}<NewListRow />{/if}
-  {#if store.notes.length}
-    <div class="gap" aria-hidden="true"></div>
-    {#each store.notes as n (n.path)}
-      <button class="nav" class:active={store.view === n.path} onclick={() => store.go(n.path)}>
-        <Icon name="note" size={20} stroke="var(--muted)" />
-        <span class="grow ellipsis">{n.name}</span>
-      </button>
-    {/each}
-  {/if}
   <div class="grow"></div>
   {#if store.trash.length || store.view === "trash"}
     <button class="nav" class:active={store.view === "trash"} onclick={() => store.go("trash")}>
@@ -71,9 +62,9 @@
 {/if}
 
 <style>
-  .side { flex: 0 0 240px; width: 240px; min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
-  .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: 15; box-shadow: var(--shadow-pop); }
-  .sbt { position: absolute; left: 12px; top: 8px; z-index: 16; display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-s); color: var(--muted); }
+  .side { flex: 0 0 var(--side-w); width: var(--side-w); min-width: 0; background: var(--side); box-shadow: inset -0.5px 0 0 var(--side-line); padding: 40px 8px 8px; display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; }
+  .side.peek { position: absolute; left: 0; top: 0; bottom: 0; z-index: calc(var(--z-bar) + 1); box-shadow: var(--shadow-pop); }
+  .sbt { position: absolute; left: 12px; top: 8px; z-index: calc(var(--z-bar) + 2); display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-s); color: var(--muted); }
   @media (hover: hover) { .sbt:hover { background: var(--bg-hover); } }
   kbd { font: 500 11px/1 -apple-system, system-ui, sans-serif; padding: 4px; border-radius: var(--radius-s); background: var(--fill); color: var(--muted); opacity: 0; transition: opacity var(--dur-anim); }
   .nav:focus-visible kbd { opacity: 1; }

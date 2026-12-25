@@ -19,7 +19,7 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
 
 ## 4. Wygląd
 - Kolumna: tło `side`, zaokrąglenie `radius-l` (14 px), padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
-- Nagłówek kolumny: Mac 13 px semibold, iPhone 15 px; liczba zadań `muted`, regular.
+- Nagłówek kolumny: 18/24 px semibold (Mac i iPhone), długa nazwa ucięta wielokropkiem; liczba zadań `muted`, regular, 14 px (iPhone 17 px).
 - Karta: tło `card`, zaokrąglenie `radius-m` (10 px), padding 10 × 12 px (iPhone 12 px), `shadow-card`.
 - „+ Dodaj zadanie”: `accent`, 13 px (iPhone 15 px), wysokość 32 px (iPhone 40 px).
 

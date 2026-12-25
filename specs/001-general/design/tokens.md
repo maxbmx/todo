@@ -18,7 +18,8 @@ Komponenty (`src/ui/*.svelte`) używają tylko `var(--…)`. Test `tests/tokens.
 1. tabela poniżej i `styles.css` mają te same tokeny i wartości (jasny i ciemny),
 2. w stylach komponentów i poza blokami tokenów nie ma kolorów zapisanych wprost (`#…`, `rgb(…)`),
 3. rozmiary tekstu pochodzą ze skali na dole tego pliku, zaokrąglenia tylko z tokenów `radius-*`,
-4. każde przejście i animacja używa `dur-anim` i `ease` (żadnych czasów i krzywych wpisanych wprost).
+4. odstępy pochodzą ze skali, a `z-index` tylko z tokenów `z-*`,
+5. każde przejście i animacja używa `dur-anim` i `ease` (żadnych czasów i krzywych wpisanych wprost).
 
 Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token tylko według GEN-01.
 
@@ -69,6 +70,15 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
 | `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, arkusz, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
+| `side-w` | 240px | 240px | Szerokość paska bocznego |
+| `col-w` | 272px | 272px | Szerokość kolumny tablicy (Mac) |
+| `col-w-phone` | 290px | 290px | Szerokość kolumny tablicy (iPhone) |
+| `z-raised` | 1 | 1 | Element nad sąsiadem w tym samym widoku (kółko, ramka celu, przeciągany wiersz) |
+| `z-bar` | 10 | 10 | Paski i przyciski nad treścią (pływający +, wysunięty pasek boczny) |
+| `z-menu` | 20 | 20 | Menu i okienka |
+| `z-dialog` | 50 | 50 | Okna |
+| `z-toast` | 60 | 60 | Komunikat, pasek błędu |
+| `z-drag` | 100 | 100 | Przeciągany element – zawsze na wierzchu |
 | `hit` | 44px | 44px | Najmniejszy obszar stuknięcia na dotyku (mniejszy przycisk dostaje niewidoczny margines) |
 <!-- tokens:end -->
 
@@ -85,7 +95,21 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 Wartości z tych skal wpisuje się wprost w style komponentów; inna wartość = błąd testu.
 
 <!-- scale:font-size -->
-Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 20, 28, 32; na dotyku pola `max(16px, 1em)`.
+Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 18, 20, 28, 32; na dotyku pola `max(16px, 1em)`.
+
+| Rola | Mac | iPhone |
+| --- | --- | --- |
+| Nazwa listy | 28/36, 700 | 32/40, 700 |
+| Nazwa sekcji (lista i tablica) | 18/24, 600 | 18/24, 600 |
+| Tytuł zadania, pole nowego zadania | 14/20, 400 | 17/24, 400 |
+| Opis zadania | 12, 400 | 14, 400 |
+| Menu, przyciski | 14, 400 / 500 | 17, 400 / 500 |
+| Podpisy, liczniki w pasku bocznym | 12, 400 | 14–17, 400 |
+
+<!-- scale:space -->
+Odstępy (`gap`, `padding`, `margin`, px): 1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 40, 48, 56, 110, 120, 160. Podstawowe są 4, 8, 12, 16, 24, 40; pozostałe zostały z wcześniejszych widoków i nie dodajemy kolejnych.
+
+Warstwy: `z-*` z tabeli, w razie potrzeby `calc(var(--z-…) ± 1)` albo `± 2`; liczba wpisana wprost = błąd testu.
 
 <!-- scale:radius -->
 Zaokrąglenie: `var(--radius-s)`, `var(--radius-m)`, `var(--radius-l)`, `var(--radius-full)`, a poza tym tylko 0, 50% (koło) i `inherit`.

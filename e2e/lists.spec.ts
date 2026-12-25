@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { isPhone, start, openList, home, rowOf, open, task, phoneOnly } from "./helpers";
+import { moveTask, external, file, undo, isPhone, start, openList, home, rowOf, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/003-lists/spec.md (003 – listy). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -78,6 +78,55 @@ test("LIST-04: wybór koloru i ikony: 8 kolorów i 8 ikon", async ({ page }) => 
   const dlg = page.getByRole("dialog", { name: "Kolor i ikona listy" });
   await expect(dlg.getByRole("button", { name: /^Kolor: / })).toHaveCount(8);
   await expect(dlg.locator(".ic")).toHaveCount(8);
+});
+
+test("LIST-08: zwykły plik bez zadań nie jest pokazywany ani zmieniany, nowa lista go nie nadpisuje", async ({ page }) => {
+  await start(page);
+  const before = await file(page, "pomysly.md");
+  expect(before).toContain("Zwykły plik");
+  await expect(page.getByRole("button", { name: /Pomysły/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Nowa lista" }).click();
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).fill("Pomysły");
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).press("Enter");
+  await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Pomysły");
+  expect(await file(page, "pomysly-2.md")).toContain("# Pomysły");
+  expect(await file(page, "pomysly.md")).toBe(before);
+  // zadanie dopisane w Obsidianie robi z pliku listę
+  await external(page, "pomysly.md", `${before}\n- [ ] Pierwsze zadanie\n`);
+  await openList(page, /^Dom/);
+  if (isPhone(page)) await home(page);
+  await expect(page.locator("[data-lrow]", { hasText: "Pomysły" })).toHaveCount(2);
+});
+
+test("LIST-08 regresja: lista bez oznaczenia nie znika po usunięciu ostatniego zadania", async ({ page }) => {
+  await start(page);
+  const plain = "# Zakupy\n\n- [ ] Mleko\n";
+  await external(page, "zakupy.md", plain);
+  await openList(page, /^Zakupy/);
+  await task(page, "Mleko").waitFor();
+  // przeniesienie jedynego zadania do innej listy
+  await moveTask(page, "Mleko", "Dom");
+  expect(await file(page, "zakupy.md")).toBe("---\nview: list\n---\n# Zakupy\n\n");
+  await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Zakupy");
+  await undo(page);
+  await expect(task(page, "Mleko")).toBeVisible();
+  expect(await file(page, "zakupy.md")).toBe(plain);
+});
+
+test("LIST-09: teksty pustej listy: nowa lista i lista z samymi wykonanymi", async ({ page }) => {
+  await start(page);
+  const how = isPhone(page) ? "Stuknij" : "Kliknij";
+  await openList(page, /^Hobby/);
+  await task(page, "Przegląd roweru").locator(".check").click();
+  await expect(page.locator(".empty")).toHaveCount(0); // przez 4 s zadanie jeszcze widać
+  await expect(page.locator(".empty")).toHaveText(`Wszystkie zadania wykonane. ${how} dwa razy w puste miejsce, aby dodać nowe zadanie.`, { timeout: 7000 });
+  if (isPhone(page)) await home(page);
+  await page.getByRole("button", { name: "Nowa lista" }).click();
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).fill("Pusta");
+  await page.getByRole("textbox", { name: "Nazwa nowej listy" }).press("Enter");
+  await expect(page.locator(".empty")).toHaveText(`Nie masz jeszcze zadań. ${how} dwa razy w puste miejsce, aby dodać nowe zadanie.`);
+  await page.getByRole("button", { name: isPhone(page) ? "Nowe zadanie" : "Dodaj nowe zadanie", exact: true }).click();
+  await expect(page.locator(".empty")).toHaveCount(0);
 });
 
 test.describe("iPhone", () => {

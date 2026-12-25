@@ -11,7 +11,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | [005-drag-and-drop](./005-drag-and-drop/spec.md) | Przeciąganie zadań, sekcji i list | `DND-` |
 | [006-trash-undo](./006-trash-undo/spec.md) | Kosz, komunikat „Cofnij”, ⌘Z | `UNDO-` |
 | [007-search](./007-search/spec.md) | Wyszukiwanie | `SRCH-` |
-| [008-notes](./008-notes/spec.md) | Notatki (pliki bez zadań) | `NOTE-` |
+| [008-notes](./008-notes/spec.md) | Notatki – wycofane | `NOTE-` |
 | [009-settings](./009-settings/spec.md) | Folder, motyw, pasek boczny | `SET-` |
 | [plans](./plans/poprawki-ui.md) | Plany zmian przechodzących przez kilka obszarów | – |
 | [archive](./archive/) | Dokumenty historyczne (MVP: plan, zadania, analiza) – tylko do wglądu | – |
@@ -22,6 +22,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | --- | --- |
 | Format plików Markdown (lista, zadanie, kosz, `index.md`) | [001-general/data-model.md](./001-general/data-model.md) |
 | Tokeny (kolory, cienie, czasy, skale) i ich miejsce w kodzie | [001-general/design/tokens.md](./001-general/design/tokens.md) |
+| **System projektowy – wejście** | [001-general/design/README.md](./001-general/design/README.md) |
 | Komponenty (przyciski, pola, menu, arkusz, komunikat) | [001-general/design/components.md](./001-general/design/components.md) |
 | Stany zadania S-01–S-11 i kursory | [001-general/design/states.md](./001-general/design/states.md) |
 | Decyzje spójności i zasada „bez efektów spoza specyfikacji” | [001-general/design/consistency.md](./001-general/design/consistency.md) |

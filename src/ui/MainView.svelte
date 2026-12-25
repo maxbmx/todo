@@ -5,8 +5,11 @@
   import Board from "./Board.svelte";
   import Groups from "./Groups.svelte";
   import Icon from "./Icon.svelte";
+  import Menu from "./Menu.svelte";
+  import MenuItem from "./MenuItem.svelte";
+  import MoreIcon from "./MoreIcon.svelte";
   import LookPicker from "./LookPicker.svelte";
-  import NoteView from "./NoteView.svelte";
+  import { emptyList, SEARCH_HINT } from "./texts";
 
   /** Środek okna: nagłówek listy, nowe zadanie, lista albo tablica. Ten sam komponent na Macu i iPhonie. */
   let { phone = false }: { phone?: boolean } = $props();
@@ -17,30 +20,15 @@
   const canAdd = $derived(store.isList);
   const trash = $derived(store.view === "trash");
   const doneCount = $derived(store.isList && store.currentPath ? store.tasks.filter((t) => t.done && t.path === store.currentPath).length : 0);
-  const note = $derived(store.currentNote);
-  const title = $derived(list?.name ?? note?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
-  const empty = $derived(
-    !groups.some((g) => g.items.length) && !board
-      ? ({ trash: "Nic tu nie ma.", search: store.query ? "Brak wyników." : "Wpisz, czego szukasz." } as Record<string, string>)[store.view] ??
-          (store.inline ? "" : phone ? "Brak zadań. Stuknij dwa razy w puste miejsce, aby dodać." : "Brak zadań. Kliknij dwa razy w puste miejsce, aby dodać.")
-      : "",
-  );
-  let menu = $state(false);
-  // Menu zamyka stuknięcie gdziekolwiek poza nim (także gdy rodzic tworzy własny kontekst dla position: fixed) i Esc.
-  $effect(() => {
-    if (!menu) return;
-    const out = (e: Event) => {
-      const el = e.target as Element | null;
-      if (!el?.closest(".listmenu, [aria-label='Więcej']")) menu = false;
-    };
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && (menu = false);
-    window.addEventListener("pointerdown", out, true);
-    window.addEventListener("keydown", esc, true);
-    return () => {
-      window.removeEventListener("pointerdown", out, true);
-      window.removeEventListener("keydown", esc, true);
-    };
+  const title = $derived(list?.name ?? (store.view === "search" ? "Szukaj" : trash ? "Ostatnio usunięte" : ""));
+  const empty = $derived.by(() => {
+    if (board || groups.some((g) => g.items.length)) return "";
+    if (trash) return "Nic tu nie ma.";
+    if (store.view === "search") return store.query ? "Brak wyników." : SEARCH_HINT;
+    return store.inline ? "" : emptyList(doneCount > 0, phone);
   });
+  let menu = $state(false);
+  let more = $state<HTMLElement | null>(null);
   let look = $state(false);
 
   async function rename(e: Event) {
@@ -75,7 +63,7 @@
         <button class="btn link danger tall" onclick={() => (store.confirm = { kind: "trash" })}>Opróżnij</button>
       {/if}
       {#if store.isList}
-        <button class="ibtn big" aria-label="Więcej" onclick={() => (menu = !menu)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="18.5" cy="12" r="1.8" /></svg></button>
+        <button bind:this={more} class="ibtn big" aria-label="Więcej" aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}><MoreIcon size={20} /></button>
       {/if}
     </div>
   {/if}
@@ -99,8 +87,6 @@
         <Icon name="trash" size={32} stroke="var(--muted)" />
       {:else if list}
         <Icon name="inbox" size={32} stroke="var(--accent)" />
-      {:else if note}
-        <Icon name="note" size={32} stroke="var(--muted)" />
       {:else}
         <Icon name="search" size={32} stroke="var(--muted)" />
       {/if}
@@ -114,33 +100,30 @@
         <button class:on={!board} aria-label="Lista" title="Lista" onclick={() => setView(false)}><Icon name="list" size={16} /></button>
         <button class:on={board} aria-label="Tablica" title="Tablica" onclick={() => setView(true)}><Icon name="board" size={16} /></button>
       </div>
-      <button class="ibtn tall" aria-label="Więcej" title="Więcej" onclick={() => (menu = !menu)}><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.7" /><circle cx="12" cy="12" r="1.7" /><circle cx="18.5" cy="12" r="1.7" /></svg></button>
+      <button bind:this={more} class="ibtn tall" aria-label="Więcej" title="Więcej" aria-haspopup="menu" aria-expanded={menu} onclick={() => (menu = !menu)}><MoreIcon size={20} /></button>
     {/if}
     {#if canAdd && !phone}
       <button class="ibtn tall primary" aria-label="Dodaj nowe zadanie" title="Nowe zadanie (⌘N)" onclick={addHere}><Icon name="plus" size={16} /></button>
     {/if}
     {#if menu}
-      <div class="scrim" role="presentation" onclick={() => (menu = false)}></div>
-      <div class="menu listmenu" role="menu">
-        <button role="menuitem" onclick={() => { void store.toggleShowDone(); menu = false; }}>{store.showDone ? "Ukryj wykonane zadania" : `Pokaż wykonane zadania${doneCount ? ` (${doneCount})` : ""}`}</button>
+      <Menu anchor={more} label="Menu listy" onclose={() => (menu = false)}>
+        <MenuItem onclick={() => { menu = false; void store.toggleShowDone(); }}>{store.showDone ? "Ukryj wykonane zadania" : `Pokaż wykonane zadania${doneCount ? ` (${doneCount})` : ""}`}</MenuItem>
         {#if phone}
-          <button role="menuitem" onclick={() => { setView(!board); menu = false; }}>{board ? "Pokaż jako listę" : "Pokaż jako tablicę"}</button>
+          <MenuItem onclick={() => { menu = false; setView(!board); }}>{board ? "Pokaż jako listę" : "Pokaż jako tablicę"}</MenuItem>
         {/if}
-        <button role="menuitem" onclick={() => { if (store.currentPath) void store.addSection(store.currentPath); menu = false; }}>Dodaj nową sekcję</button>
+        <MenuItem onclick={() => { menu = false; if (store.currentPath) void store.addSection(store.currentPath); }}>Dodaj nową sekcję</MenuItem>
         {#if list && !list.inbox}
           <hr />
-          <button role="menuitem" class="danger" onclick={() => { store.confirm = { kind: "list", path: list.path }; menu = false; }}>Usuń listę…</button>
+          <MenuItem danger onclick={() => { menu = false; store.confirm = { kind: "list", path: list.path }; }}>Usuń listę…</MenuItem>
         {/if}
-      </div>
+      </Menu>
     {/if}
   </header>
   {#if store.view === "search" && phone}
     <label class="psearch"><Icon name="search" size={16} /><input aria-label="Szukaj zadań" placeholder="Szukaj zadań" autocomplete="off" value={store.query} oninput={(e) => store.search((e.target as HTMLInputElement).value)} /></label>
   {/if}
 
-  {#if note}
-    <NoteView path={note.path} {phone} />
-  {:else if board}
+  {#if board}
     <Board {groups} {phone} />
   {:else}
     <Groups {groups} {phone} />
@@ -161,13 +144,10 @@
   .ibtn.tall { width: 32px; }
   .ibtn.primary { background: var(--blue); color: var(--on-accent); }
   @media (hover: hover) { .ibtn.primary:hover { filter: brightness(1.1); } }
-  .scrim { position: fixed; inset: 0; z-index: 19; }
   .lookwrap { position: relative; display: inline-grid; }
   .lookbtn { display: inline-grid; border-radius: 50%; }
   .seg.icons { gap: 0; padding: 4px; border-radius: var(--radius-m); }
   .seg.icons > button { width: 36px; height: 32px; border-radius: var(--radius-s); }
-  .listmenu { right: 0; top: calc(100% + 6px); }
-  .listmenu .danger { color: var(--red); }
   .saveerr { display: flex; align-items: center; gap: 8px; padding: 8px 16px; margin: 0 0 16px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--danger) 12%, var(--bg)); color: var(--danger); font-size: 13px; line-height: 16px; }
   .saveerr .grow { flex: 1; }
   .saveerr .btn { font-size: 13px; }
@@ -181,5 +161,5 @@
   .phone .title { height: 40px; font-size: 32px; line-height: 40px; }
   .psearch { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border-radius: var(--radius-m); background: var(--fill); color: var(--muted); margin-bottom: 8px; }
   .psearch input { flex: 1; color: var(--text); }
-  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: 10; }
+  .fab { position: fixed; right: 20px; bottom: calc(24px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: var(--radius-l); background: var(--blue); color: var(--on-accent); display: grid; place-items: center; z-index: var(--z-bar); }
 </style>

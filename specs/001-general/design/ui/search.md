@@ -25,7 +25,7 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 - ↑ ↓ wybierają wynik, Enter otwiera zadanie na jego liście, Esc zamyka (SRCH-01).
 
 ## 6. Stany widoku
-- **Puste pole** – „Wpisz, czego szukasz.”
+- **Puste pole** – „Wpisz fragment tytułu, opisu lub nazwy listy.”
 - **Brak wyników** – „Brak wyników.”
 - **Wyniki** – lista, pierwszy wybrany.
 

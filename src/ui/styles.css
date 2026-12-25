@@ -18,6 +18,17 @@
   --radius-l: 14px;
   --radius-full: 999px;
   --hit: 44px;
+  /* Wymiary układu */
+  --side-w: 240px;
+  --col-w: 272px;
+  --col-w-phone: 290px;
+  /* Warstwy: od dołu do góry, bez liczb w komponentach */
+  --z-raised: 1;
+  --z-bar: 10;
+  --z-menu: 20;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-drag: 100;
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
   --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
   /* Tokeny stanów zadania (specyfikacja „Stany zadania”): stany używają tylko tych nazw. */
@@ -157,10 +168,6 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 @media (hover: hover) { .ibtn:hover { background: var(--fill-2); } }
 .ibtn.plain { background: transparent; }
 @media (hover: hover) { .ibtn.plain:hover { background: var(--fill); } }
-.chip { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 6px 12px; border-radius: var(--radius-full); font-size: 13px; font-weight: 600; background: var(--fill); color: var(--text-2); }
-.chip.on { background: var(--blue-soft); color: var(--blue); }
-.opt { padding: 5px 11px; border-radius: var(--radius-full); font-size: 13px; font-weight: 500; white-space: nowrap; background: var(--fill); }
-.opt.on { background: var(--accent); color: var(--on-accent); }
 .seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-m); background: var(--fill); }
 .seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: var(--radius-s); font-weight: 500; white-space: nowrap; color: var(--text); }
 .seg > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
@@ -181,15 +188,12 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .muted { color: var(--muted); }
 .caps { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
 .ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.menu { position: absolute; z-index: 20; min-width: 210px; padding: 6px; border-radius: var(--radius-l); background: var(--pop); box-shadow: var(--shadow-pop); display: flex; flex-direction: column; }
-.menu > button { display: flex; justify-content: space-between; gap: 16px; text-align: left; padding: 8px 10px; border-radius: var(--radius-s); }
-@media (hover: hover) { .menu > button:hover { background: var(--bg-hover); } }
-.menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; }
-.overlay { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center; animation: fade var(--dur-anim) var(--ease); }
+.menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; flex: none; }
+.overlay { position: fixed; inset: 0; z-index: var(--z-dialog); background: var(--scrim); display: grid; place-items: center; animation: fade var(--dur-anim) var(--ease); }
 .dialog { background: var(--pop); border-radius: var(--radius-l); box-shadow: var(--shadow-dlg); animation: pop var(--dur-anim) var(--ease); max-height: calc(100dvh - 40px); overflow: auto; }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: calc(100% - 50px); overflow-y: auto; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up var(--dur-anim) var(--ease); }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: calc(var(--z-dialog) - 1); max-height: calc(100% - 50px); overflow-y: auto; border-radius: var(--radius-l) var(--radius-l) 0 0; background: var(--bg-2); padding: 8px 16px calc(20px + env(safe-area-inset-bottom)); animation: up var(--dur-anim) var(--ease); }
 .card { background: var(--card); border-radius: var(--radius-m); }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade var(--dur-anim) var(--ease); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade var(--dur-anim) var(--ease); }
 .toast button { color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
 /* Miejsce upuszczenia: przygaszona kopia przenoszonej karty.  */
 .slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-m); background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
@@ -200,8 +204,6 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .row { transition: background var(--dur-anim); }
 @media (hover: hover) { .row:hover { background: var(--bg-hover); } }
 .row.sel, .row.sel:hover { background: var(--bg-selected); }
-/* S-08 cel upuszczenia: jedna obwódka wszędzie. */
-.drop-target { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent) !important; }
 /* S-07: obrót uniesionej karty narasta płynnie. */
 @keyframes tilt { from { transform: rotate(0deg); } to { transform: rotate(2.5deg); } }
 @keyframes untilt { from { transform: rotate(2.5deg); opacity: 1; } to { transform: rotate(0deg); opacity: 0; } }
@@ -246,7 +248,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
   :where(button, [role="button"]) { position: relative; }
   :where(button, [role="button"])::before { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit)) / 2)); }
   /* kółko zadania: jego obszar wygrywa z sąsiednim tytułem */
-  .check { z-index: 1; }
+  .check { z-index: var(--z-raised); }
   /* wiersz na iPhonie przycina z lewej (przesunięcie), więc obszar kółka rośnie w prawo */
   .phone .task .check::before { left: 0; right: calc(var(--hit) * -1 + 100%); }
 }

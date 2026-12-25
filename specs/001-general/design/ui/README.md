@@ -11,7 +11,6 @@ Każdy widok ma ten sam układ opisu (szablon: [_template.md](./_template.md)): 
 | Szczegóły zadania: panel (Mac) i arkusz (iPhone) | [task-details.md](./task-details.md) | `Detail.svelte` |
 | Wyszukiwanie | [search.md](./search.md) | `SearchModal.svelte`, `MainView.svelte` |
 | Ostatnio usunięte | [trash.md](./trash.md) | `MainView.svelte`, `Groups.svelte` |
-| Notatka | [note.md](./note.md) | `NoteView.svelte` |
 | Ustawienia | [settings.md](./settings.md) | `Settings.svelte` |
 | Ekran startowy | [welcome.md](./welcome.md) | `Welcome.svelte` |
 | Okna, menu i komunikaty | [overlays.md](./overlays.md) | `Overlays.svelte`, `LookPicker.svelte`, menu w `MainView.svelte` / `Groups.svelte` |

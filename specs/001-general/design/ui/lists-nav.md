@@ -1,12 +1,12 @@
 # UI — Nawigacja list (pasek boczny i ekran „Listy”)
 
 ## 1. Cel widoku
-Przejście do dowolnej listy, notatki, wyszukiwania lub kosza jednym kliknięciem; zakładanie i porządkowanie list.
+Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakładanie i porządkowanie list.
 
 ## 2. Layout
 - **Mac – pasek boczny**: 240 px, pełna wysokość, padding 40 px u góry (miejsce na przyciski okna), 8 px po bokach.
 - **iPhone – ekran „Listy”**: pełny ekran, padding 56 px + bezpieczny obszar u góry, 16 px po bokach, 160 px na dole; pasek dolny przyklejony do dołu.
-- Kolejność (taka sama na obu): Szukaj · Inbox · listy (z `index.md`) · notatki · Ostatnio usunięte; odstęp 8 px między grupami.
+- Kolejność (taka sama na obu): Szukaj · Inbox · listy (z `index.md`) · Ostatnio usunięte; odstęp 8 px między grupami.
 
 ## 3. Hierarchia komponentów
 - Sidebar / PhoneHome
@@ -15,7 +15,6 @@ Przejście do dowolnej listy, notatki, wyszukiwania lub kosza jednym kliknięcie
   - ListRow (Inbox) – ikona, nazwa, liczba zadań
   - ListRow ×n – ikona w kolorze listy, nazwa (dwuklik = zmiana nazwy), liczba
   - NewListRow – pole nazwy nowej listy
-  - NoteRow ×n – ikona dokumentu, tytuł
   - TrashRow „Ostatnio usunięte”
   - Footer: „Nowa lista”, „Ustawienia”
   - Fab „+” (iPhone – nowe zadanie do Inboxu)
