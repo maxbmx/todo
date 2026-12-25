@@ -409,3 +409,27 @@ for (const scheme of ["light", "dark"] as const) {
     }
   });
 }
+
+test("TASK-05 iPhone: regresja: stuknięcie palcem w tytuł i notatki w trakcie edycji nie zabiera fokusu", async ({ page }) => {
+  test.skip(!isPhone(page), "dotyk");
+  await start(page);
+  await openList(page, /^Praca/);
+  for (const view of ["lista", "tablica"]) {
+    if (view === "tablica") await board(page);
+    const tap = async (sel: string) => { const b = (await page.locator(sel).first().boundingBox())!; await page.touchscreen.tap(b.x + 40, b.y + b.height / 2); await page.waitForTimeout(200); };
+    await tap(".task .title");
+    const title = page.getByRole("textbox", { name: "Tytuł zadania" });
+    const notes = page.getByRole("textbox", { name: "Notatki" });
+    await expect(title).toBeFocused();
+    await tap(".title-area");
+    await expect(title).toBeFocused();
+    await tap(".notes-input");
+    await expect(notes).toBeFocused();
+    await page.keyboard.type("dopisane");
+    await tap(".title-area");
+    await expect(title).toBeFocused();
+    await expect(notes).toHaveValue("dopisane");
+    await page.keyboard.press("Escape");
+    await expect(title).toHaveCount(0);
+  }
+});

@@ -23,6 +23,7 @@
 </script>
 
 <script lang="ts">
+  import { flushSync } from "svelte";
   import { dnd } from "../app/dnd.svelte";
   import type { UiTask } from "../app/model";
   import { store } from "../app/store.svelte";
@@ -82,7 +83,7 @@
     const n = titleEl?.value.length ?? 0;
     titleEl?.setSelectionRange(n, n);
   }
-  function startInline() {
+  function startInline(fromEffect = false) {
     if (inline || t.deleted) return;
     swipe = 0;
     revealed = null;
@@ -91,18 +92,24 @@
     notesDraft = t.notes ?? "";
     inline = true;
     editStarted = Date.now();
-    queueMicrotask(() => {
-      titleEl?.focus();
-      const n = titleEl?.value.length ?? 0;
-      titleEl?.setSelectionRange(n, n);
-      grow();
-    });
+    // iOS pokazuje klawiaturę tylko przy fokusie w tym samym stuknięciu: najpierw pole w DOM, potem fokus od razu.
+    if (fromEffect) queueMicrotask(focusTitle);
+    else {
+      flushSync();
+      focusTitle();
+    }
+  }
+  function focusTitle() {
+    titleEl?.focus();
+    const n = titleEl?.value.length ?? 0;
+    titleEl?.setSelectionRange(n, n);
+    grow();
   }
   // Enter na zaznaczonym zadaniu (App) prosi o edycję tego wiersza.
   $effect(() => {
     if (store.editing !== t.id) return;
     store.editing = null;
-    startInline();
+    startInline(true);
   });
   function grow() {
     for (const el of [titleEl, notesEl]) {
@@ -121,7 +128,7 @@
       return;
     }
     // Na dotyku fokus przechodzi przy puszczeniu palca, a kliknięcie przychodzi zaraz po nim – zamykamy po kliknięciu.
-    setTimeout(() => void closeInline(), 0);
+    setTimeout(() => !taskEl?.contains(document.activeElement) && void closeInline(), 0);
   }
   /** Zapisuje (albo porzuca) zmiany; zwraca id zadania po zapisie – zależy od tytułu. */
   async function closeInline(save = true): Promise<string> {
@@ -259,6 +266,8 @@
       <button class="act del" data-nodrag style:opacity={offset < 0 ? 1 : 0} onclick={() => { revealed = null; void store.askRemove(t.id); }}>Usuń</button>
     </div>
   {/if}
+  <!-- W edycji wiersz nie jest przyciskiem: nie bierze fokusu i nie ma obszaru stuknięcia (GEN-06), który leżałby nad polami. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
     class="task"
     class:row={!card}
@@ -268,8 +277,8 @@
     data-tid={t.id}
     data-sub={sub ? t.parent : undefined}
     data-dragged={dragged}
-    role="button"
-    tabindex="0"
+    role={inline ? "group" : "button"}
+    tabindex={inline ? undefined : 0}
     aria-label={inline ? undefined : label}
     style:transform={phone && !card && offset ? `translateX(${offset}px)` : undefined}
     style:transition={swiping ? "none" : undefined}

@@ -1,0 +1,48 @@
+name: iPhone (symulator)
+
+# Prawdziwe Safari na symulatorze iPhone'a: stuknięcia, klawiatura ekranowa, przesunięcia i przeciąganie palcem.
+on:
+  push:
+    branches: [main, iphone-symulator]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: BASE_PATH=/todo/ npm run build
+      - name: Symulator
+        run: |
+          xcrun simctl list devices available | grep iPhone | tail -20
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(k,x) for k,v in sorted(d.items()) for x in v if x['name'] in ('iPhone 16','iPhone 17')]; print(c[-1][1]['udid'])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b | tail -3
+      - name: Appium
+        run: |
+          npm install -g appium@2 --silent
+          appium driver install xcuitest@8
+          (appium --log-level error > appium.log 2>&1 &)
+          (node e2e/serve.mjs > serve.log 2>&1 &)
+          sleep 8
+      - name: Testy
+        run: SHOTS=1 node e2e-ios/run.mjs
+      - if: failure()
+        run: tail -40 appium.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-symulator
+          path: test-results/ios/*.png
+          retention-days: 7
