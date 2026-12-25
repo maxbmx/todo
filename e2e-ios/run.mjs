@@ -65,7 +65,7 @@ async function calibrate() {
 /** Środek (albo punkt dx, dy) widocznego elementu na ekranie. */
 async function point(sel, text, dx, dy) {
   const p = await js((sel, text, dx, dy) => {
-    const e = [...document.querySelectorAll(sel)].find((e) => !text || (e.value ?? e.textContent).includes(text));
+    const e = [...document.querySelectorAll(sel)].find((e) => !text || (e.value || e.textContent).includes(text));
     if (!e) return null;
     const r = e.getBoundingClientRect();
     return [r.x + (dx ?? r.width / 2), r.y + (dy ?? r.height / 2) - visualViewport.offsetTop];
