@@ -53,3 +53,7 @@ Rejestr: [regressions.md](./regressions.md).
 ## Specyfikacja też może być błędna
 
 Test zgodny ze specyfikacją nie dowodzi, że funkcja jest użyteczna. Przy każdej funkcji przeciągania sprawdzamy macierz „co × dokąd” (zadanie, podzadanie, zadanie z podzadaniami, grupa × inne miejsce, sekcja, inne zadanie, inna lista, kosz). Każde pole, które nic nie robi, jest ograniczeniem: trzeba je wprost pokazać właścicielowi produktu przed wdrożeniem.
+
+## Symulator iPhone’a
+
+`e2e-ios/run.mjs` steruje prawdziwym Safari na symulatorze iPhone’a (Appium): stuknięcia, przesunięcia, przeciąganie i klawiatura ekranowa. Uruchamia go workflow „iPhone (symulator)” na macOS przy każdej zmianie na `main`; zrzuty są w artefaktach. Playwright z profilem iPhone’a nie ma klawiatury ekranowej, więc nie widzi, że zniknęła albo zasłania pole. Każda zmiana pól, dotyku i przewijania na telefonie musi przejść ten przebieg. Lokalnie na Macu: uruchomiony symulator, `appium`, `node e2e/serve.mjs` i `UDID=… node e2e-ios/run.mjs "nazwa scenariusza"`.

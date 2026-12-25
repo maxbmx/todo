@@ -626,6 +626,8 @@ class Store {
     // iOS pokazuje klawiaturę tylko przy fokusie w tym samym stuknięciu: najpierw wiersz w DOM, potem fokus od razu.
     flushSync();
     const el = document.querySelector<HTMLInputElement>("[data-inline-input]");
+    // Na dotyku przewija system: tylko on wie, ile zasłoni klawiatura (inaczej pole na dole listy było pod nią).
+    if (matchMedia("(pointer: coarse)").matches) return void el?.focus();
     el?.focus({ preventScroll: true });
     requestAnimationFrame(() => el?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
   }

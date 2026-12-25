@@ -70,4 +70,8 @@ export function doneSound(): void {
 }
 
 // Każde stuknięcie / kliknięcie może odblokować dźwięk (wymóg przeglądarek).
-if (typeof window !== "undefined") window.addEventListener("pointerdown", unlockSound, { capture: true, passive: true });
+// Na dotyku dopiero przy kliknięciu: uruchomienie dźwięku w trakcie dotknięcia potrafi je opóźnić tak, że iOS nie wyśle kliknięcia.
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", (e) => e.pointerType !== "touch" && unlockSound(), { capture: true, passive: true });
+  window.addEventListener("click", unlockSound, { capture: true, passive: true });
+}

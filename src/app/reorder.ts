@@ -1,4 +1,4 @@
-import { dropSound, liftSound, unlockSound } from "./sound";
+import { dropSound, liftSound } from "./sound";
 import { haptic } from "../platform/haptics";
 import { motion } from "./motion";
 import { reo } from "./reo.svelte";
@@ -90,7 +90,6 @@ export const wasDragged = () => justDragged;
 
 export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   if (e.button) return;
-  unlockSound();
   const X = o.axis === "x";
   const r = o.el.getBoundingClientRect();
   const head = o.kind === "sections";

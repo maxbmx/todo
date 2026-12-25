@@ -1,7 +1,7 @@
 import { tick } from "svelte";
 import { haptic } from "../platform/haptics";
 import { motion } from "./motion";
-import { dropSound, liftSound, unlockSound } from "./sound";
+import { dropSound, liftSound } from "./sound";
 import { store, type DropTarget } from "./store.svelte";
 
 /**
@@ -53,7 +53,6 @@ class Dnd {
   /** hold: start dopiero po przytrzymaniu także myszą (wiersz na telefonie, gdzie ruch w bok to przesunięcie). */
   down(id: string, e: PointerEvent, hold = false): void {
     if (e.button) return;
-    unlockSound();
     const el = e.target as HTMLElement;
     if (el.closest("input, textarea, .check, [data-nodrag]")) return;
     const card = e.currentTarget as HTMLElement;
