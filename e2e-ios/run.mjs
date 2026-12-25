@@ -50,7 +50,7 @@ async function native(f) {
 const pointer = (actions) => native(() => call("POST", `${S}/actions`, { actions: [{ type: "pointer", id: "f", parameters: { pointerType: "touch" }, actions }] }));
 const at = (x, y, duration = 0) => ({ type: "pointerMove", duration, x: Math.round(x), y: Math.round(y) });
 const rawTap = (x, y) => pointer([at(x, y), { type: "pointerDown", button: 0 }, { type: "pause", duration: 60 }, { type: "pointerUp", button: 0 }]);
-const keyboard = () => native(() => call("GET", `${S}/appium/device/is_keyboard_shown`));
+const keyboard = () => native(() => call("POST", `${S}/execute/sync`, { script: "mobile: isKeyboardShown", args: [] }));
 
 /** Przesunięcie strony względem ekranu – mierzone prawdziwym stuknięciem, bo zależy od pasków Safari. */
 let off = { x: 0, y: 0 };
@@ -137,8 +137,18 @@ async function test(name, view, f) {
   await shot(name).catch(() => {});
 }
 
-await wait(4000);
-await calibrate();
+for (let i = 1; ; i++) {
+  await wait(4000);
+  try {
+    await js(() => { if (!document.querySelector(".app")) throw new Error("strona się nie wczytała"); });
+    await calibrate();
+    break;
+  } catch (e) {
+    console.log(`start, próba ${i}:`, e.message);
+    await shot(`start-${i}`).catch((x) => console.log(x.message));
+    if (i === 6) process.exit(1);
+  }
+}
 
 await test("edycja zadania: klawiatura zostaje po stuknięciu w tytuł i notatki", "Inbox", async () => {
   await tap(".task .title", "Porządek", 40);

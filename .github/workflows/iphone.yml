@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: BASE_PATH=/todo/ npm run build
@@ -35,10 +35,10 @@ jobs:
           xcrun simctl list devices booted
       - name: Appium
         run: |
-          npm install -g appium@2 --silent
-          appium driver install xcuitest@8
-          appium driver run xcuitest download-wda-sim --outdir="$PWD/wda" || appium driver run xcuitest download-wda-sim -- --outdir="$PWD/wda" || true
-          WDA=$(find "$PWD/wda" -maxdepth 2 -name "*.app" 2>/dev/null | head -1)
+          npm install -g appium@4 --silent
+          appium driver install xcuitest@13
+          appium driver run xcuitest download-wda -- --kind=sim --platform=iOS --outdir="$PWD/wda" || true
+          WDA=$(find "$PWD/wda" -maxdepth 3 -name "*.app" 2>/dev/null | head -1)
           echo "WDA=$WDA" | tee -a "$GITHUB_ENV"
           (appium --log-level error > appium.log 2>&1 &)
           (node e2e/serve.mjs > serve.log 2>&1 &)
