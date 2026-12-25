@@ -35,5 +35,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Nowe podzadanie brało wcięcie z „zadania” w bloku kodu (znalezione w testach) | TASK-14 | `tests/nesting.test.ts` |
 | 2026-12-25 | Upuszczenie zadania na zadanie z podzadaniami nic nie robiło (podzadanie wymagało ruchu w prawo, a miejsce liczyło się od połowy całego bloku), a wiersze uciekały spod kursora | DND-11 | `e2e/nesting.spec.ts` „DND-11 regresja: nagranie…”, „…lista stoi w miejscu” |
 | 2026-12-25 | Licznik kolumny i listy pomijał podzadania („2” przy trzech zadaniach) | TASK-17 | `e2e/subtasks.spec.ts` „TASK-17 regresja: …” |
+| 2026-12-25 | iPhone: stuknięcie w tytuł albo notatki w trakcie edycji zabierało fokus i klawiaturę – nad polami leżał niewidoczny obszar stuknięcia wiersza (GEN-06) | TASK-05 | `e2e/tasks.spec.ts` „TASK-05 iPhone: regresja: stuknięcie palcem…”, symulator `e2e-ios/run.mjs` |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.
