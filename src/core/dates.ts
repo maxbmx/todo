@@ -1,0 +1,30 @@
+/** Daty jako napisy RRRR-MM-DD w lokalnej strefie czasowej. */
+export type IsoDate = string;
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function isIsoDate(value: string): value is IsoDate {
+  if (!ISO_DATE.test(value)) return false;
+  return toIso(fromIso(value)) === value;
+}
+
+function toIso(date: Date): IsoDate {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function fromIso(value: IsoDate): Date {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+}
+
+export function today(now: Date = new Date()): IsoDate {
+  return toIso(now);
+}
+
+export function diffDays(from: IsoDate, to: IsoDate): number {
+  const ms = fromIso(to).getTime() - fromIso(from).getTime();
+  return Math.round(ms / 86_400_000);
+}

@@ -1,0 +1,80 @@
+<script lang="ts">
+  import { untrack } from "svelte";
+  import { dnd } from "../app/dnd.svelte";
+  import { reo } from "../app/reo.svelte";
+  import { reorderDown } from "../app/reorder";
+  import type { Group } from "../app/groups";
+  import { store } from "../app/store.svelte";
+  import InlineAdd from "./InlineAdd.svelte";
+  import SectionMenu from "./SectionMenu.svelte";
+  import TaskRow from "./TaskRow.svelte";
+
+  /** Widok listy: grupy (sekcje, dni, Zaległe) z zadaniami. */
+  let { groups, phone = false }: { groups: Group[]; phone?: boolean } = $props();
+  // Nazwa listy pod tytułem tylko w wynikach wyszukiwania; w koszu nie (lista mogła już nie istnieć w plikach).
+  const showList = $derived(store.view === "search");
+  const path = $derived(store.currentPath);
+  /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
+  function secDown(e: PointerEvent, g: Group) {
+    if (g.kind !== "section" || !g.section || !path || (e.target as HTMLElement).closest("button")) return;
+    if (e.target === document.activeElement) return; // pole z fokusem: ruch myszą zaznacza tekst nazwy
+    const el = (e.currentTarget as HTMLElement).closest<HTMLElement>("section");
+    if (!el) return;
+    const p = path;
+    const sec = g.section;
+    reorderDown(e, {
+      kind: "sections", key: sec, axis: "y", el, selector: "main > [data-sec]", attr: "data-sec",
+      hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
+      keys: () => store.sectionsOf(p).filter(Boolean),
+      ownList: p,
+      dropOnList: (list) => void store.moveSection(p, sec, list),
+      commit: (order) => void store.reorderSections(p, order),
+    });
+  }
+
+  async function rename(g: Group, value: string) {
+    if (path && g.section && value.trim() && value.trim() !== g.section) await store.renameSection(path, g.section, value);
+  }
+  /** Nowa sekcja: zaznacza nazwę, żeby od razu wpisać własną. */
+  const fresh = (name: string) => (el: HTMLInputElement) => untrack(() => {
+    const n = store.newSection;
+    if (n && n.name === name && n.path === path) {
+      store.newSection = null;
+      queueMicrotask(() => {
+        el.focus();
+        el.select();
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    }
+  });
+</script>
+
+{#each groups as g (g.key)}
+  <section class={["group", { dragged: !!g.section && reo.isDragged("sections", g.section) }]} data-drop={g.key} data-sec={g.kind === "section" ? g.section : undefined}>
+    {#if g.kind === "section"}
+      <h2 class="hdr sec" data-flip={g.key} onpointerdown={(e) => secDown(e, g)}>
+        <input {@attach fresh(g.section ?? "")} class="edit grow" aria-label="Nazwa sekcji" autocomplete="off" value={g.title} title="Kliknij, aby zmienić nazwę, przeciągnij, aby przenieść"
+          onblur={(e) => rename(g, (e.target as HTMLInputElement).value)}
+          onkeydown={(e) => { const el = e.target as HTMLInputElement; if (e.key === "Enter") el.blur(); if (e.key === "Escape") { el.value = g.title; el.blur(); } }} />
+        {#if path && g.section}<SectionMenu {path} section={g.section} />{/if}
+      </h2>
+    {/if}
+    {#each g.items as t (t.id)}
+      <TaskRow {t} {phone} {showList} />
+    {/each}
+    {#if store.inline === g.key}<div data-flip="inline"><InlineAdd {phone} /></div>{/if}
+  </section>
+{/each}
+
+<style>
+  .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: var(--radius-m); transition: box-shadow var(--dur-anim); }
+  /* GEN-12: treść najwyżej --list-w; sekcja wystaje po 8 px z każdej strony (ramka celu). */
+  .group { max-width: calc(var(--list-w) + 16px); }
+  /* S-07: przeciągana sekcja zostaje przygaszona na swoim miejscu. */
+  .group.dragged { opacity: 0.4; }
+  h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--text); }
+  .hdr.sec { cursor: grab; }
+  .grow { flex: 1; min-width: 0; }
+  .sec input { font-weight: 600; }
+  :global(.phone) .group { margin: 0; padding: 0; }
+</style>

@@ -1,0 +1,258 @@
+/* Todo – system wyglądu wg Apple HIG. Te same przyciski i kształty na Macu, Windows i iPhonie. */
+:root {
+  --text: #1d1d1f;
+  --text-2: #3a3a3c;
+  --muted: #6e6e73;
+  --faint: #8e8e93;
+  --sep: #e5e5ea;
+  --fill: rgba(120, 120, 128, 0.12);
+  --fill-2: rgba(120, 120, 128, 0.22);
+  --bg: #ffffff;
+  --bg-2: #f2f2f6;
+  --side: #f2f2f6;
+  --blue: #007aff;
+  --red: #d70015;
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 14px;
+  --radius-full: 999px;
+  --hit: 44px;
+  /* Wymiary układu */
+  --side-w: 240px;
+  --list-w: 720px;
+  --col-w: 272px;
+  --col-w-phone: 290px;
+  /* Warstwy: od dołu do góry, bez liczb w komponentach */
+  --z-raised: 1;
+  --z-bar: 10;
+  --z-menu: 20;
+  --z-dialog: 50;
+  --z-toast: 60;
+  --z-drag: 100;
+  --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.18);
+  --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.3);
+  /* Tokeny stanów zadania (specyfikacja „Stany zadania”): stany używają tylko tych nazw. */
+  --accent: #007aff;
+  --success: #34c759;
+  --danger: #ff3b30;
+  --warning: #ff9500;
+  --text-muted: #8e8e93;
+  --circle: #c7c7cc;
+  --bg-hover: rgba(120, 120, 128, 0.08);
+  --bg-selected: rgba(0, 122, 255, 0.12);
+  --card: #ffffff;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-edit: 0 2px 12px rgba(0, 0, 0, 0.16);
+  --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.24);
+  --stroke: 1px;
+  --stroke-target: 2px;
+  --drag-opacity: 0.8;
+  --dur-anim: 200ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Powierzchnie wyskakujące (menu, okna) */
+  --pop: #ffffff;
+  --bar: rgba(255, 255, 255, 0.94);
+  --side-line: #d8d8de;
+  --toast: rgba(29, 29, 31, 0.92);
+  --on-accent: #ffffff;
+  --toast-action: #ffd60a;
+  --bg-active: rgba(120, 120, 128, 0.18);
+  --bg-edit: #ffffff;
+  --text-edit: #000000;
+  --scrim: rgba(0, 0, 0, 0.25);
+  color-scheme: light;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ciemny motyw: te same nazwy, inne wartości. „Jak system” = media query; Jasny/Ciemny w Ustawieniach = data-theme. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --text: #f5f5f7;
+    --text-2: #d1d1d6;
+    --muted: #98989d;
+    --faint: #8e8e93;
+    --sep: #38383a;
+    --fill: rgba(120, 120, 128, 0.24);
+    --fill-2: rgba(120, 120, 128, 0.36);
+    --bg: #1c1c1e;
+    --bg-2: #000000;
+    --side: #242426;
+    --blue: #0a84ff;
+    --red: #ff453a;
+    --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.6);
+    --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.7);
+    --accent: #0a84ff;
+    --success: #30d158;
+    --danger: #ff453a;
+    --warning: #ff9f0a;
+    --text-muted: #98989d;
+    --circle: #48484a;
+    --bg-hover: rgba(120, 120, 128, 0.16);
+    --bg-selected: rgba(10, 132, 255, 0.24);
+    --card: #2c2c2e;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --shadow-edit: 0 2px 12px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.6);
+    --pop: #2c2c2e;
+    --bar: rgba(28, 28, 30, 0.94);
+    --side-line: #38383a;
+    --toast: rgba(72, 72, 74, 0.96);
+    --bg-active: rgba(120, 120, 128, 0.28);
+    --bg-edit: #000000;
+    --text-edit: #ffffff;
+    --scrim: rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --text: #f5f5f7;
+  --text-2: #d1d1d6;
+  --muted: #98989d;
+  --faint: #8e8e93;
+  --sep: #38383a;
+  --fill: rgba(120, 120, 128, 0.24);
+  --fill-2: rgba(120, 120, 128, 0.36);
+  --bg: #1c1c1e;
+  --bg-2: #000000;
+  --side: #242426;
+  --blue: #0a84ff;
+  --red: #ff453a;
+  --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.6);
+  --shadow-dlg: 0 20px 60px rgba(0, 0, 0, 0.7);
+  --accent: #0a84ff;
+  --success: #30d158;
+  --danger: #ff453a;
+  --warning: #ff9f0a;
+  --text-muted: #98989d;
+  --circle: #48484a;
+  --bg-hover: rgba(120, 120, 128, 0.16);
+  --bg-selected: rgba(10, 132, 255, 0.24);
+  --card: #2c2c2e;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-edit: 0 2px 12px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 12px 32px rgba(0, 0, 0, 0.6);
+  --pop: #2c2c2e;
+  --bar: rgba(28, 28, 30, 0.94);
+  --side-line: #38383a;
+  --toast: rgba(72, 72, 74, 0.96);
+  --bg-active: rgba(120, 120, 128, 0.28);
+  --bg-edit: #000000;
+  --text-edit: #ffffff;
+  --scrim: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-anim: 0ms; } }
+
+* { box-sizing: border-box; }
+html, body, #app { margin: 0; height: 100%; }
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { background: var(--bg); font-size: 14px; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; -webkit-tap-highlight-color: transparent; }
+input, textarea { font: inherit; color: inherit; border: 0; outline: 0; background: none; padding: 0; resize: none; min-width: 0; }
+input::placeholder, textarea::placeholder { color: var(--text-muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-s); }
+svg { flex: none; }
+/* Kursory jak w macOS: strzałka na przyciskach, I-belka w polach, dłoń przy przeciąganiu, rączka tylko na linkach. */
+a[href] { cursor: pointer; }
+input:not([type]), input[type="text"], input[type="search"], textarea { cursor: text; }
+input:disabled, textarea:disabled, button:disabled { cursor: default; }
+:root.grabbing, :root.grabbing * { cursor: grabbing !important; }
+
+/* Przyciski – jeden styl wszędzie */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 28px; padding: 0 10px; border-radius: var(--radius-m); background: var(--fill); color: var(--text); font-weight: 500; white-space: nowrap; transition: background var(--dur-anim); }
+@media (hover: hover) { .btn:hover { background: var(--fill-2); } }
+.btn:active { background: var(--fill-2); }
+.btn.primary { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+@media (hover: hover) { .btn.primary:hover { filter: brightness(0.94); } }
+.btn.primary:disabled { opacity: 0.4; cursor: default; }
+.btn.link { color: var(--blue); }
+.btn.danger { color: var(--red); }
+.btn.dashed { background: transparent; border: 1px dashed var(--circle); color: var(--muted); }
+@media (hover: hover) { .btn.dashed:hover { background: var(--fill); } }
+.ibtn { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-m); background: var(--fill); color: var(--text-2); transition: background var(--dur-anim); }
+@media (hover: hover) { .ibtn:hover { background: var(--fill-2); } }
+.ibtn.plain { background: transparent; }
+@media (hover: hover) { .ibtn.plain:hover { background: var(--fill); } }
+.seg { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-m); background: var(--fill); }
+.seg > button { flex: 1; min-height: 28px; padding: 0 10px; border-radius: var(--radius-s); font-weight: 500; white-space: nowrap; color: var(--text); }
+.seg > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); } /* jeden wygląd przełącznika (jak w macOS/iOS) */
+.seg.icons > button { flex: none; width: 34px; display: grid; place-items: center; color: var(--muted); }
+.seg.icons > button.on { background: var(--card); color: var(--text); box-shadow: var(--shadow-card); }
+
+/* Kółko zadania */
+.check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); display: grid; place-items: center; transition: background var(--dur-anim), border-color var(--dur-anim); }
+.check.done { background: var(--success); border-color: var(--success); }
+/* iPhone: większe kółko (24 px), jak w iOS */
+.phone .check { width: 24px; height: 24px; }
+
+/* Pola edycji w miejscu */
+/* Jeden wygląd edycji w miejscu wszędzie (zadanie, lista, sekcja, kolumna): sam kursor, bez ramki i tła – tekst nie skacze. */
+.edit { border-radius: 0; padding: 0; margin: 0; background: none; box-shadow: none; }
+
+.badge { flex: none; display: inline-grid; place-items: center; border-radius: 50%; line-height: 1; }
+.muted { color: var(--muted); }
+.caps { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+.ellipsis { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.menu hr { border: 0; height: 0.5px; background: var(--sep); margin: 4px 0; width: 100%; flex: none; }
+.overlay { position: fixed; inset: 0; z-index: var(--z-dialog); background: var(--scrim); display: grid; place-items: center; animation: fade var(--dur-anim) var(--ease); }
+.dialog { background: var(--pop); border-radius: var(--radius-l); box-shadow: var(--shadow-dlg); animation: pop var(--dur-anim) var(--ease); max-height: calc(100dvh - 40px); overflow: auto; }
+.card { background: var(--card); border-radius: var(--radius-m); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); width: max-content; max-width: min(560px, calc(100vw - 32px)); overflow-wrap: anywhere; animation: fade var(--dur-anim) var(--ease); }
+.toast button { flex: none; color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
+/* GEN-14: gasnąca kopia usuniętego zadania nie zajmuje miejsca w układzie. */
+[data-leaving] { position: absolute; height: 0; overflow: visible; box-shadow: none; }
+/* S-02 najechanie i S-03 zaznaczenie: to samo tło w wierszu i na karcie. */
+.row { transition: background var(--dur-anim); }
+@media (hover: hover) { .row:hover { background: var(--bg-hover); } }
+.row.sel, .row.sel:hover { background: var(--bg-selected); }
+/* S-07: obrót uniesionej karty narasta płynnie. */
+@keyframes tilt { from { transform: rotate(0deg); } to { transform: rotate(2.5deg); } }
+@keyframes untilt { from { transform: rotate(2.5deg); opacity: var(--drag-opacity); } to { transform: rotate(0deg); opacity: 0; } }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.97); } }
+@keyframes up { from { transform: translateY(40px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Telefon (iOS): elementy okien nie mogą się ściskać – Safari przycina wtedy grupy */
+.dialog > * { flex-shrink: 0; }
+/* Pasek okna na telefonie: przycisk – tytuł – przycisk, jak w iOS */
+.sheetbar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; min-height: 52px; }
+.sheetbar > :first-child { justify-self: start; }
+.sheetbar > :last-child { justify-self: end; }
+.sheetbar strong { font-size: 17px; font-weight: 600; }
+.sheetbar .btn { min-height: 44px; padding: 0 18px; border-radius: var(--radius-full); font-size: 17px; }
+.sheetbar .btn.link { background: var(--fill); font-weight: 600; }
+
+/* Pola edycji w miejscu: bez obwódki fokusu na każdej platformie – widać kursor, tekst się nie przesuwa. */
+.edit:focus-visible, .edit-input:focus-visible, .col-input:focus-visible, .rename:focus-visible, .notes-input:focus-visible, [data-inline-input]:focus-visible, input[aria-label="Nazwa nowej listy"]:focus-visible, [data-search-input]:focus-visible, .psearch input:focus-visible { outline: none; }
+
+/* Dotyk (iPhone): bez obwódek fokusu na polach tekstowych – jak w iOS */
+@media (pointer: coarse) {
+  input:focus-visible, textarea:focus-visible { outline: none; }
+}
+
+/* iOS powiększa stronę przy polu z czcionką < 16 px – na dotyku pola mają co najmniej 16 px. */
+@media (pointer: coarse) {
+  input, textarea, select { font-size: max(16px, 1em); }
+  /* Dotyk: przycisk przygasa pod palcem jak w iOS (zamiast efektu najechania, którego tu nie ma). */
+  button:not(:disabled):active { opacity: 0.55; transition: opacity 0s; }
+  button { transition: opacity var(--dur-anim); touch-action: manipulation; }
+  .seg > button { min-height: 32px; }
+  /* przytrzymanie przycisku nie zaznacza jego tekstu ani nie otwiera menu systemowego */
+  button, .phonebar, .foot { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+}
+
+/* GEN-06: na dotyku każdy przycisk ma obszar stuknięcia co najmniej --hit × --hit (44 px).
+   Mniejszy przycisk dostaje niewidoczny margines (::before); wygląd się nie zmienia. */
+@media (pointer: coarse) {
+  :where(button, [role="button"]) { position: relative; }
+  :where(button, [role="button"])::before { content: ""; position: absolute; inset: min(0px, calc((100% - var(--hit)) / 2)); }
+  /* kółko zadania: jego obszar wygrywa z sąsiednim tytułem */
+  .check { z-index: var(--z-raised); }
+  /* wiersz na iPhonie przycina z lewej (przesunięcie), więc obszar kółka rośnie w prawo */
+  .phone .task .check::before { left: 0; right: calc(var(--hit) * -1 + 100%); }
+}
