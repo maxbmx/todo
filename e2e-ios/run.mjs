@@ -123,8 +123,12 @@ async function test(name, view, f, seed) {
   console.log(`\n${name}`);
   const before = failed;
   try {
-    await js((u) => { location.href = u + "&t=" + Date.now(); }, PAGE);
-    await wait(2500);
+    await js((u) => { window.__old = true; location.href = u + "&t=" + Date.now(); }, PAGE);
+    for (let i = 0; i < 40; i++) {
+      await wait(500);
+      if (await js(() => !window.__old && document.readyState === "complete" && !!document.querySelector(".app")).catch(() => false)) break;
+    }
+    await wait(1200);
     await js(() => {
       window.__errors = [];
       addEventListener("error", (e) => window.__errors.push(e.message));
@@ -141,7 +145,7 @@ async function test(name, view, f, seed) {
       for (let i = 1; i <= 3; i++) {
         await tap(view === "Inbox" ? ".home .row" : ".home [data-lrow] .nav", view);
         if (await until(() => !document.querySelector(".home"))) break;
-        console.log(`   ! stuknięcie w „${view}” nie otworzyło listy (próba ${i})`, (await js(() => window.__touch)).join(" | "));
+        console.log(`   ! stuknięcie w „${view}” nie otworzyło listy (próba ${i})`, ((await js(() => window.__touch)) ?? []).join(" | "));
       }
     } else if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
     await f();
@@ -150,7 +154,7 @@ async function test(name, view, f, seed) {
     failed++;
     console.log("   ✘", String(e.message ?? e).slice(0, 500));
   }
-  if (failed > before) console.log("   dotyk:", (await js(() => window.__touch?.slice(-25)).catch(() => [])).join(" | "));
+  if (failed > before) console.log("   dotyk:", ((await js(() => window.__touch?.slice(-25)).catch(() => null)) ?? []).join(" | "));
   await shot(name).catch(() => {});
 }
 
@@ -166,6 +170,10 @@ for (let i = 1; ; i++) {
     if (i === 6) process.exit(1);
   }
 }
+
+// Rozgrzewka: zaraz po zimnym starcie symulator potrafi wysłać początek dotyku bez kliknięcia.
+await test("rozgrzewka (bez oceny)", "Inbox", async () => { await tap(".task .title", null, 40); await tap(".notes-input", null, 40).catch(() => {}); });
+failed = 0;
 
 await test("edycja zadania: klawiatura zostaje po stuknięciu w tytuł i notatki", "Inbox", async () => {
   await tap(".task .title", "Porządek", 40);
@@ -187,7 +195,7 @@ await test("edycja zadania: klawiatura zostaje po stuknięciu w tytuł i notatki
   eq("zapisany tytuł", /porządek.*ab/.test(md), true);
   eq("zapisane notatki", /\n\s+.*cd/.test(md), true);
 });
-await test("edycja zadania drugi raz od startu", "Inbox", async () => {
+await test("edycja zadania: samo stuknięcie", "Inbox", async () => {
   await tap(".task .title", "Porządek", 40);
   eq("klawiatura", await keyboard(), true);
   eq("fokus", await active(), "Tytuł zadania");
