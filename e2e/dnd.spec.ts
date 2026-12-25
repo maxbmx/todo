@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/005-drag-and-drop/spec.md (005 – przeciąganie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -75,6 +75,60 @@ test("DND-02 SEC-05 regresja: przeciąganie sekcji nie rusza zadań bez sekcji (
   await expect(first()).toHaveText("Strategia na 2027");
   await expect(page.locator(".group h2 input").first()).toHaveValue("W toku");
   await page.reload();
+});
+
+/** Przodkowie, którzy przycinają uniesiony element (position: fixed wychodzi poza zwykłe pojemniki). */
+const clippers = (page: Page, sel: string) =>
+  page.locator(sel).evaluate((el) => {
+    const out: string[] = [];
+    for (let e: Element | null = el; e && e !== document.documentElement; e = e.parentElement) {
+      if (getComputedStyle(e).position === "fixed") return out;
+      const p = e.parentElement;
+      if (p && p !== document.body && getComputedStyle(p).overflow !== "visible") out.push(p.className);
+    }
+    return out;
+  });
+
+for (const view of ["tablica", "lista"] as const) {
+  test("DND-09 DND-08 regresja: uniesionej sekcji nic nie przycina, Esc przywraca (" + view + ")", async ({ page }) => {
+    await start(page);
+    await openList(page, /^Praca/);
+    if (view === "tablica") await board(page);
+    const sel = view === "tablica" ? ".col" : ".group";
+    const before = await sections(page);
+    const saved = await file(page, "praca.md");
+    if (view === "tablica") await page.locator(".col[data-sec='Sprzedaż']").evaluate((e) => e.scrollIntoView({ inline: "start" }));
+    await page.waitForTimeout(400);
+    const a = (await page.locator(`${sel}[data-sec='Sprzedaż'] h2`).boundingBox())!;
+    const size = (await page.locator(`${sel}[data-sec='Sprzedaż']`).boundingBox())!;
+    const to = view === "tablica" ? { x: a.x + 180, y: a.y + 10 } : { x: a.x + 60, y: a.y + 160 };
+    await lift(page, { x: a.x + (view === "tablica" ? 60 : 150), y: a.y + 10 }, to);
+    await expect(page.locator(`${sel}.lifted`)).toHaveCount(1);
+    expect(await clippers(page, `${sel}.lifted`)).toEqual([]);
+    expect(await page.locator(`${sel}.lifted`).evaluate((e) => (e as HTMLElement).offsetWidth)).toBeCloseTo(size.width, 0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(`${sel}.lifted`)).toHaveCount(0);
+    await page.mouse.up();
+    await page.waitForTimeout(300);
+    expect(await sections(page)).toEqual(before);
+    expect(await file(page, "praca.md")).toBe(saved);
+  });
+}
+
+test("DND-08 regresja: Esc w trakcie przeciągania listy przywraca kolejność i nie otwiera listy", async ({ page }) => {
+  test.skip(isPhone(page), "klawiatura");
+  await start(page);
+  await openList(page, /^Inbox/);
+  const names = () => page.locator("[data-lrow] .grow").allInnerTexts();
+  const before = await names();
+  const a = (await page.locator("[data-lrow]").nth(0).boundingBox())!;
+  await lift(page, { x: a.x + 80, y: a.y + 14 }, { x: a.x + 80, y: a.y + 90 });
+  await page.keyboard.press("Escape");
+  await expect.poll(names).toEqual(before);
+  await page.mouse.up();
+  await page.waitForTimeout(200);
+  expect(await names()).toEqual(before);
+  await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
 });
 
 test.describe("iPhone", () => {

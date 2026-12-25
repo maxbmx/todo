@@ -19,4 +19,5 @@ Wszędzie tak samo:
 - **DND-05** Na dotyku (iOS Safari) `pointercancel` po przytrzymaniu nie przerywa przeciągania zadań, sekcji ani list; prowadzi je dotyk, kończy podniesienie palca. Przytrzymanie nie otwiera menu systemowego.
 - **DND-06** Cichy dźwięk „oderwania” przy podniesieniu i „odłożenia” przy upuszczeniu (zadanie, sekcja, lista).
 - **DND-07** Po upuszczeniu element płynnie wjeżdża na nowe miejsce, przesunięci sąsiedzi dojeżdżają w `dur-anim`; obrót cofa się.
-- **DND-08** Esc w trakcie przeciągania przywraca stan sprzed przeciągnięcia.
+- **DND-08** Esc w trakcie przeciągania zadania, sekcji albo listy przywraca stan sprzed przeciągnięcia, nic nie zapisuje i nie zamyka niczego innego; puszczenie przycisku po Esc nie jest kliknięciem.
+- **DND-09** Uniesiony element (zadanie, sekcja) leży w warstwie nad aplikacją: żaden przewijany pojemnik nie przycina jego rogów, obrotu ani cienia. W układzie trzyma jego miejsce puste pole tego samego rozmiaru.

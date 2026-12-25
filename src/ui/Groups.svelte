@@ -34,15 +34,17 @@
   /** Sekcję przenosi się za nagłówek (kliknięcie w nazwę dalej ją edytuje). */
   function secDown(e: PointerEvent, g: Group) {
     if (g.kind !== "section" || !g.section || !path || (e.target as HTMLElement).closest("button")) return;
+    if (e.target === document.activeElement) return; // pole z fokusem: ruch myszą zaznacza tekst nazwy
     const el = (e.currentTarget as HTMLElement).closest<HTMLElement>("section");
     if (!el) return;
     const p = path;
     const sec = g.section;
     reorderDown(e, {
-      key: sec, axis: "y", el, selector: "section[data-sec]", attr: "data-sec",
+      key: sec, axis: "y", el, selector: "main > [data-sec]", attr: "data-sec",
       hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
-      onLift: () => reo.set("sections", sec, store.sectionsOf(p).filter(Boolean), 0),
+      fixed: true,
+      onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "y"),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
       commit: (order) => void store.reorderSections(p, order),
     });
@@ -68,8 +70,9 @@
 
 {#each shown as g (g.key)}
   {@const lifted = g.kind === "section" && reo.isDragged("sections", g.section ?? "")}
-  <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" ? g.section : undefined}
-    style:transform={lifted ? `translateY(${reo.offset}px)` : undefined}>
+  {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
+  <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" && !lifted ? g.section : undefined}
+    style={lifted ? reo.style("y") : undefined}>
     {#if g.kind === "header"}
       <h2 class="hdr" class:danger={g.danger}>{g.title}</h2>
     {:else if g.kind === "section"}
@@ -101,7 +104,11 @@
   /* Ramka celu jako warstwa nad wierszami (wiersze mają własne tło i warstwę, które zasłaniały obwódkę). */
   :global(.phone) .group.over::after { inset: 0 -8px; }
   .group.over::after { content: ""; position: absolute; inset: 0; border: var(--stroke-target) solid var(--accent); border-radius: inherit; pointer-events: none; z-index: 3; }
-  .group.lifted { z-index: 3; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
+  /* DND-09: uniesiona sekcja leży w warstwie nad aplikacją, a jej miejsce trzyma .hole (z marginesem nagłówka, który w sekcji wychodzi na zewnątrz). */
+  .hole { margin: 16px -8px 8px; }
+  :global(.phone) .hole { margin: 16px 0 0; }
+  .group.lifted h2 { margin-top: 0; }
+  .group.lifted { position: fixed; z-index: 100; margin: 0; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; box-shadow: inset 0 -0.5px 0 var(--sep); font-size: 12px; line-height: 16px; font-weight: 600; color: var(--muted); }
   .hdr.sec { font-size: 15px; line-height: 20px; color: var(--text); cursor: grab; }
   .secmenu { right: 0; top: calc(100% + 4px); }

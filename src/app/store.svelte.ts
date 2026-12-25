@@ -44,7 +44,7 @@ export interface Settings {
 const DEFAULTS: Settings = { folder: "todo", recent: [], theme: "system" };
 /** Kolejność list w trybie pokazowym, gdy folder nie ma jeszcze index.md. */
 const DEFAULT_ORDER = ["dom.md", "praca.md", "hobby.md"];
-/** Wykonane zadanie zostaje na liście 10 s, potem powoli znika przez 4 s. */
+/** Wykonane zadanie zostaje na liście 4 s od ostatniego odhaczenia, potem znika w 200 ms. */
 export const DONE_SHOW_MS = 4_000; // token dur-done
 export const DONE_FADE_MS = 200; // token dur-anim
 const KEY_SETTINGS = "settings.v2";
@@ -103,6 +103,8 @@ class Store {
   private histRev = 0;
   /** Świeżo wykonane zadania: widoczne jeszcze przez chwilę ("show"), potem gasną ("fade"). */
   recentDone = $state<Record<string, "show" | "fade">>({});
+  /** Jedno odliczanie na zadanie – nowe odhaczenie zaczyna od nowa, otwarcie zadania je kasuje. */
+  private doneTimers = new Map<string, ReturnType<typeof setTimeout>>();
   /** Lista, której nazwę właśnie zmieniamy w pasku bocznym. */
   renaming = $state<string | null>(null);
   /** Pole nowej listy w pasku bocznym. */
@@ -235,6 +237,7 @@ class Store {
     this.known = {};
     this.history = [];
     this.redoStack = [];
+    for (const id of [...this.doneTimers.keys()]) this.forgetDone(id);
     this.selected = null;
     this.error = "";
     if (remember && vault.kind !== "demo") {
@@ -430,6 +433,7 @@ class Store {
   private afterHistory(): void {
     this.toast = null;
     this.confirm = null;
+    for (const id of [...this.doneTimers.keys()]) if (!this.task(id)?.done) this.forgetDone(id);
     if (this.selected && !this.allTasks.some((t) => t.id === this.selected)) this.selected = null;
     if (typeof this.view === "string" && this.view.endsWith(".md") && !(this.view in this.files)) this.view = "inbox";
   }
@@ -477,11 +481,10 @@ class Store {
     return items;
   }
 
+  /** Sekcje w kolejności nagłówków w pliku (SEC-06); "" = zadania bez sekcji, zawsze pierwsze. */
   sectionsOf(path: string): string[] {
-    const list = this.listOf(path);
-    const fromTasks = this.tasks.filter((t) => t.path === path).map((t) => t.section);
-    const all = [...new Set([...fromTasks, ...(list?.sections ?? [])])];
-    return all.includes("") ? ["", ...all.filter((s) => s)] : all;
+    const inFile = [...new Set(this.listOf(path)?.sections ?? [])];
+    return this.tasks.some((t) => t.path === path && !t.section) ? ["", ...inFile] : inFile;
   }
 
   go(view: ViewId): void {
@@ -606,20 +609,27 @@ class Store {
     if (willBeDone) {
       doneSound();
       this.flash("Wykonane");
-      const nid = this.tasks.find((x) => x.path === t.path && x.done && x.ref.task.text === t.ref.task.text)?.id;
-      if (!nid) return;
-      this.recentDone = { ...this.recentDone, [nid]: "show" };
-      setTimeout(() => {
-        if (this.recentDone[nid]) this.recentDone = { ...this.recentDone, [nid]: "fade" };
-      }, DONE_SHOW_MS);
-      setTimeout(() => {
-        const { [nid]: _, ...rest } = this.recentDone;
-        this.recentDone = rest;
-      }, DONE_SHOW_MS + DONE_FADE_MS);
-    } else if (t.id in this.recentDone) {
-      const { [t.id]: _, ...rest } = this.recentDone;
-      this.recentDone = rest;
-    }
+      this.keepDone(t.id); // id zależy od treści, nie od statusu, więc po odhaczeniu jest to samo
+    } else this.forgetDone(t.id);
+  }
+
+  /** Wykonane zostaje widoczne przez dur-done, potem gaśnie w dur-anim; każde wywołanie liczy od nowa. */
+  private keepDone(id: string): void {
+    this.forgetDone(id);
+    this.recentDone = { ...this.recentDone, [id]: "show" };
+    const fade = () => {
+      this.recentDone = { ...this.recentDone, [id]: "fade" };
+      this.doneTimers.set(id, setTimeout(() => this.forgetDone(id), DONE_FADE_MS));
+    };
+    this.doneTimers.set(id, setTimeout(fade, DONE_SHOW_MS));
+  }
+
+  private forgetDone(id: string): void {
+    clearTimeout(this.doneTimers.get(id));
+    this.doneTimers.delete(id);
+    if (!(id in this.recentDone)) return;
+    const { [id]: _, ...rest } = this.recentDone;
+    this.recentDone = rest;
   }
 
   /** Zmienia pola zadania. Zwraca nowe id (zmienia się przy zmianie tytułu). */
@@ -634,6 +644,10 @@ class Store {
     const saving = this.commit({ [t.path]: content }, typing ? { typingKey: `${t.path}|${t.ref.line}` } : {});
     const same = this.tasks.find((x) => x.path === t.path && x.ref.line === t.ref.line);
     if (this.selected === id) this.selected = same?.id ?? null;
+    if (same && same.id !== id && id in this.recentDone) {
+      this.forgetDone(id);
+      this.keepDone(same.id);
+    }
     await saving;
     return same?.id ?? null;
   }

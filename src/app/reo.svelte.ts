@@ -5,6 +5,8 @@ class Reo {
   order = $state<string[] | null>(null);
   offset = $state(0);
   lifted = $state(false);
+  /** Uniesiona sekcja leży w warstwie nad aplikacją (position: fixed) – tu jej miejsce i rozmiar; `offset` = położenie na osi ruchu. */
+  box = $state<{ left: number; top: number; width: number; height: number } | null>(null);
 
   set(kind: "lists" | "sections", key: string, order: string[] | null, offset: number): void {
     if (!order) return this.clear();
@@ -17,6 +19,18 @@ class Reo {
     this.kind = this.key = this.order = null;
     this.offset = 0;
     this.lifted = false;
+    this.box = null;
+  }
+  /** Podnosi sekcję: zapamiętuje jej miejsce, zanim zmieni się układ. */
+  lift(key: string, order: string[], el: HTMLElement, axis: "x" | "y"): void {
+    const r = el.getBoundingClientRect();
+    this.box = { left: r.left, top: r.top, width: r.width, height: r.height };
+    this.set("sections", key, order, axis === "x" ? r.left : r.top);
+  }
+  /** Styl uniesionej sekcji: poza przewijanymi pojemnikami, więc nic jej nie przycina (DND-09). */
+  style(axis: "x" | "y"): string | undefined {
+    const b = this.box;
+    return b ? `left:${axis === "x" ? this.offset : b.left}px;top:${axis === "y" ? this.offset : b.top}px;width:${b.width}px;height:${b.height}px` : undefined;
   }
   /** Elementy w kolejności z przeciągania (gdy trwa) albo zwykłej. */
   /**

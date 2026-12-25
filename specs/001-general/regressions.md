@@ -13,5 +13,11 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-24 | Menu nie zamykało się po stuknięciu obok | GEN-03 | `e2e/general.spec.ts` „GEN-03 iPhone: regresja: …” |
 | 2026-12-24 | iOS powiększał stronę przy polach < 16 px | GEN-06 | `e2e/general.spec.ts` „GEN-06 iPhone: regresja: …” |
 | 2026-12-24 | Pływający + nie stawiał kursora w polu nowego zadania (iOS) | TASK-02 | sprawdzane w Safari (CI) przez „TASK-02 iPhone: nowe zadanie w miejscu…” |
+| 2026-12-25 | Zadanie odhaczane i otwierane kilka razy znikało za wcześnie (stare odliczanie) | TASK-03 | `e2e/tasks.spec.ts` – trzy testy „TASK-03 regresja: …” |
+| 2026-12-25 | Sekcja zmieniała miejsce po dodaniu zadania; pustych sekcji (Inbox) nie dało się ustawić przed pełnymi | SEC-06, DND-02 | `e2e/sections.spec.ts` „SEC-06 … regresja: …” |
+| 2026-12-25 | Zmiana nazwy sekcji przy równoczesnym dopisaniu zadania z zewnątrz wyrzucała zadanie z sekcji | SEC-06, GEN-07 | `tests/merge.test.ts` „SEC-06 GEN-07 regresja: …” |
+| 2026-12-25 | Zaznaczanie tekstu myszą w nazwie sekcji podnosiło sekcję | SEC-02 | `e2e/sections.spec.ts` „SEC-02 regresja: …” |
+| 2026-12-25 | Tablica przycinała uniesioną sekcję (rogi i cień) | DND-09 | `e2e/dnd.spec.ts` „DND-09 DND-08 regresja: …” |
+| 2026-12-25 | Esc nie anulował przeciągania sekcji i list | DND-08 | `e2e/dnd.spec.ts` „DND-08 regresja: …” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

@@ -877,9 +877,9 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 ## 6. Postęp i znaleziska
 
 - [x] T01 Przygotowanie repozytorium
-- [ ] T02 Ponowne odhaczenie resetuje odliczanie
-- [ ] T03 Sekcje zostają w kolejności z pliku
-- [ ] T04 Uniesiona sekcja nie jest przycinana, Esc anuluje
+- [x] T02 Ponowne odhaczenie resetuje odliczanie
+- [x] T03 Sekcje zostają w kolejności z pliku
+- [x] T04 Uniesiona sekcja nie jest przycinana, Esc anuluje
 - [ ] T05 Spójny design system
 - [ ] T06 Menu sekcji bez pogrubienia
 - [ ] T07 Nazwy sekcji 18 px, bez kreski

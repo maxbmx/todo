@@ -13,7 +13,7 @@
 
 - **TASK-01** Zadanie ma tytuł (jedna linia), opis w Markdown (wcięte linie pod zadaniem) i status wykonane / niewykonane. Interfejs nie pokazuje dat, przypomnień, tagów, priorytetów ani list inteligentnych; te pola zostają w pliku bez zmian.
 - **TASK-02** Nowe zadanie dodaje się w miejscu (S-06): +, ⌘N (w przeglądarce też N), dwuklik / dwa stuknięcia w puste miejsce, „Dodaj zadanie” w sekcji i kolumnie, + na ekranie „Listy” (do Inboxu). Pusty wiersz i Esc nic nie zapisują.
-- **TASK-03** Odhaczenie: kółko, Spacja, akcja „Wykonane”. Przy ukrytych wykonanych zadanie zostaje `dur-done`, potem znika w `dur-anim`.
+- **TASK-03** Odhaczenie: kółko, Spacja, akcja „Wykonane”. Przy ukrytych wykonanych zadanie zostaje `dur-done` od ostatniego odhaczenia, potem znika w `dur-anim`. Otwarcie zadania (także ⌘Z) kasuje odliczanie.
 - **TASK-04** Zadanie ma stany S-01–S-11 według [states.md](../001-general/design/states.md), tak samo w wierszu i na karcie.
 - **TASK-05** Edycja w miejscu: Mac – dwuklik w tytuł lub Enter; iPhone – stuknięcie (tytuł zawija się, pole „Notatki” pod nim, ⓘ po prawej). Kursor na końcu tytułu. Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne; wiersz pod palcem się nie przesuwa. Wklejony tekst wieloliniowy staje się jedną linią.
 - **TASK-06** Szczegóły zadania (panel na Macu, arkusz na iPhonie): tytuł (rośnie z tekstem), opis, miejsce (Lista › Sekcja), „Przenieś do…”, „Oznacz jako wykonane”, czerwony „Usuń zadanie”. Zapis od razu.

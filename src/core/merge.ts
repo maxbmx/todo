@@ -1,5 +1,5 @@
 import { diff3Merge } from "node-diff3";
-import { splitLines } from "./document";
+import { sectionTitle, splitLines } from "./document";
 import { parseTask } from "./task";
 
 export interface MergeOutcome {
@@ -47,6 +47,16 @@ function resolveRegion(o: string[], a: string[], b: string[]): { lines: string[]
   let conflicts = 0;
   const oSet = new Set(o);
   const aKeys = new Set(a.map(lineKey));
+
+  // Nazwa sekcji zmieniona lokalnie: nowy nagłówek staje w miejscu starego, żeby zadania pod nim nie wypadły z sekcji.
+  const gone = o.filter((l) => sectionTitle(l) && !a.includes(l));
+  const fresh = a.filter((l) => sectionTitle(l) && !oSet.has(l));
+  if (gone.length === fresh.length) {
+    gone.forEach((l, i) => {
+      const at = lines.indexOf(l);
+      if (at >= 0) lines[at] = fresh[i] ?? l;
+    });
+  }
 
   // Linie usunięte lokalnie, a zdalnie niezmienione → usuń.
   for (const removed of o) {

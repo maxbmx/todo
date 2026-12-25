@@ -28,10 +28,11 @@
     const p = path;
     const sec = g.section;
     reorderDown(e, {
-      key: sec, axis: "x", el, selector: ".col[data-sec]", attr: "data-sec",
+      key: sec, axis: "x", el, selector: ".board > [data-sec]", attr: "data-sec",
       hold: e.pointerType === "touch" || phone ? 400 : 0, // dur-hold
       keys: () => store.sectionsOf(p).filter(Boolean),
-      onLift: () => reo.set("sections", sec, store.sectionsOf(p).filter(Boolean), 0),
+      fixed: true,
+      onLift: () => reo.lift(sec, store.sectionsOf(p).filter(Boolean), el, "x"),
       apply: (order, offset) => reo.set("sections", sec, order, offset),
       commit: (order) => void store.reorderSections(p, order),
     });
@@ -64,9 +65,10 @@
 <div class="board" class:phone class:dragging={!!dnd.drag}>
   {#each cols as g (g.key)}
     {@const lifted = !!g.section && reo.isDragged("sections", g.section)}
+    {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <section class="col" class:loose={!g.section} class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.section || undefined} onpointerdown={(e) => colDown(e, g)}
-      style:transform={lifted ? `translateX(${reo.offset}px)` : undefined}>
+    <section class="col" class:loose={!g.section} class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={lifted ? undefined : g.section || undefined} onpointerdown={(e) => colDown(e, g)}
+      style={lifted ? reo.style("x") : undefined}>
       <h2>
         {#if editingCol === g.section && g.section}
           <input use:focus class="col-input" aria-label="Nazwa sekcji" autocomplete="off" value={g.section}
@@ -102,7 +104,8 @@
   .col.loose { background: none; }
   .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
-  .col.lifted { z-index: 3; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
+  /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
+  .col.lifted { position: fixed; z-index: 100; box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
   h2 { display: flex; justify-content: space-between; align-items: center; margin: 2px 4px; font-size: 13px; }
   .name { cursor: grab; }
@@ -114,6 +117,7 @@
   .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 290px; scroll-snap-align: start; }
   .phone.dragging { scroll-snap-type: none; }
+  .phone .hole { flex: 0 0 290px; }
   .phone .newcol { flex: 0 0 160px; min-height: 52px; }
   .phone h2 { font-size: 15px; }
   .phone .add { min-height: 40px; font-size: 15px; }

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { isPhone, openTask, start, openList, open, task, swipe, phoneOnly } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { external, undo, isPhone, openTask, start, openList, open, task, swipe, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/002-tasks/spec.md (002 – zadania). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -116,6 +116,66 @@ test("TASK-08: opis w Markdown: pogrubienie i link w podglądzie, HTML nie dzia�
   await expect(preview.locator("strong")).toHaveText("Ważne");
   await expect(preview.locator("a")).toHaveAttribute("href", "https://example.com");
   await expect(preview.locator("b")).toHaveCount(0);
+});
+
+/** Kółko zadania. */
+const check = (page: Page, text: string) => task(page, text).locator(".check").first();
+
+test("TASK-03 regresja: ponowne odhaczenie liczy 4 s od nowa, otwarte zadanie nie znika", async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await openList(page, /^Dom/);
+  const row = task(page, "Posprzątać kuchnię");
+  for (let i = 0; i < 4; i++) {
+    await check(page, "Posprzątać kuchnię").click(); // odhacz, otwórz, odhacz, otwórz
+    await page.clock.runFor(1500);
+  }
+  await page.clock.runFor(10_000);
+  await expect(row).toHaveCount(1);
+  await expect(row).not.toHaveClass(/fading/);
+  await check(page, "Posprzątać kuchnię").click();
+  await page.clock.runFor(1500);
+  await check(page, "Posprzątać kuchnię").click();
+  await page.clock.runFor(1500);
+  await check(page, "Posprzątać kuchnię").click();
+  await page.clock.runFor(3800);
+  await expect(row).toHaveCount(1);
+  await expect(row).not.toHaveClass(/fading/);
+  await page.clock.runFor(600);
+  await expect(row).toHaveCount(0);
+});
+
+test("TASK-03 regresja: ⌘Z kasuje odliczanie, a ponowne odhaczenie ma pełne 4 s", async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await openList(page, /^Dom/);
+  await check(page, "Posprzątać kuchnię").click();
+  await page.clock.runFor(2000);
+  await undo(page);
+  await page.clock.runFor(200);
+  await check(page, "Posprzątać kuchnię").click();
+  await page.clock.runFor(3500);
+  await expect(task(page, "Posprzątać kuchnię")).toHaveCount(1);
+  await expect(task(page, "Posprzątać kuchnię")).not.toHaveClass(/fading/);
+  await page.clock.runFor(1000);
+  await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0);
+});
+
+test("TASK-03 regresja: dwa zadania o tym samym tytule mają osobne odliczanie", async ({ page }) => {
+  await page.clock.install();
+  await start(page);
+  await openList(page, /^Dom/);
+  await external(page, "dom.md", "---\ncolor: \"#ff9500\"\n---\n# Dom\n\n- [ ] Mleko\n- [ ] Mleko\n");
+  await page.clock.runFor(500);
+  await expect(task(page, "Mleko")).toHaveCount(2);
+  await task(page, "Mleko").nth(0).locator(".check").click();
+  await page.clock.runFor(2500);
+  await task(page, "Mleko").nth(1).locator(".check").click();
+  await page.clock.runFor(2000);
+  await expect(task(page, "Mleko")).toHaveCount(1);
+  await expect(task(page, "Mleko")).not.toHaveClass(/fading/);
+  await page.clock.runFor(2500);
+  await expect(task(page, "Mleko")).toHaveCount(0);
 });
 
 test.describe("iPhone", () => {

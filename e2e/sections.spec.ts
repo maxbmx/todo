@@ -1,7 +1,72 @@
-import { expect, test } from "@playwright/test";
-import { open, task, phoneOnly } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { addSection, board, file, isPhone, lift, open, openList, phoneOnly, sections, start, task } from "./helpers";
 
 /* Wymagania: specs/004-sections/spec.md (004 – sekcje). Nazwa testu zaczyna się od ID wymagań. */
+
+const col = (page: Page, name: string) => page.locator(".col", { has: page.locator(".name", { hasText: name }) });
+
+test("SEC-06 DND-02 regresja: Inbox, tablica: dodanie zadania nie przestawia sekcji, pustą da się przenieść", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Inbox/);
+  await board(page);
+  for (const n of ["Alfa", "Beta", "Gama"]) await addSection(page, n);
+  await expect.poll(() => sections(page)).toEqual(["Alfa", "Beta", "Gama"]);
+  await col(page, "Gama").getByRole("button", { name: "Dodaj zadanie" }).click();
+  await page.keyboard.type("Zadanie w Gamie");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(task(page, "Zadanie w Gamie")).toBeVisible();
+  expect(await sections(page)).toEqual(["Alfa", "Beta", "Gama"]);
+  // pusta Beta przed pustą Alfę
+  await col(page, "Alfa").evaluate((e) => e.scrollIntoView({ inline: "start" }));
+  await page.waitForTimeout(400);
+  const a = (await col(page, "Alfa").boundingBox())!;
+  const b = (await col(page, "Beta").locator("h2").boundingBox())!;
+  await lift(page, { x: b.x + 20, y: b.y + 8 }, { x: a.x + 10, y: b.y + 8 });
+  await page.mouse.up();
+  await expect.poll(() => sections(page)).toEqual(["Beta", "Alfa", "Gama"]);
+  expect((await file(page, "inbox.md")).match(/^## .*/gm)).toEqual(["## Beta", "## Alfa", "## Gama"]);
+  await openList(page, /^Dom/);
+  await openList(page, /^Inbox/);
+  expect(await sections(page)).toEqual(["Beta", "Alfa", "Gama"]);
+});
+
+test("SEC-06 SEC-02 regresja: lista: zmiana nazwy i usunięcie ostatniego zadania nie przestawiają sekcji", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Hobby/);
+  for (const n of ["Pierwsza", "Druga", "Trzecia"]) await addSection(page, n);
+  await page.getByRole("button", { name: "Więcej: Druga" }).click();
+  await page.getByRole("menuitem", { name: "Dodaj zadanie" }).click();
+  await page.keyboard.type("Jedyne");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await expect(task(page, "Jedyne")).toBeVisible();
+  const want = ["Pierwsza", "Druga", "Trzecia"];
+  for (let i = 0; i < 3; i++) {
+    want[i] += " nowa";
+    const f = page.locator(".hdr.sec input").nth(i);
+    await f.fill(want[i]!);
+    await f.press("Enter");
+    await expect.poll(() => sections(page)).toEqual(want);
+  }
+  expect((await file(page, "hobby.md")).match(/^## .*/gm)).toEqual(want.map((n) => `## ${n}`));
+});
+
+test("SEC-02 regresja: zaznaczanie tekstu myszą w nazwie nie podnosi sekcji", async ({ page }) => {
+  test.skip(isPhone(page), "zaznaczanie myszą");
+  await start(page);
+  await openList(page, /^Praca/);
+  const f = page.locator(".hdr.sec input").first();
+  await f.click();
+  const b = (await f.boundingBox())!;
+  await page.mouse.move(b.x + 2, b.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(b.x + 50, b.y + 9, { steps: 6 });
+  await expect(page.locator(".group.lifted")).toHaveCount(0);
+  await page.mouse.up();
+  await expect(f).toBeFocused();
+  expect(await f.evaluate((e: HTMLInputElement) => e.selectionEnd! - e.selectionStart!)).toBeGreaterThan(2);
+});
 
 test.describe("iPhone", () => {
   phoneOnly();

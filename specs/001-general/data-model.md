@@ -35,7 +35,7 @@ show_completed: true
   - `show_completed: true` – pokazuj wykonane (brak = ukryte),
   - `deleted: YYYY-MM-DD` – lista usunięta (w koszu); plik zostaje, lista znika z paska bocznego.
 - `# Nazwa` – nazwa listy; brak = nazwa pliku.
-- `## Sekcja` – sekcje w kolejności pliku; zadania przed pierwszą sekcją są „Bez sekcji”.
+- `## Sekcja` – sekcje w kolejności pliku (SEC-06), także puste; zadania przed pierwszą sekcją są „Bez sekcji”.
 - Starsze wartości (`icon` spoza zestawu, emoji, inne kolory) są wyświetlane jako najbliższy odpowiednik z palety, a plik zostaje bez zmian, dopóki użytkownik nie wybierze nowej wartości.
 
 ## Paleta (8 kolorów)

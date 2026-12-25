@@ -85,3 +85,34 @@ export const failWrites = (page: Page, on: boolean | string): Promise<void> =>
 /** ⌘Z / ⇧⌘Z – aplikacja przyjmuje też Ctrl, więc działa na każdym systemie testów. */
 export const undo = (page: Page) => page.keyboard.press("Control+z");
 export const redo = (page: Page) => page.keyboard.press("Control+Shift+z");
+
+/** Przełącza bieżącą listę na tablicę. */
+export async function board(page: Page) {
+  if (isPhone(page)) {
+    await page.getByRole("button", { name: "Więcej", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Pokaż jako tablicę" }).click();
+  } else await page.getByRole("button", { name: "Tablica" }).click();
+  await expect(page.locator(".board")).toBeVisible();
+}
+/** Dodaje sekcję z menu listy. */
+export async function addSection(page: Page, name: string) {
+  await page.getByRole("button", { name: "Więcej", exact: true }).first().click();
+  await page.getByRole("menuitem", { name: "Dodaj nową sekcję" }).click();
+  const field = page.locator(".col-input, .hdr.sec input").last();
+  await expect(field).toBeFocused();
+  await field.fill(name);
+  await field.press("Enter");
+}
+/** Nazwy sekcji w kolejności na ekranie (lista albo tablica). */
+export const sections = (page: Page): Promise<string[]> =>
+  page.locator(".hdr.sec input, .col:not(.loose) .name").evaluateAll((els) => els.map((e) => (e instanceof HTMLInputElement ? e.value : (e.textContent ?? ""))));
+/** Podnosi element w punkcie (mysz: ruch, telefon: przytrzymanie) i prowadzi do celu; nie puszcza. */
+export async function lift(page: Page, from: { x: number; y: number }, to: { x: number; y: number }) {
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  if (isPhone(page)) await page.waitForTimeout(450);
+  for (let i = 1; i <= 12; i++) {
+    await page.mouse.move(from.x + ((to.x - from.x) * i) / 12, from.y + ((to.y - from.y) * i) / 12);
+    await page.waitForTimeout(16);
+  }
+}
