@@ -50,25 +50,25 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `side` | #f2f2f6 | #242426 | Pasek boczny |
 | `bar` | rgba(255, 255, 255, 0.94) | rgba(28, 28, 30, 0.94) | Paski górne i dolne na iPhonie |
 | `card` | #ffffff | #2c2c2e | Karta na tablicy, wybrany segment |
-| `pop` | #ffffff | #2c2c2e | Menu, okna, arkusz |
+| `pop` | #ffffff | #2c2c2e | Menu, okna |
 | `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
 | `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
 | `bg-selected` | rgba(0, 122, 255, 0.12) | rgba(10, 132, 255, 0.24) | Zaznaczone zadanie (S-03) |
-| `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem i arkuszem |
+| `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem |
 | `toast` | rgba(29, 29, 31, 0.92) | rgba(72, 72, 74, 0.96) | Tło komunikatu |
 | `toast-action` | #ffd60a | #ffd60a | Przycisk „Cofnij” w komunikacie |
 | `on-accent` | #ffffff | #ffffff | Tekst na `accent`, `danger`, `success`, `toast` |
 | `shadow-card` | 0 1px 3px rgba(0, 0, 0, 0.08) | 0 1px 3px rgba(0, 0, 0, 0.5) | Karta, wybrany segment |
 | `shadow-lift` | 0 12px 32px rgba(0, 0, 0, 0.24) | 0 12px 32px rgba(0, 0, 0, 0.6) | Uniesiony element (S-07) |
-| `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, panel nad listą |
+| `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, pole „Usuń” |
 | `shadow-dlg` | 0 20px 60px rgba(0, 0, 0, 0.3) | 0 20px 60px rgba(0, 0, 0, 0.7) | Okna (potwierdzenie, wyszukiwanie) |
 | `radius-s` | 6px | 6px | Elementy wewnątrz innych (pozycja menu, wynik wyszukiwania, segment, kod, skrót, obwódka fokusu) |
 | `radius-m` | 10px | 10px | Wiersze, karty, pola, przyciski, grupy, komunikaty w treści |
-| `radius-l` | 14px | 14px | Unoszące się i duże: okna, menu, arkusz, komunikat, kolumna tablicy, pływający +, grupy w szczegółach i ustawieniach na iPhonie |
-| `radius-full` | 999px | 999px | Pigułki (filtry, „Gotowe” w arkuszu, uchwyt arkusza, paski szkieletu) |
+| `radius-l` | 14px | 14px | Unoszące się i duże: okna, menu, komunikat, kolumna tablicy, pływający +, grupy w ustawieniach na iPhonie |
+| `radius-full` | 999px | 999px | Pigułki („Gotowe” w ustawieniach na iPhonie, paski szkieletu) |
 | `stroke` | 1px | 1px | Obwódka kółka |
 | `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
-| `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, arkusz, obrót i wjazd przy przeciąganiu |
+| `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
 | `side-w` | 240px | 240px | Szerokość paska bocznego |
 | `col-w` | 272px | 272px | Szerokość kolumny tablicy (Mac) |

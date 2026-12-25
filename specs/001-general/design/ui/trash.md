@@ -19,7 +19,7 @@ Przywrócenie przypadkowo usuniętego zadania albo listy i trwałe opróżnienie
 - Data usunięcia jest tylko w pliku (`❌ data`), interfejs jej nie pokazuje.
 
 ## 5. Interakcje
-- Zaznaczenie / stuknięcie otwiera szczegóły z „Przywróć” (UNDO-02).
+- Menu ⋯ (Mac: po najechaniu, zaznaczeniu albo prawym przyciskiem; iPhone: zawsze widoczne, otwiera je też stuknięcie w wiersz): „Przywróć” (UNDO-02), „Usuń na zawsze…” z potwierdzeniem.
 - Usuniętych zadań nie da się przeciągać ani odhaczać.
 - „Opróżnij” – potwierdzenie, potem trwałe usunięcie (UNDO-03).
 

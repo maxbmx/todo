@@ -150,3 +150,10 @@ export function slug(name: string): string {
       .slice(0, 60) || "lista"
   );
 }
+
+/** SET-04: szerokość paska bocznego – 200–400 px, a na listę zostaje co najmniej 360 px. Zła zapisana wartość = domyślna. */
+export const SIDE = { min: 200, max: 400, base: 240, list: 360 };
+export function clampSide(px: unknown, windowWidth: number): number {
+  const v = typeof px === "number" && Number.isFinite(px) ? px : SIDE.base;
+  return Math.round(Math.max(SIDE.min, Math.min(SIDE.max, windowWidth - SIDE.list, v)));
+}

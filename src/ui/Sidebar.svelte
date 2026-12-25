@@ -23,13 +23,16 @@
       else if (store.sbPeek && busy()) leaveSoon();
     }, 200);
   };
+  /** LIST-03: dwuklik w puste miejsce paska = nowa lista (jak dwuklik w puste miejsce listy = nowe zadanie). */
+  const dbl = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("button, input, [data-lrow], [data-newlist], .foot")) store.newList = true; };
   const label = $derived(hidden ? "Pokaż pasek boczny" : "Ukryj pasek boczny");
 </script>
 
 <button class="sbt hov" aria-label={label} title={`${label} (⌘\\)`} onclick={() => { clearTimeout(timer); store.toggleSidebar(); }} onpointerenter={() => { if (hidden) { clearTimeout(timer); store.sbPeek = true; } }} onpointerleave={leaveSoon}><Icon name="sidebar" size={20} /></button>
 
 {#if !hidden || store.sbPeek}
-<nav class="side" class:peek={hidden} aria-label="Listy" onpointerenter={() => { inNav = true; clearTimeout(timer); }} onpointerleave={() => { inNav = false; if (store.sbPeek) leaveSoon(); }}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<nav class="side" class:peek={hidden} aria-label="Listy" ondblclick={dbl} onpointerenter={() => { inNav = true; clearTimeout(timer); }} onpointerleave={() => { inNav = false; if (store.sbPeek) leaveSoon(); }}>
   <button class="nav" title="Szukaj (⌘K)" onclick={() => store.openSearch()}>
     <Icon name="search" size={20} />
     <span class="grow">Szukaj</span>

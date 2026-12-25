@@ -113,7 +113,7 @@ test("GEN-06 iPhone: przegląd wszystkich ekranów na telefonie", async ({ page 
     const b = page.getByRole("button", { name: "Listy" });
     if (await b.isVisible()) await b.click();
   };
-  const closeSheet = async () => {
+  const closeTop = async () => {
     await page.keyboard.press("Escape");
     await page.waitForTimeout(250);
   };
@@ -151,24 +151,18 @@ test("GEN-06 iPhone: przegląd wszystkich ekranów na telefonie", async ({ page 
   await shot("nowe-zadanie");
   await page.keyboard.press("Escape");
 
-  // Szczegóły zadania.
-  await page.locator(".task").first().locator(".title, .ttl, .text").first().click({ force: true }).catch(async () => {
-    await page.locator(".task").first().click();
-  });
-  await page.waitForTimeout(300);
-  // Stuknięcie edytuje w miejscu (tytuł + notatki), ⓘ otwiera szczegóły.
+  // Stuknięcie edytuje w miejscu (tytuł + notatki), ⋯ otwiera menu zadania.
+  await page.locator(".task").first().locator(".title").click();
   if (!(await page.getByRole("textbox", { name: "Notatki" }).isVisible())) problems.push("[edycja-w-miejscu] stuknięcie nie edytuje zadania w miejscu");
   await shot("edycja-w-miejscu");
-  if (await page.getByRole("button", { name: "Szczegóły", exact: true }).isVisible()) await page.getByRole("button", { name: "Szczegóły", exact: true }).click();
-  await page.waitForTimeout(300);
-  if (await page.locator(".sheet").isVisible()) {
-    await shot("szczegoly");
-    await closeSheet();
-    if (await page.locator(".sheet").isVisible()) await closeSheet();
-  } else problems.push("[szczegoly] ⓘ nie otwiera szczegółów");
+  await page.getByRole("button", { name: /^Więcej: Strategia/ }).click();
+  await shot("menu-zadania");
+  await page.getByRole("menuitem", { name: "Przenieś do…" }).click();
+  await shot("menu-przenies");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
 
   // Przesunięcie w lewo pokazuje Usuń.
-  await expect(page.locator(".sheet")).toHaveCount(0);
   const row = page.locator(".task").first();
   const box = await row.boundingBox();
   if (box) {
@@ -198,14 +192,14 @@ test("GEN-06 iPhone: przegląd wszystkich ekranów na telefonie", async ({ page 
   // Ustawienia.
   await page.getByRole("button", { name: "Ustawienia" }).click();
   await shot("ustawienia");
-  await page.locator(".sheet, .dialog").last().evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await page.locator(".dialog").last().evaluate((el) => (el.scrollTop = el.scrollHeight));
   await shot("ustawienia-dol");
-  await closeSheet();
+  await closeTop();
 
   // Szybkie dodawanie do Inboxu z ekranu list.
   await page.getByRole("button", { name: "Nowe zadanie w Inbox" }).click();
   await shot("szybkie-dodawanie");
-  await closeSheet();
+  await closeTop();
 
   expect(errors, "błędy JavaScript").toEqual([]);
   expect(problems, problems.join("\n")).toEqual([]);

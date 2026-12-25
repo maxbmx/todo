@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addSection, board, file, isPhone, lift, open, openList, phoneOnly, sections, start, task } from "./helpers";
+import { taskMenu, addSection, board, file, isPhone, lift, open, openList, phoneOnly, sections, start, task } from "./helpers";
 
 /* Wymagania: specs/004-sections/spec.md (004 – sekcje). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -87,7 +87,7 @@ test("SEC-02 GEN-01: nazwa sekcji 18 px bez kreski w liście i na tablicy, dług
   expect((await long.locator("h2").boundingBox())!.height).toBe(h);
 });
 
-test("GEN-03 regresja: menu sekcji wygląda jak menu listy", async ({ page }) => {
+test("GEN-03 regresja: menu sekcji i zadania wygląda jak menu listy", async ({ page }) => {
   await start(page);
   await openList(page, /^Praca/);
   const look = () => page.getByRole("menuitem").first().evaluate((e) => { const s = getComputedStyle(e); return [s.fontWeight, s.fontSize, s.lineHeight, s.padding, s.color]; });
@@ -98,6 +98,11 @@ test("GEN-03 regresja: menu sekcji wygląda jak menu listy", async ({ page }) =>
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.getByRole("button", { name: "Więcej: W toku" }).click();
   expect(await look()).toEqual(list);
+  await page.keyboard.press("Escape");
+  await taskMenu(page, "Umowa – poprawki");
+  expect(await look()).toEqual(list);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Więcej: W toku" }).click();
   // klawiatura: strzałki po pozycjach, Esc zamyka i wraca do przycisku
   if (!isPhone(page)) {
     await page.keyboard.press("ArrowDown");

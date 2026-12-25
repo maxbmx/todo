@@ -129,6 +129,33 @@ test("LIST-09: teksty pustej listy: nowa lista i lista z samymi wykonanymi", asy
   await expect(page.locator(".empty")).toHaveCount(0);
 });
 
+test("LIST-03: dwuklik (dwa stuknięcia) w puste miejsce paska tworzy listę, w elementy – nie", async ({ page }) => {
+  await start(page);
+  const field = page.getByRole("textbox", { name: "Nazwa nowej listy" });
+  const zone = page.locator(isPhone(page) ? ".home" : ".side");
+  const box = (await zone.boundingBox())!;
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + 480);
+  await expect(field).toBeFocused();
+  await field.press("Escape");
+  await expect(field).toHaveCount(0);
+  await page.getByRole("button", { name: "Nowa lista" }).locator("..").dblclick({ position: { x: 170, y: 20 } });
+  await expect(field).toHaveCount(0);
+  if (!isPhone(page)) {
+    await page.locator("[data-lrow]").first().locator(".grow").dblclick();
+    await expect(page.getByRole("textbox", { name: "Nowa nazwa listy" })).toBeFocused();
+    await expect(field).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await page.locator("[data-lrow]").first().locator(".ico").dblclick();
+    await expect(page.getByRole("dialog", { name: "Kolor i ikona listy" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(field).toHaveCount(0);
+  }
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + 480);
+  await field.fill("Z dwukliku");
+  await field.press("Enter");
+  await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Z dwukliku");
+});
+
 test.describe("iPhone", () => {
   phoneOnly();
 

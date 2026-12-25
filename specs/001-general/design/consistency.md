@@ -12,19 +12,17 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 ## Decyzje
 
 - **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki i tła, tekst nie przesuwa się. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
-- **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⓘ = szczegóły). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
+- **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⋯ = menu). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
 - **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
-- **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `danger` (w pasku) albo całe tło `danger` (w szczegółach). Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
+- **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `red` w pasku i menu, tło `danger` w oknie potwierdzenia. Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
 - **Ekran „Listy” na iPhonie** = pasek boczny Maca: Szukaj, Inbox, listy, Ostatnio usunięte; stopka „Nowa lista” + ustawienia.
 - **„Opróżnij”** na iPhonie w górnym pasku (tytuł nie jest ucinany), na Macu w nagłówku.
 - **Dotyk (iOS Safari / PWA)**: pola tekstowe ≥ 16 px (bez powiększania strony), brak szarego błysku przy stuknięciu, przycisk przygasa pod palcem, efekty najechania tylko dla myszy, przytrzymanie nie otwiera menu systemowego, przeciąganie palcem nie przerywa się po `pointercancel`, warstwa akcji przesunięcia istnieje tylko w trakcie przesunięcia, kolor paska systemu zgodny z wybranym motywem.
 - **Przeciąganie**: upuszczenie w pustym miejscu listy (pod ostatnim zadaniem, między sekcjami) trafia do najbliższej sekcji; ramka celu rysowana nad wierszami, zawsze pełna.
-- **Szczegóły**: tytuł zawsze cały (pole rośnie z tekstem, Enter kończy edycję). Na Macu w oknie węższym niż 1000 px panel nachodzi na listę z cieniem zamiast ją ściskać.
 - **Komunikat z „Cofnij”** na iPhonie: z lewej, obok pływającego + (nigdy pod nim); bez + na całą szerokość; na ekranie „Listy” nad stopką.
 - **Akcje przesunięcia (iPhone)**: odsłonięte ma najwyżej jeden wiersz; stuknięcie gdziekolwiek indziej je chowa; puszczenie palca / przycisku poza wierszem kończy przesunięcie (wiersz nigdy nie zostaje w pół drogi).
-- **Arkusz szczegółów (iPhone)**: uchwyt na górze; zamyka go „Gotowe”, stuknięcie w tło albo pociągnięcie w dół za górny pasek (ponad 90 px).
 - **Przeciąganie sekcji i list**: przestawia się tylko przeciągany element i te, które robią mu miejsce; zadania bez sekcji (kolumna „Bez sekcji”) i Inbox zostają na swoich miejscach w trakcie i po upuszczeniu.
-- **Cienie**: tylko to, co unosi się nad treścią – przeciągany element (`shadow-lift`), karta na tablicy (`shadow-card`), menu, okna, wysunięty pasek boczny i panel szczegółów w wąskim oknie. Przyciski (także pływający +) nie mają cienia.
+- **Cienie**: tylko to, co unosi się nad treścią – przeciągany element (`shadow-lift`), karta na tablicy (`shadow-card`), menu, okna, wysunięty pasek boczny i pole „Usuń” na tablicy. Przyciski (także pływający +) nie mają cienia.
 - **Komunikat z „Cofnij”** opisuje jedną zmianę i cofa tylko ją: każda nowa zmiana (np. przeciągnięcie) zamyka poprzedni komunikat; komunikat bez zmiany do cofnięcia nie ma „Cofnij”. ⌘Z / ⇧⌘Z działają na całej historii.
 - **Dźwięk** (ustalone z właścicielem produktu 2026-12-24): cichy „oderwanie” przy podniesieniu zadania, sekcji lub listy, „odłożenie” przy upuszczeniu oraz krótki dwutonowy dźwięk wykonania zadania. Syntezowane, bez plików; wycisza je tryb cichy telefonu i wyciszenie systemu. Innych dźwięków nie ma.
 - **Przeciąganie sekcji i list palcem (iOS)**: tak jak zadań – `pointercancel` po przytrzymaniu nie przerywa przeciągania; kończy je podniesienie palca.
@@ -46,3 +44,8 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Nazwa sekcji 18/24 px wszędzie (lista i tablica, Mac i iPhone), bez kreski; 18 px dodane do skali |
 | 2026-12-25 | Menu to jeden komponent: ten sam krój, rozmiar i odstępy w liście, sekcji i zadaniu |
 | 2026-12-25 | Notatki wycofane: aplikacja pokazuje tylko listy zadań (LIST-08) |
+| 2026-12-25 | Bez panelu i arkusza szczegółów: opis i tytuł edytuje się w wierszu, reszta w menu ⋯ |
+| 2026-12-25 | Usunięcie zadania bez pytania, z „Cofnij”; pytają tylko operacje nieodwracalne i usunięcie listy |
+| 2026-12-25 | Opis w wierszu i na karcie sformatowany, do 3 linii |
+| 2026-12-25 | Pole „Usuń” na tablicy w trakcie przeciągania: `pop`, `shadow-pop`, `radius-l`, wjazd od dołu w `dur-anim`, ramka celu w `danger` |
+| 2026-12-25 | Szerokość paska bocznego 200–400 px, uchwyt bez własnego wyglądu (tylko kursor i fokus) |

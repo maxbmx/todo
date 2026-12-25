@@ -2,16 +2,17 @@
   import Skeleton from "./Skeleton.svelte";
   import { onMount } from "svelte";
   import { dnd } from "../app/dnd.svelte";
+  import { clampSide } from "../app/model";
   import { groupsFor } from "../app/groups";
   import { store } from "../app/store.svelte";
   import { isDesktop } from "../platform/os";
-  import Detail from "./Detail.svelte";
   import MainView from "./MainView.svelte";
   import Overlays from "./Overlays.svelte";
   import PhoneHome from "./PhoneHome.svelte";
   import SearchModal from "./SearchModal.svelte";
   import Settings from "./Settings.svelte";
   import Sidebar from "./Sidebar.svelte";
+  import SideGrip from "./SideGrip.svelte";
   import Welcome from "./Welcome.svelte";
 
   let narrow = $state(typeof window !== "undefined" && window.matchMedia("(max-width: 700px)").matches);
@@ -31,6 +32,9 @@
     return () => mq.removeEventListener("change", on);
   });
 
+  // Układ telefonu dla warstw poza .app (menu, okna).
+  $effect(() => void document.documentElement.toggleAttribute("data-phone", phone));
+
   // Motyw z Ustawień: „Jak system” albo wymuszony jasny / ciemny.
   $effect(() => {
     const t = store.settings.theme ?? "system";
@@ -41,6 +45,15 @@
       if (!m.dataset.media) m.dataset.media = m.media;
       m.media = t === "system" ? m.dataset.media : m.dataset.media.includes(t) ? "all" : "not all";
     });
+  });
+
+  let winW = $state(typeof window === "undefined" ? 1280 : window.innerWidth);
+  // SET-04: szerokość paska z ustawień; przy wąskim oknie przycięta, ale zapisana wartość zostaje.
+  $effect(() => document.documentElement.style.setProperty("--side-w", `${clampSide(store.settings.sidebarWidth, winW)}px`));
+
+  // Skróty działają tylko na zadaniu, które widać: gdy znika z widoku (np. wykonane po 4 s), znika też zaznaczenie.
+  $effect(() => {
+    if (store.selected && !store.order().includes(store.selected)) store.selected = null;
   });
 
   const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
@@ -97,6 +110,7 @@
       return;
     }
     const k = e.key;
+    if (store.menu) return;
     if (k === "Escape") {
       if (dnd.drag) return dnd.cancel();
       store.inline = null;
@@ -129,27 +143,56 @@
       if (k === "ArrowDown" && i < ids.length - 1) return void store.move(store.selected, { drop, before: ids[i + 2] ?? null, list: null });
       return;
     }
-    if ((k === "ArrowDown" || k === "ArrowUp") && flat.length) {
+    // GEN-13: bez zaznaczonego zadania strzałki chodzą po listach; Enter / → wchodzi do zadań, Esc / ← wraca do list.
+    const step = k === "ArrowDown" ? 1 : k === "ArrowUp" ? -1 : 0;
+    if (!store.selected && !phone) {
+      if (step) {
+        e.preventDefault();
+        const nav = store.navOrder();
+        const i = nav.indexOf(store.view === store.inboxPath ? "inbox" : store.view);
+        const to = nav[Math.max(0, Math.min(nav.length - 1, i + step))];
+        (document.activeElement as HTMLElement | null)?.blur?.();
+        if (to && to !== store.view) store.go(to);
+        requestAnimationFrame(() => document.querySelector(".side .active")?.scrollIntoView({ block: "nearest" }));
+        return;
+      }
+      if ((k === "Enter" || k === "ArrowRight") && flat.length && !(k === "Enter" && el.closest("button, a, [role=button], [role=separator]") && !el.closest(".side [data-list]"))) {
+        e.preventDefault();
+        return select(flat[0]);
+      }
+      return;
+    }
+    if (step && flat.length) {
       e.preventDefault();
       const i = flat.indexOf(store.selected ?? "");
-      const n = i < 0 ? (k === "ArrowDown" ? 0 : flat.length - 1) : Math.max(0, Math.min(flat.length - 1, i + (k === "ArrowDown" ? 1 : -1)));
-      store.selected = flat[n] ?? null;
-      return;
+      return select(flat[Math.max(0, Math.min(flat.length - 1, i + step))]);
     }
     const id = store.selected;
     if (!id) return;
+    if (k === "ArrowLeft") {
+      e.preventDefault();
+      store.selected = null;
+      return;
+    }
     if (k === " ") {
       e.preventDefault();
-      return void store.toggle(id);
+      if (!e.repeat && !store.task(id)?.deleted) void store.toggle(id);
+      return;
     }
     if (k === "Delete" || k === "Backspace") {
       e.preventDefault();
-      return void (store.confirm = { kind: "task", id });
+      if (!e.repeat) void store.askRemove(id); // przytrzymany klawisz usuwa najwyżej jedno zadanie
+      return;
     }
     if (k === "Enter") {
       e.preventDefault();
-      return document.querySelector<HTMLTextAreaElement>(".aside .ttl, .sheet .ttl")?.focus();
+      store.editing = id;
     }
+  }
+  function select(id: string | undefined) {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    store.selected = id ?? null;
+    if (id) requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest" }));
   }
   function focusSearch() {
     if (phone) {
@@ -161,22 +204,21 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.pointerCancel()} />
+<svelte:window bind:innerWidth={winW} onkeydown={onKey} onpointermove={(e) => dnd.move(e)} onpointerup={() => dnd.up()} onpointercancel={() => dnd.pointerCancel()} />
 
 {#if !store.ready || store.loading}
   <Skeleton {phone} />
 {:else if !store.vault || !store.welcomeDone}
   <Welcome />
 {:else if phone}
-  <div class="phone app">
+  <div class="phone app" role="presentation" onpointerdowncapture={() => (store.selected = null)}>
     {#if store.phoneScreen === "home"}<PhoneHome />{:else}<MainView phone />{/if}
-    {#if store.selected}<Detail phone />{/if}
   </div>
 {:else}
   <div class="desk app">
     <Sidebar />
+    <SideGrip />
     <MainView />
-    <Detail />
   </div>
 {/if}
 

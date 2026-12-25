@@ -4,7 +4,7 @@
 Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
 
 ## 2. Layout
-- **Mac**: kolumna treści między paskiem bocznym a panelem szczegółów; nagłówek i treść na całą szerokość kolumny, jak na tablicy (GEN-12).
+- **Mac**: kolumna treści obok paska bocznego; nagłówek i treść na całą szerokość kolumny, jak na tablicy (GEN-12).
   - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
   - Nagłówek, pod nim (16 px odstępu) grupy zadań.
 - **iPhone**: pełna szerokość ekranu.
@@ -28,8 +28,8 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
       - SectionHeader – nazwa sekcji, menu sekcji
       - TaskRow ×n
         - Check (kółko)
-        - TaskTitle, TaskNotes (pierwsza linia opisu)
-        - InfoButton ⓘ (iPhone, w edycji)
+        - TaskTitle, TaskNotes (opis, do 3 linii)
+        - MoreButton ⋯ → menu zadania
         - Warn ⚠ (S-11)
       - InlineAdd – nowe zadanie w miejscu
   - EmptyState
@@ -43,7 +43,8 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 | Nazwa listy | 28/36 px, bold (700) | 32/40 px, bold |
 | Nagłówek sekcji | 18/24 px, semibold, `text`, bez linii | to samo |
 | Tytuł zadania | 14/20 px, regular, `text` | 17/24 px, regular |
-| Opis pod tytułem (1 linia) | 12 px, `text-muted` | 14 px |
+| Opis pod tytułem (sformatowany, do 3 linii) | 12/16 px, `text-muted` | 14/20 px |
+| ⋯ zadania | 28 × 20 px, `muted`, po najechaniu / zaznaczeniu | 28 × 24 px (obszar 44 px), w edycji |
 | Wiersz zadania | 32 px (padding 6 × 10 px), zaokrąglenie `radius-m`, bez linii | min. 53 px (padding 14 px), linia 0,5 px `sep` na dole, bez zaokrągleń |
 | Kółko | 20 × 20 px, obwódka 1 px `circle` | 24 × 24 px |
 | Odstęp kółko–tekst | 10 px | 12 px |
@@ -64,14 +65,14 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - Puste zadanie nie zostaje zapisane.
 
 ### Edycja zadania (TASK-05)
-- Mac: dwuklik w tytuł albo Enter na zaznaczonym; iPhone: stuknięcie w zadanie.
+- Mac: dwuklik albo Enter na zaznaczonym; iPhone: stuknięcie w zadanie.
 - Edycja w miejscu: ten sam krój i położenie tekstu, bez ramki i tła; kursor na końcu.
-- iPhone: tytuł zawija się, pod nim pole „Notatki”, po prawej ⓘ (szczegóły).
+- Tytuł zawija się, pod nim pole „Notatki”, po prawej ⋯ (menu, TASK-11).
 - Enter (tytuł) / klik obok zapisuje; Esc anuluje zmiany.
 - Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne.
 
 ### Zaznaczanie (Mac)
-- Klik w wiersz zaznacza (S-03) i otwiera szczegóły; ↑ ↓ zmieniają zaznaczenie; ⌘↑ ⌘↓ przesuwają zadanie.
+- Klik w wiersz zaznacza (S-03); ↑ ↓ zmieniają zaznaczenie, a bez zaznaczenia listę (GEN-13); ⌘↑ ⌘↓ przesuwają zadanie.
 
 ### Ukończenie zadania (TASK-03)
 - Kółko, Spacja (Mac) albo przesunięcie w prawo (iPhone).
@@ -80,7 +81,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - Komunikat „Wykonane · Cofnij” (UNDO-04).
 
 ### Usuwanie
-- Mac: Delete na zaznaczonym; iPhone: przesunięcie w lewo → „Usuń”. Zawsze potwierdzenie (UNDO-01).
+- Menu ⋯ → „Usuń zadanie”; Mac: Delete / Backspace na zaznaczonym; iPhone: przesunięcie w lewo → „Usuń”; tablica: upuszczenie na kosz (DND-10). Bez pytania, z „Cofnij” (UNDO-01).
 
 ### Przeciąganie
 - Według [../../../005-drag-and-drop/spec.md](../../../005-drag-and-drop/spec.md).
@@ -107,7 +108,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 ## 9. Dostępność
 - Każdy wiersz ma etykietę „<tytuł>, wykonane / niewykonane, sekcja <nazwa>”; wiersz jest fokusowalny; fokus z klawiatury: obwódka 2 px `accent`, odsunięta 2 px.
 - Kółko to przycisk z etykietą „Oznacz jako wykonane” / „Oznacz jako niewykonane”.
-- Przyciski ikonowe mają `aria-label` („Więcej”, „Dodaj nowe zadanie”, „Nowe zadanie”, „Zmień kolor i ikonę”, „Szczegóły”).
+- Przyciski ikonowe mają `aria-label` („Więcej”, „Dodaj nowe zadanie”, „Nowe zadanie”, „Zmień kolor i ikonę”, „Więcej: <tytuł>”).
 - Pole nazwy listy: etykieta „Nazwa listy”; pole nowego zadania: „Tytuł nowego zadania”.
 - Kontrast tekstu AA w obu motywach (`muted` i `text-muted` na `bg`).
 

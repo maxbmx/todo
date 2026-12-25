@@ -19,11 +19,26 @@ export async function openList(page: Page, name: RegExp) {
   await page.getByRole("button", { name }).first().click();
 }
 
-/** Otwiera szczegóły zadania: na Macu klik, na telefonie stuknięcie (edycja w miejscu) i ⓘ „Szczegóły”. */
-export async function openTask(page: Page, text: string) {
-  await page.locator(".task", { hasText: text }).first().locator(".title, .edit-input").first().click();
-  const info = page.getByRole("button", { name: "Szczegóły", exact: true });
-  if (isPhone(page) && (await info.count())) await info.click();
+/** Zaczyna edycję w miejscu: na Macu dwuklik, na telefonie stuknięcie. */
+export async function editTask(page: Page, text: string) {
+  const title = task(page, text).first().locator(".title");
+  if (isPhone(page)) await title.click();
+  else await title.dblclick();
+  await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toBeFocused();
+}
+/** Otwiera menu ⋯ zadania: na Macu po najechaniu, na telefonie z edycji w miejscu (w koszu od razu). */
+export async function taskMenu(page: Page, text: string) {
+  const row = task(page, text).first();
+  const more = page.getByRole("button", { name: new RegExp(`^Więcej: .*${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) }).first();
+  if (!isPhone(page)) await row.hover();
+  else if (!(await more.isVisible())) await row.locator(".title").click();
+  await more.click();
+  await expect(page.getByRole("menu")).toBeVisible();
+}
+/** Pozycja z menu zadania. */
+export async function taskAction(page: Page, text: string, action: string) {
+  await taskMenu(page, text);
+  await page.getByRole("menuitem", { name: action, exact: true }).click();
 }
 
 /** Testy tylko na telefon: wywołać w `test.describe("iPhone", …)`. Otwiera aplikację i na końcu sprawdza, że strona nie zgłosiła błędów. */
@@ -119,7 +134,7 @@ export async function lift(page: Page, from: { x: number; y: number }, to: { x: 
 
 /** „Przenieś do…” – cel jak w menu: „Lista” albo „Lista › Sekcja”. */
 export async function moveTask(page: Page, text: string, target: string) {
-  await openTask(page, text);
-  await page.getByRole("combobox", { name: "Przenieś do…" }).selectOption({ label: target });
-  await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
+  await taskAction(page, text, "Przenieś do…");
+  await page.getByRole("menuitem", { name: target, exact: true }).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
 }

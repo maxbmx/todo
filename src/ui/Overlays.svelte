@@ -3,6 +3,8 @@
   import { store } from "../app/store.svelte";
   import { dnd } from "../app/dnd.svelte";
   import { QUICK_ENTRY_SHORTCUT } from "../platform/shortcut";
+  import Icon from "./Icon.svelte";
+  import TaskMenu from "./TaskMenu.svelte";
   import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
@@ -28,6 +30,8 @@
   $effect(() => {
     document.documentElement.classList.toggle("grabbing", !!dnd.drag || !!reo.kind);
   });
+  /** DND-10: pole „Usuń” na dole okna w trakcie przeciągania karty na tablicy. */
+  const bin = $derived(!!dnd.drag && store.isList && store.board);
   const confirmTask = $derived(store.confirm?.kind === "task" ? store.task(store.confirm.id) : undefined);
   const confirmList = $derived(store.confirm?.kind === "list" ? store.listOf(store.confirm.path) : undefined);
   const confirmTrash = $derived(store.confirm?.kind === "trash");
@@ -39,10 +43,12 @@
     : (confirmTask?.title ?? ""),
   );
   const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
+  /** Okno potwierdzenia: Enter zatwierdza, Esc anuluje. */
+  const focus = (el: HTMLElement) => el.focus();
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
-    ["Nowe zadanie", isDesktop(store.platform) ? `${mod}N` : `${mod}N  N`], ["Nowa lista", `⇧${mod}N`], ["Szukaj", `${mod}K  /`], ["Poprzednie / następne", "↑ ↓"], ["Edytuj", "Enter"],
-    ["Wykonane", "Spacja"], ["Usuń", "Delete"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
+    ["Nowe zadanie", isDesktop(store.platform) ? `${mod}N` : `${mod}N  N`], ["Nowa lista", `⇧${mod}N`], ["Szukaj", `${mod}K  /`], ["Lista albo zadanie wyżej / niżej", "↑ ↓"], ["Wejdź do zadań / edytuj", "Enter  →"], ["Wróć do list", "Esc  ←"],
+    ["Wykonane", "Spacja"], ["Usuń", "Delete  ⌫"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
     ["Ustawienia", `${mod},`], ["Pasek boczny", `${mod}\\`],
     ...(isDesktop(store.platform) ? [["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")]] : []),
   ];
@@ -55,13 +61,19 @@
       <span class="muted">{detail}</span>
       <div class="actions">
         <button class="btn" onclick={() => (store.confirm = null)}>Anuluj</button>
-        <button class="btn primary red" onclick={() => (confirmTrash ? store.emptyTrash() : confirmList ? store.deleteList(confirmList.path) : confirmTask && store.remove(confirmTask.id))}>{button}</button>
+        <button use:focus class="btn primary red" onclick={() => (confirmTrash ? store.emptyTrash() : confirmList ? store.deleteList(confirmList.path) : confirmTask && store.remove(confirmTask.id))}>{button}</button>
       </div>
     </div>
   </div>
 {/if}
 
-{#if store.toast}
+<TaskMenu />
+
+{#if bin}
+  <div class="bin" class:over={dnd.target.trash} data-trash><Icon name="trash" size={20} />Usuń</div>
+{/if}
+
+{#if store.toast && !bin}
   <div class="toast" class:phone class:home={phone && store.phoneScreen === "home"} class:nofab={phone && store.phoneScreen !== "home" && (store.view === "trash" || store.view === "search")} role="status"><span>{store.toast.text}</span>{#if store.toast.rev !== undefined}<button onclick={() => store.undoToast()}>Cofnij</button>{/if}</div>
 {/if}
 
@@ -108,6 +120,9 @@
   .toast.phone { left: 16px; right: 92px; transform: none; justify-content: space-between; white-space: normal; }
   .toast.phone.home { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .toast.phone.nofab { right: 16px; }
+  /* DND-10: wjeżdża od dołu w dur-anim; nad nim cel ma ramkę jak S-08, w kolorze danger. */
+  .bin { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; gap: 8px; width: 240px; max-width: calc(100vw - 32px); height: 56px; margin: 0 auto; border-radius: var(--radius-l); background: var(--pop); color: var(--red); font-weight: 600; box-shadow: var(--shadow-pop); animation: up var(--dur-anim) var(--ease); }
+  .bin.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--danger), var(--shadow-pop); }
   .red { background: var(--danger); }
   @media (hover: hover) { .red:hover { filter: brightness(1.08); } }
   .sc { width: 640px; max-width: calc(100vw - 24px); padding: 16px 20px 20px; }

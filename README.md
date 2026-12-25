@@ -9,15 +9,15 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 - **Vault jak w Obsidianie:** „Otwórz folder vaulta…”, potem wybór folderu z listami (domyślnie `todo`). Każdy plik `.md` to jedna lista.
 - **Proste MVP:** zadania z tytułem i notatkami, listy, sekcje i tablica. Bez dat, przypomnień i list inteligentnych – pola dat z Obsidiana zostają w plikach nietknięte, aplikacja ich nie pokazuje.
 - **Pasek boczny:** Szukaj, Inbox, Twoje listy i Ostatnio usunięte. Na Macu/Windows chowa się przyciskiem w lewym górnym rogu albo `⌘\`; schowany wysuwa się po najechaniu na ten przycisk.
-- **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera zadanie na jego liście, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
+- **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera listę i zaznacza zadanie, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
 - **Nowe zadanie w miejscu:** ⌘N, przycisk + albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem (w przeglądarce także sam klawisz N). Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
 - **Listy z kolorem i ikoną** (8 kolorów, 8 ikon), jako lista albo tablica (kanban). Nowa lista: „Nowa lista” albo ⇧⌘N, nazwę wpisuje się w miejscu. Kolejność list (przeciąganie) zapisuje się w `index.md`, „Pokaż wykonane” – w nagłówku pliku listy, więc oba są takie same na każdym urządzeniu.
-- **Przeciąganie:** karta jedzie za kursorem z lekkim obrotem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, a cel ma niebieską obwódkę. Bez przeciągania: „Przenieś do…” w szczegółach zadania i ⌘↑ / ⌘↓.
+- **Przeciąganie:** karta jedzie za kursorem z lekkim obrotem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, a cel ma niebieską obwódkę. Upuszczenie karty na kosz na dole tablicy usuwa zadanie. Bez przeciągania: „Przenieś do…” w menu ⋯ zadania i ⌘↑ / ⌘↓.
 - **Ostatnio usunięte:** usunięte zadanie zostaje w swoim pliku jako anulowane (`- [-] … ❌ data`) i wraca na to samo miejsce po „Przywróć”. Usunięta lista dostaje w nagłówku `deleted: data` i wraca razem z przywróconym zadaniem. Po 30 dniach usunięte zadania są czyszczone; „Opróżnij” usuwa je od razu.
 - **Wykonane zadanie** zostaje na liście 4 s, potem znika (gdy wykonane są ukryte).
 - **Stany zadania** według jednej specyfikacji: najechanie, zaznaczenie (to samo tło w wierszu i na karcie), edycja w miejscu, przeciąganie z lekkim obrotem karty, cel upuszczenia z niebieską obwódką, fokus klawiatury i znak ⚠, gdy zmiana nie zapisała się w pliku. Kolory, grubości i czasy pochodzą z jednej tabeli tokenów (`src/ui/styles.css`).
 - **Jasny i ciemny motyw:** jak system albo wybrany w Ustawieniach.
-- **Opis zadania w Markdown:** w szczegółach sformatowany podgląd (pogrubienie, listy, linki); kliknięcie przełącza na edycję. Linki otwierają się w przeglądarce, HTML nie jest wykonywany.
+- **Opis zadania w Markdown:** pod tytułem sformatowany podgląd do 3 linii (pogrubienie, listy, linki); całość edytuje się w miejscu (dwuklik, na iPhonie stuknięcie). Linki otwierają się w przeglądarce, HTML nie jest wykonywany.
 - **Nowy folder** bez żadnej listy dostaje na start trzy listy: Dom, Praca i Hobby.
 - **Tablica (kanban):** przeciąganie kart między kolumnami i w obrębie kolumny, dodawanie na dole kolumny, dwuklik na nazwie kolumny zmienia ją w miejscu. Zadanie upuszczone na listę w pasku bocznym przenosi się do niej.
 - **Edycja w miejscu:** dwuklik na tytule zadania, kliknięcie w nazwę listy lub sekcji.
@@ -132,10 +132,11 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `⇧⌘N` | nowa lista |
 | `⌘K`, `/` | szukaj |
 | `⌘\` | pokaż / ukryj pasek boczny |
-| `↑` `↓` | poprzednie / następne zadanie |
-| `Enter` | edytuj tytuł w szczegółach |
+| `↑` `↓` | poprzednie / następne zadanie; bez zaznaczenia: poprzednia / następna lista |
+| `Esc` / `←` | wyjdź z zadań do list |
+| `Enter` | edytuj zaznaczone zadanie; bez zaznaczenia: wejdź do zadań (też `→`) |
 | `Spacja` | wykonane |
-| `Delete` | usuń (z potwierdzeniem) |
+| `Delete` / `⌫` | usuń (można cofnąć) |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
 | `⌘,` | ustawienia |

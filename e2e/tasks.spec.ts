@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { external, undo, isPhone, openTask, start, openList, open, task, swipe, phoneOnly } from "./helpers";
+import { files, external, undo, isPhone, editTask, file, moveTask, taskAction, board, start, openList, open, task, swipe, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/002-tasks/spec.md (002 – zadania). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -33,42 +33,45 @@ test("TASK-01: aplikacja nie pokazuje dat ani list inteligentnych (MVP)", async 
   for (const n of ["Dziś", "Nadchodzące", "Kiedykolwiek", "Zrobione"]) await expect(page.getByRole("button", { name: new RegExp(`^${n}`) })).toHaveCount(0);
 });
 
-test("TASK-06: szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
+test("TASK-05 TASK-12: edycja w miejscu: tytuł i notatki, Enter i klik obok zapisują, Esc anuluje", async ({ page }) => {
   await start(page);
   await openList(page, /^Praca/);
-  await openTask(page, "Oferta dla klienta");
-  const ttl = page.getByRole("textbox", { name: "Tytuł", exact: true });
-  await ttl.fill("Oferta dla klienta – wersja 2");
-  // opis z treścią pokazuje podgląd Markdown; klik przełącza na edycję
-  await page.getByRole("button", { name: "Notatki (kliknij, aby edytować)" }).click();
-  await page.getByRole("textbox", { name: "Notatki" }).fill("Do piątku");
-  await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Praca › Sprzedaż");
-  await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
-  await expect(page.locator(".task", { hasText: "Oferta dla klienta – wersja 2" })).toContainText("Do piątku");
+  const before = await file(page, "praca.md");
+  await editTask(page, "Strategia na 2027");
+  const title = page.getByRole("textbox", { name: "Tytuł zadania" });
+  const notes = page.getByRole("textbox", { name: "Notatki" });
+  await title.fill("Porzucony");
+  await title.press("Escape");
+  await expect(task(page, "Strategia na 2027")).toBeVisible();
+  expect(await file(page, "praca.md")).toBe(before);
+  await editTask(page, "Strategia na 2027");
+  await title.fill("Strategia na 2028");
+  await notes.fill("Pierwsza linia\n**Druga**");
+  await page.locator("main").click({ position: { x: 300, y: 560 } });
+  await expect(title).toHaveCount(0);
+  await expect(task(page, "Strategia na 2028").locator(".notes strong")).toHaveText("Druga");
+  expect(await file(page, "praca.md")).toContain("- [ ] Strategia na 2028\n  Pierwsza linia\n  **Druga**\n");
+  if (isPhone(page)) return;
+  // Mac: Enter na zaznaczonym edytuje, Enter w tytule zapisuje
+  await task(page, "Strategia na 2028").locator(".title").click();
+  await page.keyboard.press("Enter");
+  await expect(title).toBeFocused();
+  await page.keyboard.type(" i dalej");
+  await page.keyboard.press("Enter");
+  await expect(task(page, "Strategia na 2028 i dalej")).toBeVisible();
 });
 
-test("TASK-05: dwuklik zmienia tytuł w miejscu", async ({ page }) => {
-  test.skip(isPhone(page), "dwuklik myszą");
-  await start(page);
-  await openList(page, /^Praca/);
-  await page.getByText("Strategia na 2027").dblclick();
-  const input = page.locator(".task input[aria-label='Tytuł zadania']");
-  await expect(input).toBeFocused();
-  await input.fill("Strategia na 2028");
-  await input.press("Enter");
-  await expect(page.locator(".task", { hasText: "Strategia na 2028" })).toBeVisible();
-});
-
-test("TASK-04 TASK-03 GEN-01: stany zadania: zaznaczenie tłem, czerwony przycisk usuwania, wykonane znika po 4 s", async ({ page }) => {
+test("TASK-04 TASK-03 GEN-01: stany zadania: zaznaczenie tłem bez zmiany układu, wykonane znika po 4 s", async ({ page }) => {
   await start(page);
   await openList(page, /^Dom/);
   const row = page.locator(".task", { hasText: "Kupić ręcznik papierowy" });
-  await openTask(page, "Kupić ręcznik papierowy");
-  if (!isPhone(page)) await expect(row).toHaveClass(/sel/);
-  const del = page.getByRole("button", { name: "Usuń zadanie" });
-  const bg = await del.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe("rgb(255, 59, 48)");
-  await page.getByRole("button", { name: isPhone(page) ? "Gotowe" : "Zamknij" }).click();
+  if (!isPhone(page)) {
+    const width = (await page.locator("main").boundingBox())!.width;
+    await row.click();
+    await expect(row).toHaveClass(/sel/);
+    expect((await page.locator("main").boundingBox())!.width).toBe(width);
+    await expect(page.getByRole("complementary")).toHaveCount(0);
+  }
   await row.getByRole("button", { name: "Oznacz jako wykonane" }).click();
   await expect(row.locator(".check.done")).toBeVisible();
   await expect(row).toHaveCount(0, { timeout: 6000 });
@@ -94,28 +97,78 @@ test("TASK-02 LIST-03 GEN-04: ⌘N dodaje zadanie na liście, ⌘⇧N tworzy now
   await expect(page.getByRole("heading", { name: "Zakupy świąteczne" }).or(page.getByRole("textbox", { name: "Nazwa listy" }))).toBeVisible();
 });
 
-test("TASK-07: Przenieś do… przenosi zadanie z opisem do innej listy i sekcji", async ({ page }) => {
+for (const view of ["lista", "tablica"]) {
+  test("TASK-07 TASK-11: menu ⋯: Przenieś do… przenosi zadanie z opisem do innej listy i sekcji (" + view + ")", async ({ page }) => {
+    await start(page);
+    await openList(page, /^Praca/);
+    if (view === "tablica") await board(page);
+    const before = await files(page);
+    await moveTask(page, "Raport tygodniowy", "Dom");
+    await expect(task(page, "Raport tygodniowy")).toHaveCount(0);
+    expect(await file(page, "dom.md")).toMatch(/- \[ \] Raport tygodniowy.*\n  Co tydzień w piątek\n/);
+    await undo(page);
+    await expect(task(page, "Raport tygodniowy")).toHaveCount(1);
+    expect(await files(page)).toEqual(before);
+    await moveTask(page, "Raport tygodniowy", "Praca › Sprzedaż");
+    expect((await file(page, "praca.md")).split("## W toku")[0]).toContain("Raport tygodniowy");
+    // obecnego miejsca nie ma na liście celów
+    await taskAction(page, "Raport tygodniowy", "Przenieś do…");
+    await expect(page.getByRole("menuitem", { name: "Praca › Sprzedaż", exact: true })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  });
+
+  test("TASK-11 UNDO-01: menu ⋯: Usuń zadanie, Cofnij (" + view + ")", async ({ page }) => {
+    await start(page);
+    await openList(page, /^Praca/);
+    if (view === "tablica") await board(page);
+    await taskAction(page, "Umowa – poprawki", "Usuń zadanie");
+    await expect(task(page, "Umowa – poprawki")).toHaveCount(0);
+    await page.getByRole("button", { name: "Cofnij" }).click();
+    await expect(task(page, "Umowa – poprawki")).toHaveCount(1);
+  });
+}
+
+test("TASK-11: Mac: prawy przycisk myszy i klawiatura; menu mieści się w oknie i nie przeciąga zadania", async ({ page }) => {
+  test.skip(isPhone(page), "mysz i klawiatura");
   await start(page);
-  await openList(page, /^Praca/);
-  await openTask(page, "Raport tygodniowy");
-  await page.getByRole("combobox", { name: "Przenieś do…" }).selectOption({ label: "Dom" });
-  await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toContainText("Dom");
-  await page.getByRole("button", { name: /^(Gotowe|Zamknij)$/ }).click();
   await openList(page, /^Dom/);
-  await expect(page.locator(".task", { hasText: "Raport tygodniowy" })).toContainText("Co tydzień w piątek");
+  await task(page, "Wymienić żarówkę").click({ button: "right" });
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+  await expect(page.locator(".ghost")).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Przenieś do…" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Praca › W toku" })).toBeVisible();
+  const b = (await menu.boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(vp.width);
+  expect(b.y + b.height).toBeLessThanOrEqual(vp.height);
+  await page.keyboard.press("Backspace"); // skróty nie działają pod otwartym menu
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(task(page, "Wymienić żarówkę")).toBeVisible();
 });
 
-test("TASK-08: opis w Markdown: pogrubienie i link w podglądzie, HTML nie działa", async ({ page }) => {
+test("TASK-12 TASK-08: opis w Markdown: formatowanie, najwyżej 3 linie, link otwiera się osobno, HTML nie działa", async ({ page, context }) => {
+  await context.route("https://example.com/**", (r) => r.fulfill({ body: "ok" }));
   await start(page);
   await openList(page, /^Dom/);
-  await openTask(page, "Kupić ręcznik papierowy");
-  const notes = page.getByRole("textbox", { name: "Notatki" });
-  await notes.fill("**Ważne** <b>x</b> [sklep](https://example.com)");
-  await notes.blur();
-  const preview = page.getByRole("button", { name: "Notatki (kliknij, aby edytować)" });
-  await expect(preview.locator("strong")).toHaveText("Ważne");
-  await expect(preview.locator("a")).toHaveAttribute("href", "https://example.com");
-  await expect(preview.locator("b")).toHaveCount(0);
+  await editTask(page, "Kupić ręcznik papierowy");
+  await page.getByRole("textbox", { name: "Notatki" }).fill("**Ważne** <b>x</b> [sklep](https://example.com/a)\n- jeden\n- dwa\n- trzy\n- cztery");
+  await page.locator("main").click({ position: { x: 300, y: 560 } });
+  const notes = task(page, "Kupić ręcznik papierowy").locator(".notes");
+  await expect(notes.locator("strong")).toHaveText("Ważne");
+  await expect(notes.locator("b")).toHaveCount(0);
+  expect((await notes.boundingBox())!.height).toBeLessThanOrEqual(isPhone(page) ? 60 : 48);
+  await page.keyboard.press("Escape");
+  const popup = page.waitForEvent("popup");
+  await notes.locator("a").click();
+  expect((await popup).url()).toBe("https://example.com/a");
+  await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toHaveCount(0);
+  await expect(page.locator(".task.sel")).toHaveCount(0);
 });
 
 /** Kółko zadania. */
@@ -236,49 +289,35 @@ test.describe("iPhone", () => {
     await expect(task(page, "Sprawdzić narzędzia").locator(".check.done")).toHaveCount(0);
   });
 
-  test("TASK-09 UNDO-01 iPhone: przesunięcie w lewo i Usuń, z potwierdzeniem i cofnięciem", async ({ page }) => {
+  test("TASK-09 UNDO-01 iPhone: przesunięcie w lewo i Usuń, bez okna, z cofnięciem", async ({ page }) => {
     await open(page, /Inbox/);
     await swipe(page, "Sprawdzić narzędzia", -150);
     await page.getByRole("button", { name: "Usuń", exact: true }).click();
-    await expect(page.getByRole("alertdialog")).toBeVisible();
-    await page.getByRole("alertdialog").getByRole("button", { name: /Usuń/ }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(task(page, "Sprawdzić narzędzia")).toHaveCount(0);
     await page.getByRole("button", { name: "Cofnij" }).click();
     await expect(task(page, "Sprawdzić narzędzia")).toBeVisible();
   });
 
-  test("TASK-09 iPhone: stuknięcie w odsłonięty wiersz chowa Usuń, nie otwiera szczegółów", async ({ page }) => {
+  test("TASK-09 iPhone: stuknięcie w odsłonięty wiersz chowa Usuń, nie zaczyna edycji", async ({ page }) => {
     await open(page, /Inbox/);
     await swipe(page, "Sprawdzić narzędzia", -150);
     await task(page, "Sprawdzić narzędzia").locator(".title").click();
     await expect(page.getByRole("button", { name: "Usuń", exact: true })).toBeHidden();
-    await expect(page.locator(".sheet")).toHaveCount(0);
+    await expect(page.getByRole("textbox", { name: "Tytuł zadania" })).toHaveCount(0);
   });
 
-  test("TASK-06 iPhone: szczegóły: tytuł, notatki i miejsce zadania", async ({ page }) => {
+  test("TASK-11 TASK-12 iPhone: ⋯ w edycji zapisuje zmiany i otwiera menu tego zadania", async ({ page }) => {
     await open(page, /Inbox/);
-    await openTask(page, "Sprawdzić narzędzia");
-    const sheet = page.getByRole("complementary", { name: "Szczegóły zadania" });
-    await expect(sheet).toBeVisible();
-    await expect(sheet).toContainText("Inbox");
-    await sheet.getByRole("textbox", { name: "Tytuł" }).fill("Sprawdzić narzędzia AI");
-    await sheet.getByRole("textbox", { name: "Notatki" }).fill("Porównać trzy");
-    await sheet.getByRole("button", { name: "Gotowe" }).click();
-    await expect(sheet).toHaveCount(0);
-    const t = task(page, "Sprawdzić narzędzia AI");
-    await expect(t).toBeVisible();
-    await expect(t).toContainText("Porównać trzy");
-  });
-
-  test("TASK-06 UNDO-01 iPhone: szczegóły: oznacz jako wykonane i usuń", async ({ page }) => {
-    await open(page, /Inbox/);
-    await openTask(page, "Sprawdzić narzędzia");
-    const sheet = page.getByRole("complementary", { name: "Szczegóły zadania" });
-    await sheet.getByRole("button", { name: "Oznacz jako wykonane" }).click();
-    await expect(sheet.getByRole("button", { name: "Przywróć jako niewykonane" })).toBeVisible();
-    await sheet.getByRole("button", { name: "Usuń zadanie" }).click();
-    await page.getByRole("alertdialog").getByRole("button", { name: /Usuń/ }).click();
-    await expect(sheet).toHaveCount(0);
+    await editTask(page, "Sprawdzić narzędzia");
+    await page.getByRole("textbox", { name: "Tytuł zadania" }).fill("Sprawdzić narzędzia AI");
+    await page.getByRole("textbox", { name: "Notatki" }).fill("Porównać trzy");
+    await page.getByRole("button", { name: /^Więcej: Sprawdzić/ }).click();
+    await expect(page.getByRole("menu", { name: "Menu zadania Sprawdzić narzędzia AI" })).toBeVisible();
+    await expect(task(page, "Sprawdzić narzędzia AI")).toContainText("Porównać trzy");
+    await page.getByRole("menuitem", { name: "Przenieś do…" }).click();
+    await page.getByRole("menuitem", { name: "Dom", exact: true }).click();
+    expect(await file(page, "dom.md")).toContain("- [ ] Sprawdzić narzędzia AI\n  Porównać trzy");
   });
 
   test("TASK-03 iPhone: odhaczenie kółkiem: zostaje chwilę widoczne", async ({ page }) => {

@@ -886,13 +886,13 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 - [x] T08 Podpowiedź w wyszukiwarce
 - [x] T09 Teksty pustej listy
 - [x] T10 Usunięcie notatek z aplikacji
-- [ ] T11 Usuwanie zadania bez potwierdzenia, Backspace
-- [ ] T12 Menu ⋯ zadania i opis w wierszu
-- [ ] T13 Usunięcie panelu i arkusza szczegółów
-- [ ] T14 Kosz na tablicy przy przeciąganiu
-- [ ] T15 Strzałki po listach i zadaniach
-- [ ] T16 Dwuklik w pasku bocznym tworzy listę
-- [ ] T17 Zmiana szerokości paska bocznego
+- [x] T11 Usuwanie zadania bez potwierdzenia, Backspace
+- [x] T12 Menu ⋯ zadania i opis w wierszu
+- [x] T13 Usunięcie panelu i arkusza szczegółów
+- [x] T14 Kosz na tablicy przy przeciąganiu
+- [x] T15 Strzałki po listach i zadaniach
+- [x] T16 Dwuklik w pasku bocznym tworzy listę
+- [x] T17 Zmiana szerokości paska bocznego
 - [ ] T18 Przeniesienie sekcji do innej listy
 - [ ] T19 Podzadania: format i dane
 - [ ] T20 Podzadania w interfejsie

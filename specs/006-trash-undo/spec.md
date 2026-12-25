@@ -4,7 +4,7 @@
 
 ## Wymagania
 
-- **UNDO-01** „Usuń zadanie” (czerwony przycisk, akcja przesunięcia, Delete) z potwierdzeniem; zadanie zostaje w swoim pliku jako `- [-] … ❌ data` i trafia do „Ostatnio usuniętych”; komunikat pozwala cofnąć.
+- **UNDO-01** Usunięcie zadania (menu ⋯, Backspace / Delete, przesunięcie, kosz na tablicy) działa od razu, bez pytania: zadanie zostaje w swoim pliku jako `- [-] … ❌ data` i trafia do „Ostatnio usuniętych”; komunikat pozwala cofnąć. Klawisz działa tylko na zaznaczonym zadaniu, które widać; przytrzymany usuwa najwyżej jedno. Zaznacza się następne zadanie, a przy ostatnim poprzednie. Potwierdzenia (Enter zatwierdza, Esc anuluje) wymaga „Usuń na zawsze”, „Opróżnij” i „Usuń listę”.
 - **UNDO-02** „Przywróć” wraca zadanie na jego listę i do jego sekcji, z tym samym tytułem, opisem i statusem.
 - **UNDO-03** „Opróżnij” z potwierdzeniem usuwa od razu wszystkie usunięte zadania i listy; na iPhonie w górnym pasku, na Macu w nagłówku.
 - **UNDO-04** Komunikat z „Cofnij” opisuje jedną zmianę i cofa tylko ją: każda nowa zmiana zamyka poprzedni komunikat; komunikat bez zmiany do cofnięcia nie ma „Cofnij”. ⌘Z / ⌘⇧Z działają na całej historii. Na iPhonie komunikat jest obok pływającego +, nigdy pod nim.

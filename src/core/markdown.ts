@@ -94,16 +94,3 @@ export function renderMarkdown(text: string): string {
   flushList();
   return out.join("");
 }
-
-/** Tekst bez znaczników Markdown (podgląd opisu w jednej linii na liście). */
-export function plainText(md: string): string {
-  return md
-    .replace(/```[\s\S]*?```/g, " ")
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-    .replace(/^\s*(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/gm, "")
-    .replace(/^\s*(?:#{1,6}|>)\s*/gm, "")
-    .replace(/(\*\*|__|~~|`)/g, "")
-    .replace(/(^|[^\w])[*_]([^*_\n]+)[*_](?!\w)/g, "$1$2")
-    .replace(/\s+/g, " ")
-    .trim();
-}

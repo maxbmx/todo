@@ -4,12 +4,12 @@ Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, 
 
 | | Mac / Windows (Tauri, przeglądarka) | iPhone (Safari, aplikacja na ekranie początkowym) |
 | --- | --- | --- |
-| Układ | pasek boczny + lista + panel szczegółów | ekran „Listy” (= pasek boczny) → lista → arkusz szczegółów |
-| Edycja zadania | dwuklik w tytuł / Enter | stuknięcie: tytuł i „Notatki” w miejscu, ⓘ = szczegóły |
+| Układ | pasek boczny (zmienna szerokość) + lista | ekran „Listy” (= pasek boczny) → lista |
+| Edycja zadania | dwuklik / Enter: tytuł i „Notatki” w miejscu | stuknięcie: tytuł i „Notatki” w miejscu |
 | Nowe zadanie | ⌘N (w przeglądarce też N), +, dwuklik w puste miejsce | pływający + , dwa stuknięcia w puste miejsce |
 | Przeciąganie | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok wcześniej = przesunięcie |
-| Akcje na wierszu | Spacja, Delete, menu | przesunięcie w prawo / lewo |
-| Okno węższe niż 1000 px | panel szczegółów nad listą | – |
+| Akcje na wierszu | Spacja, Delete, ⋯ po najechaniu, prawy przycisk myszy | przesunięcie w prawo / lewo, ⋯ w edycji |
+| Nowa lista | ⌘⇧N, dwuklik w puste miejsce paska | „Nowa lista”, dwa stuknięcia w puste miejsce ekranu „Listy” |
 
 ## Dotyk (iOS Safari / PWA)
 

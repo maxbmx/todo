@@ -12,7 +12,7 @@
   };
 </script>
 
-<div class="row" class:phone>
+<div class="row" class:phone data-newlist>
   <span class="dash" aria-hidden="true"></span>
   <input use:focus aria-label="Nazwa nowej listy" autocomplete="off" enterkeyhint="done" placeholder="Nowa lista"
     onblur={(e) => { if (skip) skip = false; else void store.quickList((e.target as HTMLInputElement).value); }}

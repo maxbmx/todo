@@ -12,15 +12,15 @@ Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąga
 | --- | --- | --- | --- |
 | S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; notatki `text-muted`, jedna linia | – |
 | S-02 Najechanie | Kursor (Mac) / dotknięcie (iPhone; dłużej niż `dur-hold` → S-07) | Tło `bg-hover` | Kursor odchodzi, palec puszcza |
-| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania (Mac); ⓘ (iPhone) | Tło `bg-selected`; panel (Mac) / arkusz (iPhone) szczegółów | Esc, „Zamknij”, inne zadanie |
-| S-04 Edycja w miejscu | Dwuklik w tytuł, Enter (Mac); stuknięcie (iPhone) | Pole tekstowe, kursor na końcu; na iPhonie także pole „Notatki” pod tytułem i ⓘ po prawej | Enter / klik obok zapisuje; Esc anuluje |
+| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania | Tło `bg-selected`, widoczne ⋯; układ się nie zmienia | Esc, ←, inne zadanie |
+| S-04 Edycja w miejscu | Dwuklik, Enter na zaznaczonym (Mac); stuknięcie (iPhone) | Pole tytułu (zawija się, kursor na końcu), pod nim „Notatki”, po prawej ⋯ | Enter (Mac) / klik obok zapisuje; Esc anuluje |
 | S-05 Wykonane | Kółko, Spacja, akcja „Wykonane” | Kółko `success` z ✓, tytuł `text-muted` przekreślony; przy ukrytych wykonanych znika po `dur-done` w `dur-anim` | Ponowny klik w kółko |
 | S-06 Nowe | ⌘N, +, dwuklik w puste miejsce | Przerywane kółko `stroke` w `accent`, pole „Nowe zadanie” | Enter zapisuje i otwiera kolejne; klik obok zapisuje; Esc anuluje |
 | S-07 Uniesione | Ruch o 6 px (Mac) / przytrzymanie `dur-hold` (dotyk) | Kopia na `card`, `shadow-lift`, obrót 2,5° narastający w `dur-anim` i cofany przy upuszczeniu; w miejscu docelowym kopia 40%; sąsiedzi rozsuwają się w `dur-anim` | Puszczenie zapisuje; Esc przywraca |
 | S-08 Cel upuszczenia | W trakcie S-07 nad sekcją, kolumną, listą w pasku bocznym | Obwódka `stroke-target` w `accent` | Zmiana celu, koniec |
 | S-09 Akcje przesunięcia (iPhone) | Przesunięcie wiersza | Prawo: „Wykonane” na `success` (dla wykonanego „Przywróć” na `accent`); lewo: „Usuń” na `danger`; pełne przesunięcie wykonuje akcję | Stuknięcie akcji / obok |
 | S-10 Fokus | Tab, VoiceOver | Pierścień fokusu w `accent`; VoiceOver: tytuł, status, sekcja; Enter zaznacza, Spacja odhacza | Inny element |
-| S-11 Wymaga uwagi | Zmiana nie zapisała się w pliku | Ikona ⚠ 16 px w `warning`; w szczegółach opis i „Spróbuj ponownie” | Udany zapis |
+| S-11 Wymaga uwagi | Zmiana nie zapisała się w pliku | Ikona ⚠ 16 px w `warning`; nad listą pasek z „Spróbuj ponownie” | Udany zapis |
 
 Zadanie w „Ostatnio usuniętych” to S-01 z tytułem `text-muted`, bez kółka i bez przeciągania.
 
@@ -30,8 +30,9 @@ Zadanie w „Ostatnio usuniętych” to S-01 z tytułem `text-muted`, bez kółk
 
 | Element | Kursor |
 | --- | --- |
-| Pola edytowane jednym kliknięciem (nazwa listy w nagłówku, nazwa sekcji, pola w szczegółach, nowe zadanie) | I-belka |
+| Pola edytowane jednym kliknięciem (nazwa listy w nagłówku, nazwa sekcji, pola edycji, nowe zadanie) | I-belka |
 | Tytuł zadania w wierszu, wiersz, lista w pasku bocznym, przyciski, menu, elementy nieaktywne | Strzałka |
 | Karta na tablicy, nagłówek kolumny | Otwarta dłoń |
 | W trakcie przeciągania | Zaciśnięta dłoń |
+| Uchwyt szerokości paska bocznego | Strzałki w bok (`col-resize`) |
 | Linki | Rączka |

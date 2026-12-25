@@ -8,7 +8,6 @@ Każdy widok ma ten sam układ opisu (szablon: [_template.md](./_template.md)): 
 | Lista zadań | [task-list.md](./task-list.md) | `MainView.svelte`, `Groups.svelte`, `TaskRow.svelte`, `InlineAdd.svelte` |
 | Tablica | [board.md](./board.md) | `Board.svelte` |
 | Nawigacja list: pasek boczny (Mac) i ekran „Listy” (iPhone) | [lists-nav.md](./lists-nav.md) | `Sidebar.svelte`, `PhoneHome.svelte`, `ListRow.svelte`, `NewListRow.svelte` |
-| Szczegóły zadania: panel (Mac) i arkusz (iPhone) | [task-details.md](./task-details.md) | `Detail.svelte` |
 | Wyszukiwanie | [search.md](./search.md) | `SearchModal.svelte`, `MainView.svelte` |
 | Ostatnio usunięte | [trash.md](./trash.md) | `MainView.svelte`, `Groups.svelte` |
 | Ustawienia | [settings.md](./settings.md) | `Settings.svelte` |
@@ -19,7 +18,7 @@ Każdy widok ma ten sam układ opisu (szablon: [_template.md](./_template.md)): 
 
 - Typografia systemowa: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif`.
 - Tekst podstawowy: Mac 14 px, iPhone 17 px (jak tekst „Body” w iOS).
-- Cienie tylko dla elementów unoszących się nad treścią (menu, okno, arkusz, przeciągany element); kontenery treści bez cieni i ramek.
+- Cienie tylko dla elementów unoszących się nad treścią (menu, okno, przeciągany element, pole „Usuń”); kontenery treści bez cieni i ramek.
 - Linie oddzielające 0,5 px w kolorze `sep`.
 - Stany zadania S-01–S-11: [../states.md](../states.md); decyzje spójności: [../consistency.md](../consistency.md).
 

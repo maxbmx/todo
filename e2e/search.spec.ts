@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { isPhone, openTask, start, phoneOnly } from "./helpers";
+import { isPhone, start, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/007-search/spec.md (007 – wyszukiwanie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -28,7 +28,7 @@ test("SRCH-01: Mac: wyszukiwanie w oknie ⌘K – strzałki, Enter otwiera zadan
   const title = (await hits.nth(1).locator(".t").textContent())?.trim() ?? "";
   await q.press("Enter");
   await expect(dlg).toHaveCount(0);
-  await expect(page.getByRole("textbox", { name: "Tytuł" })).toHaveValue(title);
+  await expect(page.locator(".task.sel")).toContainText(title);
   // „/” też otwiera wyszukiwanie
   await page.locator("main").click({ position: { x: 300, y: 500 } });
   await page.keyboard.press("/");
@@ -61,7 +61,11 @@ test.describe("iPhone", () => {
     await page.getByRole("button", { name: "Szukaj", exact: true }).click();
     await page.getByRole("textbox", { name: "Szukaj zadań" }).fill("zarowke");
     await expect(page.locator(".task")).toHaveCount(1);
-    await openTask(page, "Wymienić żarówkę");
-    await expect(page.getByRole("complementary", { name: "Szczegóły zadania" })).toBeVisible();
+    await page.locator(".task .title").click();
+    // otwiera listę zadania i podświetla je do pierwszego stuknięcia
+    await expect(page.getByRole("textbox", { name: "Nazwa listy" })).toHaveValue("Dom");
+    await expect(page.locator(".task.sel")).toContainText("Wymienić żarówkę");
+    await page.mouse.click(200, 700);
+    await expect(page.locator(".task.sel")).toHaveCount(0);
   });
 });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { groupsFor } from "../app/groups";
+  import { dnd } from "../app/dnd.svelte";
   import { store } from "../app/store.svelte";
   import Badge from "./Badge.svelte";
   import Board from "./Board.svelte";
@@ -129,7 +130,7 @@
     <Groups {groups} {phone} />
     {#if empty}<p class="empty">{empty}</p>{/if}
   {/if}
-  {#if phone && canAdd}
+  {#if phone && canAdd && !(board && dnd.drag)}
     <button class="fab" aria-label="Nowe zadanie" onclick={addHere}><Icon name="plus" size={26} /></button>
   {/if}
 </main>

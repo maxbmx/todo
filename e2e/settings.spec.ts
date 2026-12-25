@@ -58,6 +58,49 @@ test("SET-02: motyw z Ustawień: Ciemny zostaje po przeładowaniu", async ({ pag
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(28, 28, 30)");
 });
 
+test("SET-04: Mac: szerokość paska bocznego: mysz, klawiatura, zakres, reset i zapamiętanie", async ({ page }) => {
+  test.skip(isPhone(page), "pasek boczny jest na Macu/Windows");
+  await start(page);
+  const side = page.locator("nav.side");
+  const grip = page.getByRole("separator", { name: "Szerokość paska bocznego" });
+  const width = async () => Math.round((await side.boundingBox())!.width);
+  const drag = async (dx: number) => {
+    const b = (await grip.boundingBox())!;
+    await page.mouse.move(b.x + 4, 300);
+    await page.mouse.down();
+    await page.mouse.move(b.x + 4 + dx, 300, { steps: 6 });
+    await page.mouse.up();
+  };
+  expect(await width()).toBe(240);
+  await drag(80);
+  expect(await width()).toBe(320);
+  await page.reload();
+  await expect(side).toBeVisible();
+  expect(await width()).toBe(320);
+  await drag(500);
+  expect(await width()).toBe(400);
+  await drag(-600);
+  expect(await width()).toBe(200);
+  await grip.focus();
+  await page.keyboard.press("ArrowRight");
+  expect(await width()).toBe(216);
+  await expect(page.locator(".side .active")).toContainText("Inbox"); // strzałki na uchwycie nie zmieniają listy
+  await grip.dblclick();
+  expect(await width()).toBe(240);
+  await drag(160);
+  // wąskie okno przycina, ale nie nadpisuje zapisanej szerokości
+  await page.setViewportSize({ width: 720, height: 700 });
+  await expect.poll(width).toBe(360);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect.poll(width).toBe(400);
+  for (const bad of [9999, -5, "x", null]) {
+    await page.evaluate((v) => localStorage.setItem("settings.v2", JSON.stringify({ folder: "todo", recent: [], sidebarWidth: v })), bad);
+    await page.reload();
+    await expect(side).toBeVisible();
+    expect([200, 240, 400]).toContain(await width());
+  }
+});
+
 test.describe("iPhone", () => {
   phoneOnly();
 

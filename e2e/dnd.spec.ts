@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { external, board, file, lift, sections, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/005-drag-and-drop/spec.md (005 – przeciąganie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -129,6 +129,78 @@ test("DND-08 regresja: Esc w trakcie przeciągania listy przywraca kolejność i
   await page.waitForTimeout(200);
   expect(await names()).toEqual(before);
   await expect(page.getByRole("heading", { name: "Inbox" })).toBeVisible();
+});
+
+/** Podnosi kartę i prowadzi ją nad kosz (pojawia się dopiero w trakcie przeciągania). */
+async function toBin(page: Page, text: string) {
+  const c = (await task(page, text).boundingBox())!;
+  await lift(page, { x: c.x + 100, y: c.y + 14 }, { x: c.x + 100, y: c.y + 60 });
+  const bin = page.locator("[data-trash]");
+  await expect(bin).toBeVisible();
+  await page.waitForTimeout(250);
+  const b = (await bin.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+  await expect(bin).toHaveClass(/over/);
+}
+
+test("DND-10: tablica: upuszczenie karty na kosz usuwa, Cofnij przywraca na miejsce, Esc nic nie zmienia", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  await board(page);
+  await expect(page.locator("[data-trash]")).toHaveCount(0);
+  const before = await file(page, "praca.md");
+  const order = await page.locator(".task .title").allInnerTexts();
+  await page.locator(".col[data-sec='Sprzedaż']").evaluate((e) => e.scrollIntoView({ inline: "start" }));
+  await page.waitForTimeout(400);
+  await toBin(page, "Oferta dla klienta");
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(page.locator("[data-trash]")).toHaveCount(0);
+  expect(await file(page, "praca.md")).toBe(before);
+  // nad kosz i z powrotem nad kolumnę
+  await toBin(page, "Oferta dla klienta");
+  const u = (await task(page, "Umowa – poprawki").boundingBox())!;
+  await page.mouse.move(u.x + 100, u.y + u.height + 10, { steps: 6 });
+  await page.mouse.up();
+  await expect(task(page, "Oferta dla klienta")).toHaveCount(1);
+  await page.keyboard.press("Control+z");
+  await toBin(page, "Oferta dla klienta");
+  await page.mouse.up();
+  await expect(task(page, "Oferta dla klienta")).toHaveCount(0);
+  await expect(page.locator("[data-trash]")).toHaveCount(0);
+  expect(await page.locator(".task .title").allInnerTexts()).toEqual(order.filter((t) => !t.startsWith("Oferta")));
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect.poll(() => page.locator(".task .title").allInnerTexts()).toEqual(order);
+  expect(await file(page, "praca.md")).toBe(before);
+});
+
+test("DND-10: karta nad koszem nie przewija widoku; kosza nie ma na liście ani przy przeciąganiu sekcji", async ({ page }) => {
+  await start(page);
+  const many = Array.from({ length: 40 }, (_, i) => `- [ ] Karta nr ${i + 101}`).join("\n");
+  await external(page, "dom.md", `---\nview: board\n---\n# Dom\n\n## Długa\n\n${many}\n\n## Druga\n`);
+  await openList(page, /^Dom/);
+  await expect(page.locator(".board")).toBeVisible();
+  const top = () => page.evaluate(() => (document.querySelector("main")!.scrollTop || 0) + document.scrollingElement!.scrollTop);
+  await toBin(page, "Karta nr 103");
+  const at = await top();
+  await page.waitForTimeout(700);
+  expect(await top()).toBe(at);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await page.evaluate(() => { document.querySelector("main")!.scrollTop = 0; document.scrollingElement!.scrollTop = 0; });
+  const h = (await page.locator(".col[data-sec='Długa'] h2").boundingBox())!;
+  await lift(page, { x: h.x + 150, y: h.y + 10 }, { x: h.x + 190, y: h.y + 10 });
+  await expect(page.locator(".col.lifted")).toHaveCount(1);
+  await expect(page.locator("[data-trash]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await openList(page, /^Praca/);
+  const c = (await task(page, "Umowa – poprawki").boundingBox())!;
+  await lift(page, { x: c.x + 150, y: c.y + 10 }, { x: c.x + 150, y: c.y + 50 });
+  await expect(page.locator(".ghost")).toBeVisible();
+  await expect(page.locator("[data-trash]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
 });
 
 test.describe("iPhone", () => {

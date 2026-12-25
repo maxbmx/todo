@@ -22,7 +22,7 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 
 ## 5. Interakcje
 - ⌘K / „Szukaj” otwiera z fokusem w polu; wyniki zmieniają się przy każdym znaku (SRCH-02).
-- ↑ ↓ wybierają wynik, Enter otwiera zadanie na jego liście, Esc zamyka (SRCH-01).
+- ↑ ↓ wybierają wynik, Enter otwiera listę zadania i zaznacza je, Esc zamyka (SRCH-01).
 
 ## 6. Stany widoku
 - **Puste pole** – „Wpisz fragment tytułu, opisu lub nazwy listy.”

@@ -38,8 +38,10 @@ test("GEN-04: klawiatura: strzałki, spacja, ? i N", async ({ page }) => {
   test.skip(isPhone(page), "klawiatura sprzętowa");
   await start(page);
   await openList(page, /^Praca/);
-  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter"); // z listy do pierwszego zadania (GEN-13)
   await expect(page.locator(".task.sel")).toContainText("Strategia na 2027");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator(".task.sel")).toContainText("Oferta dla klienta");
   await page.keyboard.press("?");
   await expect(page.getByRole("dialog", { name: "Skróty klawiszowe" })).toBeVisible();
   await page.keyboard.press("Escape");
@@ -115,6 +117,48 @@ test.describe("iPhone", () => {
     }));
     expect(stuck).toEqual({ dragged: 0, slots: 0, half: 0 });
   });
+});
+
+test("GEN-13: strzałki po listach, Enter i → do zadań, Esc i ← z powrotem", async ({ page }) => {
+  test.skip(isPhone(page), "klawiatura sprzętowa");
+  await start(page);
+  await openList(page, /^Dom/);
+  const active = page.locator(".side .active");
+  const sel = page.locator(".task.sel");
+  await page.keyboard.press("ArrowDown");
+  await expect(active).toContainText("Praca");
+  await expect(sel).toHaveCount(0);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown"); // koniec listy – bez zawijania
+  await expect(active).toContainText("Hobby");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowUp");
+  await expect(active).toContainText("Inbox");
+  // zadania
+  await page.keyboard.press("ArrowDown");
+  await task(page, "Kupić ręcznik").click();
+  await page.keyboard.press("ArrowDown");
+  await expect(sel).toContainText("Wymienić żarówkę");
+  await expect(active).toContainText("Dom");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("ArrowDown");
+  await expect(active).toContainText("Praca");
+  await page.keyboard.press("ArrowRight");
+  await expect(sel).toContainText("Strategia");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowUp");
+  await expect(active).toContainText("Dom");
+  // kliknięty przycisk listy ma fokus przeglądarki – Enter wchodzi do zadań, zamiast klikać go drugi raz
+  await openList(page, /^Praca/);
+  await page.keyboard.press("Enter");
+  await expect(sel).toContainText("Strategia");
+  // usunięte i odhaczone zadanie nie gubi strzałek
+  await page.keyboard.press("Backspace");
+  await expect(sel).toContainText("Oferta");
+  await page.keyboard.press("ArrowDown");
+  await expect(sel).toContainText("Umowa");
+  await page.keyboard.press("Escape");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowDown");
+  await expect(active).toContainText("Ostatnio usunięte");
 });
 
 test("GEN-07: zmiana pliku z zewnątrz pojawia się w aplikacji", async ({ page }) => {

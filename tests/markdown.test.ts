@@ -23,10 +23,3 @@ describe("TASK-08 podgląd Markdown w opisie", () => {
     expect(html).toContain('<a href="https://example.com"');
   });
 });
-
-describe("TASK-08 opis w jednej linii na liście", () => {
-  it("bez znaczników", async () => {
-    const { plainText } = await import("../src/core/markdown");
-    expect(plainText("Wersja z **dwoma** _wariantami_\n\n- tani\n- [x] drogi\n[cennik](https://e.com)")).toBe("Wersja z dwoma wariantami tani drogi cennik");
-  });
-});

@@ -15,7 +15,8 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
   - Toast: tekst, „Cofnij”
   - ShortcutsDialog
   - DragGhost (kopia przeciąganego elementu)
-- Menu listy, menu sekcji
+- Menu listy, menu sekcji, menu zadania (TaskMenu)
+- Pole „Usuń” na tablicy (DND-10)
 - LookPicker: 8 kolorów, 8 ikon
 
 ## 4. Wygląd
@@ -25,8 +26,8 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 - Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie `radius-m`.
 
 ## 5. Interakcje
-- Menu i okienka zamyka klik / stuknięcie obok, Esc i przewinięcie (GEN-03); ↑ ↓ wybierają pozycję, Enter ją uruchamia.
-- Potwierdzenie: Esc = Anuluj, klik w przyciemnienie = Anuluj.
+- Menu i okienka zamyka klik / stuknięcie obok, Esc i kółko myszy (GEN-03); ↑ ↓ wybierają pozycję, Enter ją uruchamia.
+- Potwierdzenie: Enter = akcja, Esc = Anuluj, klik w przyciemnienie = Anuluj.
 - Komunikat znika po 6 s albo przy następnej zmianie; „Cofnij” cofa tylko swoją zmianę (UNDO-04).
 
 ## 6. Stany widoku

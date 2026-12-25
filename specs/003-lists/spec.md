@@ -10,7 +10,7 @@
 
 - **LIST-01** Inbox (`inbox.md`) jest zawsze pierwszy; nie da się go usunąć, przestawić ani zmienić mu nazwy.
 - **LIST-02** Pusty, dostępny folder dostaje listy Dom (ikona dom), Praca (teczka) i Hobby (gwiazdka); Dom z zadaniami „Posprzątać kuchnię”, „Kupić ręcznik papierowy”, „Wymienić żarówkę w garderobie”.
-- **LIST-03** Lista: tworzenie (⌘⇧N, „Nowa lista”, pole nazwy w miejscu, Enter tworzy plik), zmiana nazwy w miejscu (pasek boczny – dwuklik, nagłówek – zwykłe pole), usuwanie z potwierdzeniem (lista trafia do kosza, UNDO-05).
+- **LIST-03** Lista: tworzenie (⌘⇧N, „Nowa lista”, dwuklik / dwa stuknięcia w puste miejsce paska bocznego lub ekranu „Listy”; pole nazwy w miejscu, Enter tworzy plik), zmiana nazwy w miejscu (pasek boczny – dwuklik, nagłówek – zwykłe pole), usuwanie z potwierdzeniem (lista trafia do kosza, UNDO-05).
 - **LIST-04** Ikona z 8 i kolor z 8 (`icon`, `color` we frontmatterze); starsze wartości pokazywane jako najbliższy odpowiednik, plik bez zmian do nowego wyboru.
 - **LIST-05** „Pokaż wykonane zadania” per lista (`show_completed: true`); zostaje po zmianie listy i ponownym otwarciu.
 - **LIST-06** Widok Lista / Tablica per lista (`view: board`); przełączenie nie zmienia danych.

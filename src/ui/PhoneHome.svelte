@@ -15,11 +15,14 @@
     flushSync();
     document.querySelector<HTMLInputElement>('input[aria-label="Szukaj zadań"]')?.focus();
   }
+  /** LIST-03: dwa stuknięcia w puste miejsce ekranu = nowa lista. */
+  const dbl = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest("button, input, [data-lrow], [data-newlist]")) store.newList = true; };
   const lists = $derived(reo.arrange("lists", store.userLists, (l) => l.path));
 </script>
 
 <!-- Ten sam układ co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte, stopka „Nowa lista” + ustawienia. -->
-<div class="home">
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="home" ondblclick={dbl}>
   <h1 class="sr">Listy</h1>
   <button class="row" onclick={openSearch}>
     <span class="ico"><Icon name="search" size={24} /></span>

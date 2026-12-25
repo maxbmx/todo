@@ -13,7 +13,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Pływający + (iPhone) | `src/ui/MainView.svelte`, `src/ui/PhoneHome.svelte` | 56 × 56 px, `accent`, `radius-l`, bez cienia, prawy dolny róg | jak ⌘N |
 | Przełącznik segmentowy | `.seg` | tło `fill`, wybrany segment `card` + `shadow-card` | jeden wygląd dla widoku i motywu |
 | Pole edycji w miejscu | `.edit` | bez ramki i tła, sam kursor | Enter / klik obok zapisuje, Esc anuluje |
-| Menu | `src/ui/Menu.svelte` | tło `pop`, `shadow-pop`, `radius-l`, padding 6 px, 14 px (iPhone 17 px), grubość 400 | warstwa nad aplikacją, pod przyciskiem do jego prawej krawędzi albo nad nim; zamyka klik obok, Esc, przewinięcie; ↑ ↓ Home End, Enter; `role="menu"` |
+| Menu | `src/ui/Menu.svelte` | tło `pop`, `shadow-pop`, `radius-l`, padding 6 px, 14 px (iPhone 17 px), grubość 400 | warstwa nad aplikacją, pod przyciskiem do jego prawej krawędzi albo nad nim; zamyka klik obok, Esc, kółko myszy; ↑ ↓ Home End, Enter; `role="menu"` |
 | Pozycja menu | `src/ui/MenuItem.svelte` | 8 × 10 px, `radius-s`; `danger` = tekst `red` | `role="menuitem"` |
 | Trzy kropki | `src/ui/MoreIcon.svelte` | 16 px (nagłówek listy 20 px) | ikona przycisku „Więcej” |
 | Ikona | `src/ui/Icon.svelte` | linia 1 px niezależnie od rozmiaru | ozdobna (`aria-hidden`) |
@@ -26,7 +26,8 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Wiersz zadania | `src/ui/TaskRow.svelte` | kółko 20 px (iPhone 24 px), tytuł, opis | stany S-01–S-11 ([states.md](./states.md)) |
 | Karta na tablicy | `src/ui/TaskRow.svelte` (`card`) | tło `card`, `shadow-card` | jak wiersz |
 | Nowe zadanie | `src/ui/InlineAdd.svelte` | przerywane kółko w `accent` | S-06 |
-| Szczegóły | `src/ui/Detail.svelte` | panel (Mac) / arkusz (iPhone) | Esc, „Zamknij” / „Gotowe” |
+| Menu zadania | `src/ui/TaskMenu.svelte` | jak każde menu | ⋯ albo prawy przycisk myszy; „Przenieś do…”, „Usuń zadanie”; w koszu „Przywróć”, „Usuń na zawsze…” (TASK-11) |
+| Pole „Usuń” (kosz) | `src/ui/Overlays.svelte` (`.bin`) | tło `pop`, `shadow-pop`, `radius-l`, 240 × 56 px, tekst `red`; nad nim ramka `stroke-target` w `danger` | tylko w trakcie przeciągania karty na tablicy (DND-10) |
 
 ## Układ i okna
 
@@ -35,6 +36,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Aplikacja | `src/ui/App.svelte` | układ Mac / iPhone, próg 700 px | skróty klawiszowe |
 | Szkielet wczytywania | `src/ui/Skeleton.svelte` | paski `fill` | GEN-11 |
 | Pasek boczny | `src/ui/Sidebar.svelte` | tło `side`; wybrana lista `bg-active` | kolejność: Szukaj, Inbox, listy, Ostatnio usunięte |
+| Uchwyt szerokości paska | `src/ui/SideGrip.svelte` | niewidoczny, 8 px, kursor `col-resize` | przeciąganie, ← →, dwuklik przywraca domyślną (SET-04); `role="separator"` |
 | Ekran „Listy” (iPhone) | `src/ui/PhoneHome.svelte` | jak pasek boczny, wiersze 56 px | ta sama kolejność |
 | Wiersz listy | `src/ui/ListRow.svelte` | znaczek, nazwa, liczba zadań | klik otwiera, dwuklik zmienia nazwę, przeciąganie zmienia kolejność |
 | Nowa lista | `src/ui/NewListRow.svelte` | przerywane kółko w `accent` | Enter / klik obok tworzy, Esc anuluje |

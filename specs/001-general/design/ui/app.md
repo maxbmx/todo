@@ -1,36 +1,33 @@
 # UI — Układ aplikacji
 
 ## 1. Cel widoku
-Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy, zadania, szczegóły), na iPhonie jeden ekran na raz, jak w aplikacjach systemowych.
+Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy i zadania), na iPhonie jeden ekran na raz, jak w aplikacjach systemowych.
 
 ## 2. Layout
-- **Mac / Windows / przeglądarka (okno > 700 px)**: trzy kolumny w poziomie (`.desk`, flex):
-  - pasek boczny 240 px,
-  - lista zadań – reszta szerokości,
-  - panel szczegółów 330 px (tylko gdy zadanie jest otwarte).
-- **Okno 701–1000 px**: panel szczegółów wysuwa się nad listę (pozycja absolutna, `shadow-pop`), lista nie zwęża się.
-- **iPhone (≤ 700 px)**: jedna kolumna (`.phone`), nawigacja stosem: „Listy” → lista → arkusz szczegółów.
+- **Mac / Windows / przeglądarka (okno > 700 px)**: dwie kolumny w poziomie (`.desk`, flex):
+  - pasek boczny `side-w` (240 px, zmienna 200–400 px, SET-04),
+  - lista zadań – reszta szerokości.
+- **iPhone (≤ 700 px)**: jedna kolumna (`.phone`), nawigacja stosem: „Listy” → lista.
 - Wysokość: 100% okna; przewija się kolumna, nie cała strona (Mac). Na iPhonie przewija się strona, paski górny i dolny zostają.
 - Bezpieczne obszary iPhone'a: `env(safe-area-inset-top/bottom)` w paskach, pływającym przycisku i komunikacie.
 
 ## 3. Hierarchia komponentów
 - App
   - Welcome (bez folderu)
-  - Mac: Sidebar · MainView · Detail
-  - iPhone: PhoneHome **albo** MainView · Detail (arkusz)
+  - Mac: Sidebar · SideGrip · MainView
+  - iPhone: PhoneHome **albo** MainView
   - SearchModal (⌘K, Mac)
   - Settings (okno)
-  - Overlays: potwierdzenie, komunikat z „Cofnij”, skróty klawiszowe, kopia przeciąganego elementu
+  - Overlays: potwierdzenie, komunikat z „Cofnij”, skróty klawiszowe, kopia przeciąganego elementu, menu zadania, pole „Usuń”
   - Pasek błędu (`.err`, u góry na środku)
 
 ## 4. Wygląd
-- Tło treści `bg`; pasek boczny i ekran „Listy” `side`; arkusz i ustawienia `bg-2`.
+- Tło treści `bg`; pasek boczny i ekran „Listy” `side`; ustawienia `bg-2`.
 - Granica paska bocznego: linia 0,5 px `side-line` (bez cienia).
-- Granica panelu szczegółów: linia 0,5 px `sep`.
 
 ## 5. Interakcje
 - ⌘\ chowa / pokazuje pasek boczny (SET-03); schowany wysuwa się po najechaniu na lewą krawędź.
-- Esc zamyka to, co jest na wierzchu: okno, menu, edycję, przeciąganie, szczegóły.
+- Esc zamyka to, co jest na wierzchu: okno, menu, edycję, przeciąganie, zaznaczenie.
 - „Wstecz” na iPhonie: przycisk „‹ Listy” w lewym górnym rogu.
 
 ## 6. Stany widoku
@@ -47,16 +44,16 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy, za
 
 ## 7. Animacje
 - Wszystkie przejścia i animacje: `dur-anim` (200 ms), krzywa `ease`; nic innego nie jest dozwolone (test `tests/tokens.test.ts`).
-- Wysunięcie panelu i paska bocznego: bez animacji położenia (pojawia się od razu).
+- Wysunięcie paska bocznego: bez animacji położenia (pojawia się od razu).
 - „Ogranicz ruch”: wszystkie animacje i przejścia wyłączone (`animation: none`, czasy 0).
 
 ## 8. Responsywność
-- Punkty przełamania: **700 px** (Mac ↔ iPhone) i **1000 px** (panel obok ↔ panel nad listą).
+- Punkt przełamania: **700 px** (Mac ↔ iPhone).
 - O sposobie obsługi decyduje wskaźnik: `(hover: hover)` – efekty najechania; `(pointer: coarse)` – pola ≥ 16 px, większe przełączniki.
 
 ## 9. Dostępność
 - Język strony `pl`; nagłówek h1 na każdym ekranie (na ekranie „Listy” ukryty wizualnie).
-- Kolejność fokusu: pasek boczny → lista → panel.
+- Kolejność fokusu: pasek boczny → uchwyt szerokości → lista.
 
 ## 10. Kryteria akceptacji
 - [x] Brak przewijania poziomego przy 320 px (pomiar; `e2e/screens.spec.ts`).

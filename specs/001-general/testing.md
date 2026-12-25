@@ -32,7 +32,7 @@ Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `met
 
 ## 2. Funkcjonalne (Playwright, `e2e/`)
 
-Każdy scenariusz akceptacyjny ze `spec.md` na Macu (Chrome) i iPhonie (Chrome, w CI także Safari): dodawanie, odhaczanie, przeciąganie zadań / sekcji / list, przesunięcia, edycja w miejscu, szczegóły i „Przenieś do…”, kosz, wyszukiwanie, ustawienia, motyw. Sprawdzany jest stan w trakcie interakcji (nie tylko wynik) i elementy obok (zadania bez sekcji, Inbox, inne wiersze).
+Każdy scenariusz akceptacyjny ze `spec.md` na Macu (Chrome) i iPhonie (Chrome, w CI także Safari): dodawanie, odhaczanie, przeciąganie zadań / sekcji / list, przesunięcia, edycja w miejscu, menu ⋯ i „Przenieś do…”, kosz, wyszukiwanie, ustawienia, motyw. Sprawdzany jest stan w trakcie interakcji (nie tylko wynik) i elementy obok (zadania bez sekcji, Inbox, inne wiersze).
 
 ## 3. Niefunkcjonalne
 

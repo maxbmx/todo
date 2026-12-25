@@ -17,7 +17,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-01** Wygląd tylko z tokenów (`design/tokens.md`) i według `design/states.md` oraz `design/consistency.md`. Żadnych efektów wizualnych (cień, poświata, gradient, rozmycie, animacja, nowy wygląd elementu) spoza specyfikacji; nowy efekt tylko po ustaleniu z właścicielem produktu i zapisaniu go najpierw w specyfikacji.
 - **GEN-02** Jasny i ciemny motyw; oba z tych samych tokenów; „Ogranicz ruch” zeruje czasy animacji.
 - **GEN-03** Ten sam element wygląda i działa tak samo wszędzie (Mac i iPhone, lista i tablica): menu i okienka zamyka stuknięcie / kliknięcie obok i Esc, jeden wygląd edycji w miejscu, jeden wygląd przycisków (`design/components.md`).
-- **GEN-04** Skróty Mac: ⌘N, ⌘⇧N, ⌘K, ⌘Z, ⌘⇧Z, ⌘\, ⌘,, ↑ ↓, ⌘↑ ⌘↓, Spacja, Enter, Delete, Esc, ?; w przeglądarce, która rezerwuje ⌘N, działa też N.
+- **GEN-04** Skróty Mac: ⌘N, ⌘⇧N, ⌘K, ⌘Z, ⌘⇧Z, ⌘\, ⌘,, ↑ ↓ ← → (GEN-13), ⌘↑ ⌘↓, Spacja, Enter, Delete / Backspace, Esc, ?; w przeglądarce, która rezerwuje ⌘N, działa też N.
 - **GEN-05** Błędy zapisu są widoczne: pasek „Spróbuj ponownie” nad listą i ⚠ przy zadaniach pliku (S-11). Niedostępny folder nigdy nie jest traktowany jak pusty: komunikat i wybór folderu, żadnych domyślnych list ani pustych plików.
 - **GEN-06** Dotyk (iOS Safari, aplikacja na ekranie początkowym) według `design/platforms.md`: pola ≥ 16 px, każdy przycisk ma obszar stuknięcia ≥ 44 × 44 px, nic nie wychodzi poza ekran, przyciski na siebie nie nachodzą.
 - **GEN-07** Zmiany plików z zewnątrz pojawiają się w aplikacji; zmiany równoczesne są łączone, nic nie znika.
@@ -25,6 +25,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-09** Operacja na liście 1 000 zadań trwa < 50 ms (reakcja na klik i start przeciągania bez widocznego opóźnienia).
 - **GEN-11** Wczytywanie folderu (start, „Otwórz inny folder”) pokazuje szkielet ekranu, który zaraz się pojawi: Mac – pasek boczny i 5 wierszy listy, iPhone – ekran „Listy” z 5 wierszami. Szkielet jest statyczny, pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga) i ma `role="status"` „Wczytywanie…”.
 - **GEN-12** Nagłówek listy i jej treść zajmują całą szerokość kolumny, tak samo w widoku listy i tablicy – bez ograniczenia szerokości (ustalone 2026-12-25: przy szerokiej tablicy ograniczony nagłówek był niespójny z resztą).
+- **GEN-13** Strzałki na Macu: gdy żadne zadanie nie jest zaznaczone (np. po kliknięciu listy), ↑ ↓ przechodzą po pozycjach paska bocznego – Inbox, listy, „Ostatnio usunięte” – bez zawijania. Enter albo → zaznacza pierwsze zadanie, kliknięcie zadania – kliknięte; wtedy ↑ ↓ chodzą po zadaniach. Esc albo ← czyści zaznaczenie i wraca do list.
 - **GEN-10** Odporność: dowolna seria gestów (stuknięcia, przesunięcia, przeciąganie, edycja) nie powoduje błędów strony ani zawieszonych stanów.
 
 ## Kryteria sukcesu

@@ -82,4 +82,4 @@ show_completed: true
 
 ## Ustawienia urządzenia (poza folderem)
 
-Wybrany folder, ostatnio otwierane foldery, motyw (system / jasny / ciemny) i schowany pasek boczny są zapisane lokalnie na urządzeniu.
+Wybrany folder, ostatnio otwierane foldery, motyw (system / jasny / ciemny) oraz schowanie i szerokość paska bocznego są zapisane lokalnie na urządzeniu.

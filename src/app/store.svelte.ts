@@ -1,4 +1,5 @@
 import { flushSync } from "svelte";
+import { groupsFor } from "./groups";
 import { doneSound } from "./sound";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
@@ -11,7 +12,7 @@ import { parseTask, type Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
-import { buildLists, buildTasks, fold, isListFile, isPlainFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
+import { buildLists, buildTasks, clampSide, fold, isListFile, isPlainFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
 
 /** Po tylu dniach usunięte zadania znikają z plików. */
 const TRASH_DAYS = 30;
@@ -38,6 +39,8 @@ export interface Settings {
   theme?: "system" | "light" | "dark";
   /** Pasek boczny schowany (Mac/Windows, ⌘\). */
   sidebarHidden?: boolean;
+  /** Szerokość paska bocznego w px (SET-04); brak = domyślna. */
+  sidebarWidth?: number;
 }
 
 // Jak w projekcie: na pasku bocznym Inbox i własne listy; listy inteligentne można włączyć w Ustawieniach.
@@ -64,6 +67,7 @@ export interface DropTarget {
   before: string | null; // id zadania
   drop: string | null; // "sec:<nazwa>" | "day:<data>" | "non:"
   list: string | null; // ścieżka listy w pasku bocznym
+  trash?: boolean; // pole „Usuń” na tablicy (DND-10)
 }
 
 const kv = createKV();
@@ -94,6 +98,10 @@ class Store {
   /** Wykonane odsłonięte na chwilę (np. otwarcie wykonanego zadania z wyszukiwania), bez zmiany pliku. */
   revealDone = $state(false);
   selected = $state<string | null>(null);
+  /** Otwarte menu zadania: id i miejsce na ekranie (przycisk ⋯ albo kursor). */
+  menu = $state.raw<{ id: string; rect: { left: number; right: number; top: number; bottom: number }; cursor: boolean } | null>(null);
+  /** Zadanie, które ma przejść do edycji w miejscu (Enter na zaznaczonym). */
+  editing = $state<string | null>(null);
   /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji). */
   inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
@@ -498,7 +506,13 @@ class Store {
     return this.tasks.some((t) => t.path === path && !t.section) ? ["", ...inFile] : inFile;
   }
 
+  /** Pozycje paska bocznego w kolejności na ekranie (GEN-13). */
+  navOrder(): ViewId[] {
+    return ["inbox", ...this.userLists.map((l) => l.path), ...(this.trash.length ? ["trash"] : [])];
+  }
+
   go(view: ViewId): void {
+    this.menu = null;
     this.view = view;
     this.prevView = view;
     this.query = "";
@@ -527,7 +541,7 @@ class Store {
     this.sq = "";
   }
 
-  /** Otwiera wynik: jego listę i szczegóły zadania (wykonane – z włączonym pokazywaniem wykonanych). */
+  /** Otwiera wynik: jego listę z zaznaczonym zadaniem (wykonane – z włączonym pokazywaniem wykonanych). */
   openHit(t: UiTask | undefined): void {
     if (!t) return;
     this.closeSearch();
@@ -536,6 +550,12 @@ class Store {
     this.selected = t.id;
     // Znalezione zadanie może być poza ekranem (np. w dalszej kolumnie tablicy).
     queueMicrotask(() => requestAnimationFrame(() => document.querySelector(`[data-tid="${CSS.escape(t.id)}"]:not([data-slot])`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" })));
+  }
+
+  /** SET-04: szerokość paska bocznego w trakcie przeciągania uchwytu; zapis dopiero po puszczeniu. */
+  sideWidth(px: number, save: boolean): void {
+    this.settings.sidebarWidth = clampSide(px, window.innerWidth);
+    if (save) void this.saveSettings();
   }
 
   toggleSidebar(): void {
@@ -643,21 +663,35 @@ class Store {
     return same?.id ?? null;
   }
 
+  /** Każde „Usuń” (menu, klawisz, przesunięcie, kosz): zadanie od razu do kosza z „Cofnij”; na zawsze – po potwierdzeniu. */
+  async askRemove(id: string): Promise<void> {
+    if (this.task(id)?.deleted) this.confirm = { kind: "task", id };
+    else await this.remove(id);
+  }
+
   /**
-   * Usuwa zadanie do „Ostatnio usuniętych”: trafia do Inboxu jako anulowane (- [-] … ❌ data),
+   * Usuwa zadanie do „Ostatnio usuniętych”: zostaje na swoim miejscu jako anulowane (- [-] … ❌ data),
    * tak jak w Obsidian Tasks. Zadanie, które już tam jest, znika z pliku na zawsze.
+   * Gdy było zaznaczone, zaznacza się następne widoczne (przy ostatnim – poprzednie).
    */
   async remove(id: string): Promise<void> {
     const t = this.task(id);
     if (!t) return;
+    const at = this.selected === id ? this.order().indexOf(id) : -1;
     if (this.selected === id) this.selected = null;
     this.confirm = null;
-    if (t.deleted) {
-      await this.commit({ [t.path]: deleteTaskMd(this.files[t.path] ?? "", t.ref) });
-      return this.flash("Usunięto na zawsze");
+    const saving = this.commit(t.deleted ? { [t.path]: deleteTaskMd(this.files[t.path] ?? "", t.ref) } : this.toTrash([t]));
+    if (at >= 0) {
+      const left = this.order();
+      this.selected = left[Math.min(at, left.length - 1)] ?? null;
     }
-    await this.commit(this.toTrash([t]));
-    this.flash("Przeniesiono do Ostatnio usuniętych");
+    await saving;
+    this.flash(t.deleted ? "Usunięto na zawsze" : "Przeniesiono do Ostatnio usuniętych");
+  }
+
+  /** Id zadań w kolejności na ekranie – po nich chodzą strzałki. */
+  order(): string[] {
+    return groupsFor(this, this.board).flatMap((g) => g.items.map((t) => t.id));
   }
 
   /** Zmiany plików: zadania zostają na swoim miejscu, oznaczone jako usunięte (`- [-] … ❌ dzisiaj`). */

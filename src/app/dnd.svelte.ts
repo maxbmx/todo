@@ -86,6 +86,7 @@ class Dnd {
       if (!this.drag) return;
       const { x, y } = this.last;
       let moved = false;
+      if (this.target.trash) return void (this.auto = requestAnimationFrame(step)); // nad koszem nic się nie przewija
       const board = document.querySelector<HTMLElement>(".board");
       if (board) {
         const r = board.getBoundingClientRect();
@@ -132,7 +133,7 @@ class Dnd {
     setTimeout(() => (this.justDropped = false), 0);
     const target = this.target;
     // Miejsce upuszczenia (przygaszona kopia) = nowe miejsce zadania; zapamiętujemy je przed zmianą.
-    const slot = !target.list ? document.querySelector<HTMLElement>("[data-slot]")?.getBoundingClientRect() : undefined;
+    const slot = !target.list && !target.trash ? document.querySelector<HTMLElement>("[data-slot]")?.getBoundingClientRect() : undefined;
     const from = { x: d.x, y: d.y };
     const title = store.task(d.id)?.ref.task.text ?? "";
     const before = slot ? rowRects(d.id) : null;
@@ -140,8 +141,8 @@ class Dnd {
     this.drag = null;
     this.target = { before: null, drop: null, list: null };
     // Plik zmienia się od razu, zapis na dysk trwa w tle – lądowanie startuje bez czekania na zapis.
-    if (target.drop || target.list) dropSound();
-    const saving = store.move(d.id, target);
+    if (target.drop || target.list || target.trash) dropSound();
+    const saving = target.trash ? store.remove(d.id) : store.move(d.id, target);
     if (slot) await land(slot, from, target.drop, title);
     if (before) shift(before);
     this.landing = false;
@@ -166,7 +167,7 @@ class Dnd {
   /** Nowe miejsce upuszczenia: karty płynnie robią miejsce (FLIP). */
   private retarget(next: DropTarget, first: boolean): void {
     const was = this.target;
-    if (!first && next.before === was.before && next.drop === was.drop && next.list === was.list) return;
+    if (!first && next.before === was.before && next.drop === was.drop && next.list === was.list && !next.trash === !was.trash) return;
     if (first) this.target = next;
     else flip("[data-tid]:not([data-slot])", "data-tid", this.drag?.id ?? null, () => (this.target = next));
   }
@@ -178,6 +179,7 @@ class Dnd {
    */
   private hit(x: number, y: number): DropTarget {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
+    if (el?.closest("[data-trash]")) return { before: null, drop: null, list: null, trash: true };
     const list = el?.closest<HTMLElement>("[data-list]");
     if (list) return { before: null, drop: null, list: list.dataset.list ?? null };
     let group = el?.closest<HTMLElement>("[data-drop]") ?? null;

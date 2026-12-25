@@ -4,7 +4,7 @@
 Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakładanie i porządkowanie list.
 
 ## 2. Layout
-- **Mac – pasek boczny**: 240 px, pełna wysokość, padding 40 px u góry (miejsce na przyciski okna), 8 px po bokach.
+- **Mac – pasek boczny**: `side-w` (240 px, uchwyt na prawej krawędzi zmienia 200–400 px, SET-04), pełna wysokość, padding 40 px u góry (miejsce na przyciski okna), 8 px po bokach.
 - **iPhone – ekran „Listy”**: pełny ekran, padding 56 px + bezpieczny obszar u góry, 16 px po bokach, 160 px na dole; pasek dolny przyklejony do dołu.
 - Kolejność (taka sama na obu): Szukaj · Inbox · listy (z `index.md`) · Ostatnio usunięte; odstęp 8 px między grupami.
 
@@ -34,7 +34,8 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 
 ## 5. Interakcje
 - Klik / stuknięcie: otwiera listę (iPhone: przejście na ekran listy).
-- ⌘⇧N / „Nowa lista”: pole nazwy na końcu list, Enter tworzy (LIST-03).
+- ⌘⇧N / „Nowa lista” / dwuklik (dwa stuknięcia) w puste miejsce: pole nazwy na końcu list, Enter tworzy (LIST-03).
+- ↑ ↓ bez zaznaczonego zadania zmieniają listę (GEN-13).
 - Dwuklik w nazwę (Mac): zmiana nazwy w miejscu.
 - Przeciąganie list zmienia kolejność (DND-03); upuszczenie zadania na listę przenosi je (DND-01).
 - Mac: schowany pasek wysuwa się po najechaniu na lewą krawędź (SET-03).
