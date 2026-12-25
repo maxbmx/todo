@@ -73,6 +73,7 @@ class Dnd {
       liftSound();
     }
     const first = !this.drag;
+    if (first) this.binReady = false;
     this.drag = { id: p.id, x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
     this.last = { x, y };
     this.retarget(this.hit(x, y), first);
@@ -180,7 +181,7 @@ class Dnd {
    */
   private hit(x: number, y: number): DropTarget {
     const el = document.elementFromPoint(x, y) as HTMLElement | null;
-    if (el?.closest("[data-trash]")) return { before: null, drop: null, list: null, trash: true };
+    if (this.overBin(x, y)) return { before: null, drop: null, list: null, trash: true };
     const parent = store.task(this.drag?.id ?? null)?.parent;
     if (parent) return this.hitSub(parent, x, y);
     const list = el?.closest<HTMLElement>("[data-list]");
@@ -215,6 +216,16 @@ class Dnd {
       return y < r.top + r.height / 2;
     });
     return { before: next?.dataset.tid ?? null, drop: group.dataset.drop ?? null, list: null };
+  }
+
+  /** Kosz działa dopiero, gdy wskaźnik choć raz był poza nim: karta podniesiona tuż nad dolną krawędzią nie trafia do niego od razu. */
+  private binReady = false;
+  private overBin(x: number, y: number): boolean {
+    const r = document.querySelector("[data-trash]")?.getBoundingClientRect();
+    if (!r) return false;
+    const inside = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    if (!inside) this.binReady = true;
+    return inside && this.binReady;
   }
 
   /** DND-11: podzadanie zmienia miejsce tylko wśród podzadań swojego zadania; poza nimi nie ma celu (zostaje tam, gdzie było). */

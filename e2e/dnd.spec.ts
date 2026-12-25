@@ -174,6 +174,33 @@ test("DND-10: tablica: upuszczenie karty na kosz usuwa, Cofnij przywraca na miej
   expect(await file(page, "praca.md")).toBe(before);
 });
 
+test("DND-10: karta podniesiona i puszczona w miejscu, w którym pojawia się kosz, zostaje", async ({ page }) => {
+  await start(page);
+  const vp = page.viewportSize()!;
+  const many = Array.from({ length: 40 }, (_, i) => `- [ ] Karta nr ${i + 101}`).join("\n");
+  await external(page, "dom.md", `---\nview: board\n---\n# Dom\n\n${many}\n`);
+  await openList(page, /^Dom/);
+  await expect(page.locator(".board")).toBeVisible();
+  const before = await file(page, "dom.md");
+  // karta pod środkiem przyszłego kosza (kosz: 24–80 px od dołu, na środku okna)
+  const main = (await page.locator(".col").first().boundingBox())!;
+  const x = Math.max(main.x + 100, isPhone(page) ? vp.width / 2 : main.x + 100);
+  if (!isPhone(page)) await page.setViewportSize({ width: 760, height: 600 });
+  const h = page.viewportSize()!.height;
+  const at = { x: isPhone(page) ? x : 380, y: h - 52 };
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.waitForTimeout(isPhone(page) ? 500 : 50);
+  await page.mouse.move(at.x, at.y - 8, { steps: 4 });
+  await expect(page.locator("[data-trash]")).toBeVisible();
+  await page.waitForTimeout(300);
+  await page.mouse.move(at.x, at.y, { steps: 2 });
+  await expect(page.locator("[data-trash]")).not.toHaveClass(/over/);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  expect((await file(page, "dom.md")).match(/- \[ \]/g)).toHaveLength(before.match(/- \[ \]/g)!.length);
+});
+
 test("DND-10: karta nad koszem nie przewija widoku; kosza nie ma na liście ani przy przeciąganiu sekcji", async ({ page }) => {
   await start(page);
   const many = Array.from({ length: 40 }, (_, i) => `- [ ] Karta nr ${i + 101}`).join("\n");

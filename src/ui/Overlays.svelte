@@ -121,7 +121,7 @@
   .toast.phone.home { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .toast.phone.nofab { right: 16px; }
   /* DND-10: wjeżdża od dołu w dur-anim; nad nim cel ma ramkę jak S-08, w kolorze danger. */
-  .bin { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; gap: 8px; width: 240px; max-width: calc(100vw - 32px); height: 56px; margin: 0 auto; border-radius: var(--radius-l); background: var(--pop); color: var(--red); font-weight: 600; box-shadow: var(--shadow-pop); animation: up var(--dur-anim) var(--ease); }
+  .bin { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: var(--z-toast); display: flex; align-items: center; justify-content: center; gap: 8px; width: 240px; max-width: calc(100vw - 32px); height: 56px; margin: 0 auto; border-radius: var(--radius-l); background: var(--pop); color: var(--red); font-weight: 600; box-shadow: var(--shadow-pop); pointer-events: none; animation: up var(--dur-anim) var(--ease); }
   .bin.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--danger), var(--shadow-pop); }
   .red { background: var(--danger); }
   @media (hover: hover) { .red:hover { filter: brightness(1.08); } }

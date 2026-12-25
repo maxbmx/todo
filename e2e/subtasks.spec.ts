@@ -21,6 +21,7 @@ color: "#ff9500"
 `;
 const subs = (page: Page, parent = "Remont") => page.locator(".block", { has: page.locator(":scope > .wrap .title", { hasText: parent }) }).locator(".subs .title");
 const seed = async (page: Page, view: string) => {
+  if (isPhone(page)) await page.setViewportSize({ width: 393, height: 852 }); // cała tablica nad koszem
   await start(page);
   await external(page, "dom.md", FILE);
   await openList(page, /^Dom/);
