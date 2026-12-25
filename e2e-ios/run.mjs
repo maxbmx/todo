@@ -121,10 +121,17 @@ const until = async (fn, ...a) => { for (let i = 0; i < 10; i++) { if (await js(
 async function test(name, view, f, seed) {
   if (only && !name.includes(only)) return;
   console.log(`\n${name}`);
+  const before = failed;
   try {
     await js((u) => { location.href = u + "&t=" + Date.now(); }, PAGE);
     await wait(2500);
-    await js(() => { window.__errors = []; addEventListener("error", (e) => window.__errors.push(e.message)); });
+    await js(() => {
+      window.__errors = [];
+      addEventListener("error", (e) => window.__errors.push(e.message));
+      // Dziennik dotyku: przy błędzie widać, czy stuknięcie dotarło do strony i w co trafiło.
+      window.__touch = [];
+      for (const t of ["pointerdown", "pointercancel", "click", "focusin", "focusout"]) addEventListener(t, (e) => window.__touch.push(`${Math.round(performance.now())} ${t} ${e.target?.tagName}.${String(e.target?.className ?? "").split(" ")[0]}`), true);
+    });
     if (seed) {
       await js((f) => { for (const [n, c] of Object.entries(f)) window.__demo.external(`todo/${n}`, c); }, seed);
       await wait(800);
@@ -134,7 +141,7 @@ async function test(name, view, f, seed) {
       for (let i = 1; i <= 3; i++) {
         await tap(view === "Inbox" ? ".home .row" : ".home [data-lrow] .nav", view);
         if (await until(() => !document.querySelector(".home"))) break;
-        console.log(`   ! stuknięcie w „${view}” nie otworzyło listy (próba ${i})`);
+        console.log(`   ! stuknięcie w „${view}” nie otworzyło listy (próba ${i})`, (await js(() => window.__touch)).join(" | "));
       }
     } else if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
     await f();
@@ -143,6 +150,7 @@ async function test(name, view, f, seed) {
     failed++;
     console.log("   ✘", String(e.message ?? e).slice(0, 500));
   }
+  if (failed > before) console.log("   dotyk:", (await js(() => window.__touch?.slice(-25)).catch(() => [])).join(" | "));
   await shot(name).catch(() => {});
 }
 
@@ -178,6 +186,11 @@ await test("edycja zadania: klawiatura zostaje po stuknięciu w tytuł i notatki
   const md = (await file("inbox.md")).toLowerCase();
   eq("zapisany tytuł", /porządek.*ab/.test(md), true);
   eq("zapisane notatki", /\n\s+.*cd/.test(md), true);
+});
+await test("edycja zadania drugi raz od startu", "Inbox", async () => {
+  await tap(".task .title", "Porządek", 40);
+  eq("klawiatura", await keyboard(), true);
+  eq("fokus", await active(), "Tytuł zadania");
 });
 await test("edycja: stuknięcie w inne zadanie zapisuje i edytuje drugie, Dalej przechodzi do notatek", "Inbox", async () => {
   await tap(".task .title", "Sprawdzić", 40);
@@ -319,7 +332,9 @@ await test("długa lista: przewijanie palcem, edycja i nowe zadanie na dole nad 
   eq("notatki widoczne", await visible(), true);
   await done();
   await tap(".fab");
-  eq("nowe zadanie widoczne", await visible(), true);
+  let seen = false;
+  for (let i = 0; i < 8 && !(seen = await visible()); i++) await wait(300); // płynne przewinięcie
+  eq("nowe zadanie widoczne", seen, true);
   await type("ab");
   await shot("dol-listy-nowe");
   await done();
