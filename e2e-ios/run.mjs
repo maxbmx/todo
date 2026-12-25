@@ -11,20 +11,21 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function call(method, path, body) {
   const r = await fetch(APPIUM + path, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
   const j = await r.json();
-  if (j.value?.error) throw new Error(`${path}: ${j.value.error} ${String(j.value.message).slice(0, 300)}`);
+  if (j.value?.error) throw new Error(`${path}: ${JSON.stringify(j.value).slice(0, 600)}`);
   return j.value;
 }
 const s = await call("POST", "/session", { capabilities: { alwaysMatch: {
   platformName: "iOS", browserName: "Safari", "appium:automationName": "XCUITest", "appium:udid": process.env.UDID,
   "appium:safariInitialUrl": PAGE, "appium:connectHardwareKeyboard": false, "appium:simulatorStartupTimeout": 600000, "appium:isHeadless": true, "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
-  "appium:newCommandTimeout": 600, "appium:webviewConnectTimeout": 60000,
+  "appium:nativeWebScreenshot": true, "appium:newCommandTimeout": 600, "appium:webviewConnectTimeout": 60000,
 } } });
 const S = `/session/${s.sessionId}`;
-const web = (await call("GET", `${S}/contexts`)).find((c) => c.startsWith("WEBVIEW"));
+console.log(await call("GET", `${S}/contexts`));
+const web = await call("GET", `${S}/context`);
 const context = (name) => call("POST", `${S}/context`, { name });
 async function js(fn, ...args) {
   await context(web);
-  return call("POST", `${S}/execute/sync`, { script: `return (${fn}).apply(null, arguments)`, args });
+  return call("POST", `${S}/execute/sync`, { script: `var r = (${fn}).apply(null, arguments); return r === undefined ? null : r;`, args });
 }
 async function native(f) {
   await context("NATIVE_APP");
