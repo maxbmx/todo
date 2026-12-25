@@ -40,11 +40,18 @@ export class DemoVault implements Vault {
     if (!f) throw new Error(`Brak pliku ${path}`);
     return f.content;
   }
+  /** Do testów: każdy zapis kończy się błędem (np. brak dostępu do folderu); tekst = tylko ścieżki, które go zawierają. */
+  failWrites: boolean | string = false;
+  private guard(path: string): void {
+    if (this.failWrites === true || (typeof this.failWrites === "string" && path.includes(this.failWrites))) throw new Error("Brak dostępu do pliku");
+  }
   async write(path: string, content: string): Promise<void> {
+    this.guard(path);
     this.files.set(path, { content, mtime: Date.now() });
   }
   async mkdir(): Promise<void> {}
   async remove(path: string): Promise<void> {
+    this.guard(path);
     this.files.delete(path);
   }
   /** Do testów: zmiana pliku "z zewnątrz". */

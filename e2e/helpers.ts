@@ -64,3 +64,24 @@ export async function swipe(page: Page, text: string, dx: number) {
   await page.mouse.move(x0 + dx, y, { steps: 10 });
   await page.mouse.up();
 }
+
+type Demo = { read(p: string): Promise<string>; list(f: string): Promise<{ path: string }[]>; external(p: string, c: string): void; failWrites: boolean | string };
+type DemoWindow = { __demo: Demo };
+
+/** Pliki trybu pokazowego (?demo): treść każdego pliku z folderu todo/. */
+export const files = (page: Page): Promise<Record<string, string>> =>
+  page.evaluate(async () => {
+    const d = (window as unknown as DemoWindow).__demo;
+    return Object.fromEntries(await Promise.all((await d.list("todo")).map(async (f) => [f.path.replace("todo/", ""), await d.read(f.path)])));
+  });
+/** Jeden plik trybu pokazowego; "" gdy go nie ma. */
+export const file = async (page: Page, name: string): Promise<string> => (await files(page))[name] ?? "";
+/** Zmiana pliku z zewnątrz (jak Obsidian albo iCloud). */
+export const external = (page: Page, name: string, content: string): Promise<void> =>
+  page.evaluate(([n, c]) => (window as unknown as DemoWindow).__demo.external(`todo/${n}`, c), [name, content] as const);
+/** Włącza / wyłącza błąd zapisu (tekst = tylko pliki, których nazwa go zawiera). */
+export const failWrites = (page: Page, on: boolean | string): Promise<void> =>
+  page.evaluate((v) => void ((window as unknown as DemoWindow).__demo.failWrites = v), on);
+/** ⌘Z / ⇧⌘Z – aplikacja przyjmuje też Ctrl, więc działa na każdym systemie testów. */
+export const undo = (page: Page) => page.keyboard.press("Control+z");
+export const redo = (page: Page) => page.keyboard.press("Control+Shift+z");

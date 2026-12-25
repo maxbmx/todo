@@ -21,7 +21,7 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 | 008 Notatki | `e2e/notes.spec.ts` | `notes` |
 | 009 Ustawienia | `e2e/settings.spec.ts` | – |
 
-Wspólne funkcje e2e: `e2e/helpers.ts`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
+Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowego: `files`, `file`, `external` (zmiana z zewnątrz), `failWrites` (błąd zapisu), `undo`, `redo`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
 
 ## Nazwy testów
 

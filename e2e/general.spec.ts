@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { external, failWrites, file, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/001-general/spec.md (001 – zasady wspólne). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -115,4 +115,32 @@ test.describe("iPhone", () => {
     }));
     expect(stuck).toEqual({ dragged: 0, slots: 0, half: 0 });
   });
+});
+
+test("GEN-07: zmiana pliku z zewnątrz pojawia się w aplikacji", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  await external(page, "dom.md", (await file(page, "dom.md")) + "- [ ] Dopisane w Obsidianie\n");
+  await expect(task(page, "Dopisane w Obsidianie")).toBeVisible();
+});
+
+test("GEN-05: błąd zapisu: pasek i ⚠, po ponowieniu zmiana jest w pliku", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Dom/);
+  await failWrites(page, true);
+  await task(page, "Posprzątać kuchnię").getByRole("button", { name: "Oznacz jako wykonane" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Nie udało się zapisać" })).toBeVisible();
+  await expect(task(page, "Kupić ręcznik").locator(".warn")).toBeVisible();
+  expect(await file(page, "dom.md")).toContain("- [ ] Posprzątać kuchnię");
+  await failWrites(page, false);
+  await page.getByRole("button", { name: /^(Spróbuj ponownie|Ponów)$/ }).first().click();
+  await expect(page.locator(".saveerr")).toHaveCount(0);
+  await expect(page.locator(".warn")).toHaveCount(0);
+  expect(await file(page, "dom.md")).toContain("- [x] Posprzątać kuchnię");
+});
+
+test("GEN-05: dostęp testów do plików istnieje tylko w trybie ?demo", async ({ page }) => {
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Todo" })).toBeVisible();
+  expect(await page.evaluate(() => "__demo" in window)).toBe(false);
 });

@@ -21,6 +21,7 @@ Ważne dokumenty:
 - `specs/001-general/design/states.md` – stany zadania i kursory,
 - `specs/001-general/design/ui/` – opis każdego widoku (szablon `_template.md`),
 - `specs/001-general/design/consistency.md` – decyzje spójności i zasada „bez efektów spoza specyfikacji”,
+- `specs/plans/` – plany większych zmian przechodzących przez kilka obszarów,
 - `specs/001-general/testing.md` i `regressions.md` – testy i rejestr błędów.
 
 ## Komendy
@@ -32,7 +33,8 @@ npm test                         # Vitest (rdzeń)
 npx svelte-check --tsconfig ./tsconfig.json
 npx playwright test --project=desktop-chrome --project=iphone-chrome   # e2e
 node scripts/coverage.mjs        # każde wymaganie ma test (--write: odświeża tabele w specs/*/tests.md)
-npm run verify                   # wszystko powyżej
+npx playwright install chromium webkit   # raz; bez WebKitu pełne verify nie przejdzie (Safari sprawdza też CI)
+npm run verify                   # wszystko powyżej, e2e także w Safari
 ```
 
 ## Zasady pracy
@@ -53,6 +55,8 @@ Zmiana jest gotowa, gdy:
 - Jest zgodna z założonymi stylami: tokenami (`specs/001-general/design/tokens.md` = `src/ui/styles.css`), stanami (`design/states.md`) i decyzjami spójności (`design/consistency.md`). Żadnych wyjątków (własny kolor, cień, odstęp, animacja, inny wygląd tego samego elementu) bez wyraźnego polecenia właściciela produktu; takie polecenie zapisuje się w specyfikacji.
 - Interakcja (przeciąganie zadań, sekcji i list, przesunięcie, edycja w miejscu) nie zmienia niczego poza tym, czego dotyczy: elementy obok (zadania bez sekcji, Inbox, inne wiersze) zostają na swoich miejscach w trakcie i po zakończeniu, na liście i na tablicy. Sprawdza to test e2e stanu w trakcie, nie tylko wyniku.
 - Ma testy według `specs/001-general/testing.md`, z ID wymagań w nazwie testu: jednostkowe, funkcjonalne, regresyjne i niefunkcjonalne, które jej dotyczą. Każdy zgłoszony błąd ma test „<ID> regresja: …” i wpis w `specs/001-general/regressions.md` odtwarzający zgłoszony scenariusz, napisany przed poprawką, oraz testy kombinacji akcji, które ten błąd ujawnił.
+- Zmiana danych (plików) ma test cofania: jedno ⌘Z przywraca pliki co do bajtu. Pliki trybu pokazowego czytają funkcje `files`, `external`, `failWrites` z `e2e/helpers.ts`.
+- Przeszła code review całego diffu (dane, ⌘Z, zakres, spójność Mac/iPhone, tokeny, dostępność, martwy kod); każda uwaga jest poprawiona albo odrzucona z powodem.
 - Przed wypchnięciem przechodzi `npm run verify` (svelte-check, testy jednostkowe, e2e); po wypchnięciu CI jest zielone.
 - Specyfikacja (w tym opis widoku w `specs/001-general/design/ui/`) i prototyp opisują to samo co aplikacja.
 

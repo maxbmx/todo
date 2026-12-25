@@ -13,6 +13,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | [007-search](./007-search/spec.md) | Wyszukiwanie | `SRCH-` |
 | [008-notes](./008-notes/spec.md) | Notatki (pliki bez zadań) | `NOTE-` |
 | [009-settings](./009-settings/spec.md) | Folder, motyw, pasek boczny | `SET-` |
+| [plans](./plans/poprawki-ui.md) | Plany zmian przechodzących przez kilka obszarów | – |
 | [archive](./archive/) | Dokumenty historyczne (MVP: plan, zadania, analiza) – tylko do wglądu | – |
 
 ## Gdzie co jest
@@ -31,7 +32,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 
 ## Zasady
 
-- Każde wymaganie ma ID (`TASK-05`) i nigdy nie zmienia numeru; usunięte wymaganie zostaje jako „wycofane”.
+- Każde wymaganie ma ID (`TASK-05`) i nigdy nie zmienia numeru; usunięte wymaganie zostaje jako „wycofane”: `- **NOTE-01** (wycofane 2026-12-25) …`. Takie wymaganie nie potrzebuje testu, a żaden test nie może nosić jego ID.
 - Nazwa testu zaczyna się od ID wymagań, które sprawdza: `TASK-05 iPhone: stuknięcie w inne zadanie…`. Test regresji ma dodatkowo słowo „regresja:”.
 - `npm run verify` sprawdza, że każde wymaganie ma test (`scripts/coverage.mjs`), a wymaganie bez testu automatycznego jest wpisane w swoim `tests.md` w sekcji „Bez testu automatycznego” z powodem.
 - Nowa funkcja = nowe wymagania w istniejącym obszarze albo nowy folder `0NN-nazwa`.

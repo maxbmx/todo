@@ -23,6 +23,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run check
+      - run: npm run coverage
       - run: npx playwright install --with-deps webkit chromium
       - run: npx playwright test --reporter=github,list
         env:

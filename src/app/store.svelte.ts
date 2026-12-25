@@ -165,7 +165,10 @@ class Store {
         this.loading = true;
         await new Promise((r) => setTimeout(r, delay));
       }
-      await this.open(new DemoVault(), false);
+      const demo = new DemoVault();
+      // Dostęp testów e2e do plików trybu pokazowego (odczyt, zmiana z zewnątrz, błąd zapisu). Tylko ?demo.
+      (window as unknown as { __demo?: DemoVault }).__demo = demo;
+      await this.open(demo, false);
       this.welcomeDone = true;
     } else {
       const vault = await restoreVault(await kv.get<SavedVault>(KEY_VAULT));
