@@ -13,7 +13,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | [007-search](./007-search/spec.md) | Wyszukiwanie | `SRCH-` |
 | [008-notes](./008-notes/spec.md) | Notatki – wycofane | `NOTE-` |
 | [009-settings](./009-settings/spec.md) | Folder, motyw, pasek boczny | `SET-` |
-| [plans](./plans/poprawki-ui.md) | Plany zmian przechodzących przez kilka obszarów | – |
+| plans: [poprawki interfejsu](./plans/poprawki-ui.md), [zaznaczanie wielu zadań](./plans/zaznaczanie-wielu.md) | Plany zmian przechodzących przez kilka obszarów | – |
 | [archive](./archive/) | Dokumenty historyczne (MVP: plan, zadania, analiza) – tylko do wglądu | – |
 
 ## Gdzie co jest
