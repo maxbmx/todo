@@ -28,7 +28,7 @@ Wcześniejsze rozbieżności zostały rozstrzygnięte i wdrożone ([../consisten
 
 1. Obszar stuknięcia na dotyku ≥ 44 × 44 px (`hit`), bez zmiany wyglądu przycisków.
 2. Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkich przejść, okien i arkusza.
-3. Szerokość: bez ograniczenia – nagłówek i treść na całą szerokość, w liście i na tablicy (GEN-12).
+3. Szerokość: lista najwyżej 720 px, tablica na całą szerokość (GEN-12).
 4. Cztery zaokrąglenia: `radius-s` 6, `radius-m` 10, `radius-l` 14 px i `radius-full` (pigułka).
 5. Stan wczytywania: szkielet ekranu (GEN-11, [app.md](./app.md#6-stany-widoku)).
 

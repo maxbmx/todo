@@ -22,7 +22,7 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 ## 4. Wygląd
 - Okno: tło `pop`, zaokrąglenie 14 px, `shadow-dlg`.
 - Menu (jeden komponent `Menu.svelte` dla listy, sekcji i zadania; 14 px, iPhone 17 px, grubość 400, nie dziedziczy stylu miejsca): tło `pop`, zaokrąglenie `radius-l`, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie `radius-s`; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
-- Komunikat: tło `toast`, tekst `on-accent`, zaokrąglenie `radius-l`; „Cofnij” `toast-action`, semibold.
+- Komunikat: najwyżej 560 px, dłuższy tekst się zawija; tło `toast`, tekst `on-accent`, zaokrąglenie `radius-l`; „Cofnij” `toast-action`, semibold.
 - Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie `radius-m`.
 
 ## 5. Interakcje

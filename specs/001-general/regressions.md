@@ -29,5 +29,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Code review: po nieudanym zapisie celu następna zmiana usuwała przeniesione zadanie z dysku | GEN-05, TASK-07 | `e2e/review.spec.ts` „GEN-05 TASK-07 regresja: …” |
 | 2026-12-25 | Code review: przy wolnym zapisie „Cofnij” mogło cofnąć inną zmianę niż opisana | UNDO-04 | `e2e/review.spec.ts` „UNDO-04 regresja: …” |
 | 2026-12-25 | Code review: skróty działały w trakcie przeciągania, pod menu i na przycisku z fokusem | GEN-04, TASK-11 | `e2e/review.spec.ts` |
+| 2026-12-25 | Komunikat „Wykonane” nie mówił, co zostało wykonane | UNDO-04 | `e2e/trash-undo.spec.ts` „UNDO-04 regresja: komunikat mówi…” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

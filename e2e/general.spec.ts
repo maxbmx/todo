@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { external, failWrites, file, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { lift, external, failWrites, file, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/001-general/spec.md (001 – zasady wspólne). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -18,19 +18,35 @@ test("GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("GEN-12: nagłówek i treść na całą szerokość, tak samo w liście i na tablicy", async ({ page }) => {
+test("GEN-12: lista najwyżej 720 px od lewej, tablica na całą szerokość; puste miejsce obok listy działa", async ({ page }) => {
   test.skip(isPhone(page), "tylko komputer");
   await page.setViewportSize({ width: 2200, height: 900 });
   const errors = await start(page);
-  await openList(page, /^Dom/);
+  await openList(page, /^Praca/);
   const main = (await page.locator(".main").boundingBox())!;
-  const full = main.width - 32; // padding 16 px po bokach
-  const listHead = (await page.locator(".head").first().boundingBox())!.width;
-  expect(listHead).toBeGreaterThan(full - 2);
-  expect((await page.locator(".group").first().boundingBox())!.width).toBeGreaterThan(full - 2);
+  const head = (await page.locator(".head").boundingBox())!;
+  expect(head.width).toBe(720);
+  expect(head.x).toBe(main.x + 16);
+  const right = head.x + 720;
+  for (const b of await page.locator(".hdr.sec").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right))) expect(Math.abs(b - right)).toBeLessThanOrEqual(1);
+  // uniesione zadanie i sekcja mają szerokość listy, upuszczenie obok listy trafia do najbliższej sekcji
+  const t = (await task(page, "Strategia na 2027").boundingBox())!;
+  expect(t.width).toBeLessThanOrEqual(740);
+  const w = (await task(page, "Telefon do zespołu").boundingBox())!;
+  await lift(page, { x: t.x + 100, y: t.y + 14 }, { x: 1700, y: w.y + 4 });
+  await page.mouse.up();
+  await expect(page.locator("[data-drop='sec:W toku'] .task", { hasText: "Strategia" })).toHaveCount(1);
+  await page.mouse.dblclick(1700, 700);
+  await expect(page.getByRole("textbox", { name: "Tytuł nowego zadania" })).toBeFocused();
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Tablica" }).click();
-  expect((await page.locator(".head").first().boundingBox())!.width).toBeCloseTo(listHead, 0);
+  const full = main.width - 32; // padding 16 px po bokach
+  expect((await page.locator(".head").boundingBox())!.width).toBeGreaterThan(full - 2);
   expect((await page.locator(".board").boundingBox())!.width).toBeGreaterThan(full - 2);
+  // węższe okno: bez przewijania w bok
+  await page.getByRole("button", { name: "Lista", exact: true }).click();
+  await page.setViewportSize({ width: 760, height: 700 });
+  expect(await page.locator(".main").evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
 

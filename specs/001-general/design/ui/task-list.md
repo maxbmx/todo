@@ -4,7 +4,7 @@
 Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
 
 ## 2. Layout
-- **Mac**: kolumna treści obok paska bocznego; nagłówek i treść na całą szerokość kolumny, jak na tablicy (GEN-12).
+- **Mac**: kolumna treści obok paska bocznego; nagłówek i treść najwyżej 720 px, od lewej (GEN-12).
   - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
   - Nagłówek, pod nim (16 px odstępu) grupy zadań.
 - **iPhone**: pełna szerokość ekranu.
@@ -79,7 +79,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - Kółko, Spacja (Mac) albo przesunięcie w prawo (iPhone).
 - Kółko wypełnia się `success`, tytuł przekreślony, dźwięk (TASK-10).
 - Gdy wykonane są ukryte: zadanie zostaje 4 s, potem znika w 200 ms. Gdy pokazane: zostaje na miejscu.
-- Komunikat „Wykonane · Cofnij” (UNDO-04).
+- Komunikat „Wykonano zadanie „<tytuł>”” z „Cofnij” (UNDO-04).
 
 ### Usuwanie
 - Menu ⋯ → „Usuń zadanie”; Mac: Delete / Backspace na zaznaczonym; iPhone: przesunięcie w lewo → „Usuń”; tablica: upuszczenie na kosz (DND-10). Bez pytania, z „Cofnij” (UNDO-01).
@@ -121,4 +121,4 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - [x] Pusta lista, domyślny, z wykonanymi, błąd zapisu – obsłużone.
 - [x] Pole nowego zadania ma fokus od razu, także po stuknięciu w + na iPhonie (TASK-02).
 - [x] Obszar stuknięcia kółka 44 × 46 px (kółko 24 × 24; obszar rośnie w prawo, bo wiersz przycina lewą krawędź) – GEN-06.
-- [x] Nagłówek i treść na całą szerokość, tak samo w liście i na tablicy (GEN-12).
+- [x] Nagłówek i treść najwyżej 720 px (GEN-12).

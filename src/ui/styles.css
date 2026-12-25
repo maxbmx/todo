@@ -20,6 +20,7 @@
   --hit: 44px;
   /* Wymiary układu */
   --side-w: 240px;
+  --list-w: 720px;
   --col-w: 272px;
   --col-w-phone: 290px;
   /* Warstwy: od dołu do góry, bez liczb w komponentach */
@@ -192,8 +193,8 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .overlay { position: fixed; inset: 0; z-index: var(--z-dialog); background: var(--scrim); display: grid; place-items: center; animation: fade var(--dur-anim) var(--ease); }
 .dialog { background: var(--pop); border-radius: var(--radius-l); box-shadow: var(--shadow-dlg); animation: pop var(--dur-anim) var(--ease); max-height: calc(100dvh - 40px); overflow: auto; }
 .card { background: var(--card); border-radius: var(--radius-m); }
-.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); white-space: nowrap; animation: fade var(--dur-anim) var(--ease); }
-.toast button { color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); width: max-content; max-width: min(560px, calc(100vw - 32px)); overflow-wrap: anywhere; animation: fade var(--dur-anim) var(--ease); }
+.toast button { flex: none; color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
 /* Miejsce upuszczenia: przygaszona kopia przenoszonej karty.  */
 .slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-m); background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
 .slot.onboard { background: var(--card); padding: 0 12px; }

@@ -15,7 +15,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | GEN-08 | `tests/document.test.ts`: GEN-08 format – przypadki brzegowe<br>`tests/document.test.ts`: SEC-04 GEN-08 reorderSections<br>`tests/document.test.ts`: TASK-01 GEN-08 round-trip pól, których MVP nie pokazuje<br>`tests/task.test.ts`: TASK-01 GEN-08 parseTask |
 | GEN-09 | `tests/perf.test.ts`: GEN-09 wydajność<br>`tests/subtasks.test.ts`: GEN-09 1000 zadań po 5 podzadań: odczyt poniżej 50 ms |
 | GEN-11 | `e2e/general.spec.ts`: GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację |
-| GEN-12 | `e2e/general.spec.ts`: GEN-12: nagłówek i treść na całą szerokość, tak samo w liście i na tablicy |
+| GEN-12 | `e2e/general.spec.ts`: GEN-12: lista najwyżej 720 px od lewej, tablica na całą szerokość; puste miejsce obok listy działa |
 | GEN-13 | `e2e/general.spec.ts`: GEN-13: strzałki po listach, Enter i → do zadań, Esc i ← z powrotem<br>`e2e/subtasks.spec.ts`: TASK-14 SRCH-02 GEN-13: wyszukanie podzadania i strzałki po zadaniu i podzadaniach |
 | GEN-14 | `e2e/motion.spec.ts`: GEN-14: dodane zadanie pojawia się, usunięte gaśnie, sąsiednie dojeżdżają; po ruchu wszystko na miejscu<br>`e2e/motion.spec.ts`: GEN-14: bez ruchu przy zmianie listy i zmianie pliku z zewnątrz<br>`e2e/motion.spec.ts`: GEN-14: „Ogranicz ruch”: dodanie i usunięcie natychmiast<br>`e2e/motion.spec.ts`: GEN-14 TASK-02: szybkie dodanie pięciu zadań nie gubi znaków ani fokusu<br>`tests/motion.test.ts`: DND-07 GEN-14 regresja: czas ruchu z CSS niezależnie od zapisu |
 | GEN-10 | `e2e/general.spec.ts`: GEN-10 iPhone: 300 losowych gestów bez błędów i bez zawieszonych stanów (niefunkcjonalny) |

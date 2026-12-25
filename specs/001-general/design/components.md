@@ -43,7 +43,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Ekran „Listy” (iPhone) | `src/ui/PhoneHome.svelte` | jak pasek boczny, wiersze 56 px | ta sama kolejność |
 | Wiersz listy | `src/ui/ListRow.svelte` | znaczek, nazwa, liczba zadań | klik otwiera, dwuklik zmienia nazwę, przeciąganie zmienia kolejność |
 | Nowa lista | `src/ui/NewListRow.svelte` | przerywane kółko w `accent` | Enter / klik obok tworzy, Esc anuluje |
-| Widok listy | `src/ui/MainView.svelte` | nagłówek 28/36 (iPhone 32/40) i treść na całą szerokość | GEN-12 |
+| Widok listy | `src/ui/MainView.svelte` | nagłówek 28/36 (iPhone 32/40) i treść najwyżej `list-w`; tablica na całą szerokość | GEN-12 |
 | Sekcje na liście | `src/ui/Groups.svelte` | nazwa sekcji 18/24, bez kreski | przeciąganie za nagłówek |
 | Tablica | `src/ui/Board.svelte` | kolumny `col-w`, tło `side`, `radius-l`; nazwa sekcji 18/24 | przeciąganie kart i kolumn |
 | Kolor i ikona listy | `src/ui/LookPicker.svelte` | 8 kolorów, 8 ikon, `shadow-pop` | zamyka klik obok i Esc |

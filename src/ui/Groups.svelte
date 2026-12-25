@@ -73,6 +73,8 @@
 
 <style>
   .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: var(--radius-m); transition: box-shadow var(--dur-anim); }
+  /* GEN-12: treść najwyżej --list-w; sekcja wystaje po 8 px z każdej strony (ramka celu). */
+  .group, .hole { max-width: calc(var(--list-w) + 16px); }
   /* Ramka celu jako warstwa nad wierszami (wiersze mają własne tło i warstwę, które zasłaniały obwódkę). */
   :global(.phone) .group.over::after { inset: 0 -8px; }
   .group.over::after { content: ""; position: absolute; inset: 0; border: var(--stroke-target) solid var(--accent); border-radius: inherit; pointer-events: none; z-index: calc(var(--z-raised) + 1); }

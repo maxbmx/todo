@@ -1,4 +1,5 @@
 import { flushSync } from "svelte";
+import { taskName } from "../ui/texts";
 import { groupsFor } from "./groups";
 import { stopLeaving, withMotion } from "./listmotion";
 import { doneSound, setSounds } from "./sound";
@@ -671,7 +672,7 @@ class Store {
       doneSound();
     }
     // Komunikat od razu, zanim zapis się skończy – inaczej jego „Cofnij” mogłoby dotyczyć następnej zmiany.
-    if (willBeDone) this.flash("Wykonane");
+    if (willBeDone) this.flash(`Wykonano ${taskName(t)}${subs.length ? ` i podzadania (${subs.length})` : ""}`);
     await saving;
   }
 
@@ -744,7 +745,7 @@ class Store {
       const left = this.order();
       this.selected = left[Math.min(at, left.length - 1)] ?? null;
     }
-    this.flash(t.deleted ? "Usunięto na zawsze" : "Przeniesiono do Ostatnio usuniętych");
+    this.flash(`${t.deleted ? "Usunięto na zawsze" : "Usunięto"} ${taskName(t)}`);
     await saving;
   }
 
@@ -777,7 +778,7 @@ class Store {
     let saving: Promise<void> | undefined;
     withMotion(() => (saving = this.commit({ [t.path]: content })));
     if (this.selected === id) this.selected = null;
-    this.flash(`Przywrócono do listy „${list?.name ?? "Inbox"}”`);
+    this.flash(`Przywrócono ${taskName(t)} do listy „${list?.name ?? "Inbox"}”`);
     await saving;
   }
 
@@ -833,7 +834,7 @@ class Store {
     let saving: Promise<void> | undefined;
     withMotion(() => (saving = this.commit(same ? { [list]: m.to } : { [list]: m.to, [t.path]: m.from })));
     if (wasSelected) this.selected = this.tasks.filter((x) => x.path === list && x.section === section && x.ref.task.text === t.ref.task.text).pop()?.id ?? null;
-    this.flash(`Przeniesiono do „${this.listOf(list)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
+    this.flash(`Przeniesiono ${taskName(t)} do „${this.listOf(list)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
     await saving;
   }
 

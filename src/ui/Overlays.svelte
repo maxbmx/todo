@@ -117,7 +117,7 @@
     .actions .btn { min-height: 44px; font-size: 17px; border-radius: var(--radius-m); }
   }
   /* Telefon: komunikat z lewej, obok pływającego +, nigdy pod nim; na ekranie list nad stopką. */
-  .toast.phone { left: 16px; right: 92px; transform: none; justify-content: space-between; white-space: normal; }
+  .toast.phone { left: 16px; right: 92px; width: auto; max-width: none; transform: none; justify-content: space-between; white-space: normal; }
   .toast.phone.home { bottom: calc(72px + env(safe-area-inset-bottom)); }
   .toast.phone.nofab { right: 16px; }
   /* DND-10: wjeżdża od dołu w dur-anim; nad nim cel ma ramkę jak S-08, w kolorze danger. */

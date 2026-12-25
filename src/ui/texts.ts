@@ -3,6 +3,12 @@
 /** SRCH-02: wyszukiwarka przeszukuje tytuły, opisy i nazwy list. */
 export const SEARCH_HINT = "Wpisz fragment tytułu, opisu lub nazwy listy.";
 
+/** UNDO-04: komunikat zawsze mówi, co się stało i z czym: „Wykonano zadanie „Kupić mleko””. Długi tytuł jest skracany. */
+export function taskName(t: { title: string; parent: string | null }): string {
+  const chars = [...t.title];
+  return `${t.parent ? "podzadanie" : "zadanie"} „${chars.length > 40 ? `${chars.slice(0, 39).join("").trimEnd()}…` : t.title}”`;
+}
+
 /** Pusta lista: naprawdę pusta albo z samymi ukrytymi wykonanymi zadaniami. */
 export function emptyList(allDone: boolean, touch: boolean): string {
   return `${allDone ? "Wszystkie zadania wykonane." : "Nie masz jeszcze zadań."} ${touch ? "Stuknij" : "Kliknij"} dwa razy w puste miejsce, aby dodać nowe zadanie.`;

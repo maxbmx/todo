@@ -71,6 +71,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
 | `side-w` | 240px | 240px | Szerokość paska bocznego |
+| `list-w` | 720px | 720px | Największa szerokość listy (GEN-12) |
 | `col-w` | 272px | 272px | Szerokość kolumny tablicy (Mac) |
 | `col-w-phone` | 290px | 290px | Szerokość kolumny tablicy (iPhone) |
 | `z-raised` | 1 | 1 | Element nad sąsiadem w tym samym widoku (kółko, ramka celu, przeciągany wiersz) |

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { isPhone, editTask, file, taskAction, undo, start, openList, open, task, swipe, phoneOnly, home } from "./helpers";
+import { external, isPhone, editTask, file, taskAction, undo, start, openList, open, task, swipe, phoneOnly, home } from "./helpers";
 
 /* Wymagania: specs/006-trash-undo/spec.md (006 – kosz i cofanie). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -65,6 +65,29 @@ test("UNDO-05 UNDO-02: usunięcie listy i przywrócenie jej zadania przywraca li
   await expect(page.locator(".task", { hasText: "Przegląd roweru przed sezonem" })).toBeVisible();
 });
 
+test("UNDO-04 regresja: komunikat mówi, co się stało i z którym zadaniem; długi tytuł skrócony", async ({ page }) => {
+  await start(page);
+  const long = "Bardzo długi tytuł zadania, który na pewno nie zmieści się w krótkim komunikacie na dole okna";
+  await external(page, "dom.md", `---\nicon: home\n---\n# Dom\n\n- [ ] Remont\n    - [ ] Farba\n    - [ ] Pędzel\n- [ ] Mleko\n- [ ] ${long}\n`);
+  await openList(page, /^Dom/);
+  const says = (text: string) => expect(page.getByRole("status").locator("span")).toHaveText(text);
+  await task(page, "Mleko").locator(".check").click();
+  await says("Wykonano zadanie „Mleko”");
+  await task(page, "Farba").locator(".check").click();
+  await says("Wykonano podzadanie „Farba”");
+  await task(page, "Remont").first().locator(".check").first().click();
+  await says("Wykonano zadanie „Remont” i podzadania (1)");
+  await taskAction(page, "Bardzo długi", "Usuń zadanie");
+  await says("Usunięto zadanie „Bardzo długi tytuł zadania, który na pe…”");
+  const b = (await page.getByRole("status").boundingBox())!;
+  expect(b.x).toBeGreaterThanOrEqual(0);
+  expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  if (isPhone(page)) await home(page);
+  await openList(page, /^Ostatnio usunięte/);
+  await taskAction(page, "Bardzo długi", "Przywróć");
+  await says("Przywrócono zadanie „Bardzo długi tytuł zadania, który na pe…” do listy „Dom”");
+});
+
 const row = (page: Page, text: string) => page.locator(".task.sel", { hasText: text });
 
 for (const key of ["Backspace", "Delete"]) {
@@ -78,7 +101,7 @@ for (const key of ["Backspace", "Delete"]) {
     await expect(page.getByRole("alertdialog")).toHaveCount(0);
     await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0);
     await expect(row(page, "Kupić ręcznik")).toHaveCount(1);
-    await expect(page.getByRole("status")).toContainText("Ostatnio usuniętych");
+    await expect(page.getByRole("status")).toContainText("Usunięto zadanie „Posprzątać kuchnię”");
     await undo(page);
     await expect(task(page, "Posprzątać kuchnię")).toBeVisible();
     expect(await file(page, "dom.md")).toBe(before);
@@ -141,7 +164,7 @@ test.describe("iPhone", () => {
   test("UNDO-04 iPhone: regresja: „Cofnij” po odhaczeniu nie cofa późniejszego przeciągnięcia (komunikat znika po nowej zmianie)", async ({ page }) => {
     await open(page, /Praca/);
     await task(page, "Strategia na 2027").locator(".check").click();
-    await expect(page.getByRole("status")).toContainText("Wykonane");
+    await expect(page.getByRole("status")).toContainText("Wykonano zadanie");
     // przeciągnięcie wykonanego zadania do innej sekcji to nowa zmiana
     const src = (await task(page, "Strategia na 2027").boundingBox())!;
     const dst = (await task(page, "Telefon do zespołu").boundingBox())!;
@@ -169,7 +192,7 @@ test.describe("iPhone", () => {
     await page.getByRole("button", { name: "Usuń", exact: true }).click();
     await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0);
     await task(page, "Kupić ręcznik papierowy").locator(".check").click();
-    await expect(page.getByRole("status")).toContainText("Wykonane");
+    await expect(page.getByRole("status")).toContainText("Wykonano zadanie");
     await page.getByRole("button", { name: "Cofnij" }).click();
     await expect(task(page, "Kupić ręcznik papierowy").locator(".check.done")).toHaveCount(0);
     await expect(task(page, "Posprzątać kuchnię")).toHaveCount(0); // usunięcie zostaje
