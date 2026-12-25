@@ -1,6 +1,6 @@
 # Plan: zaznaczanie wielu zadań (Mac i Windows)
 
-Stan: propozycja, czeka na zgodę właściciela produktu. Kod bez zmian. iPhone poza zakresem – osobne zadanie później.
+Stan: zaakceptowane z założeniami W1–W6 i wdrożone 2026-12-25. iPhone poza zakresem – osobne zadanie później.
 
 ## Ustalone z właścicielem produktu (2026-12-25)
 
@@ -26,7 +26,7 @@ Stan: propozycja, czeka na zgodę właściciela produktu. Kod bez zmian. iPhone 
 
 Każda operacja to jeden krok ⌘Z i jeden komunikat: „Wykonano 3 zadania”, „Przeniesiono 5 zadań do „Praca › W toku””.
 
-## Założenia do potwierdzenia
+## Założenia (potwierdzone)
 
 | Nr | Założenie |
 | --- | --- |

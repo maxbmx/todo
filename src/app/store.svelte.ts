@@ -1,12 +1,12 @@
 import { flushSync } from "svelte";
-import { taskName } from "../ui/texts";
+import { taskCount, taskName } from "../ui/texts";
 import { groupsFor } from "./groups";
 import { stopLeaving, withMotion } from "./listmotion";
 import { doneSound, setSounds } from "./sound";
 import { setHaptics } from "../platform/haptics";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
-  addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, newFileContent,
+  addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveBlocks, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, newFileContent,
   purgeTrash as purgeTrashMd, removeSection as removeSectionMd, renameSection as renameSectionMd, renameTitle, reorderSections, tasksIn, toggleTask as toggleTaskMd, updateTask,
 } from "../core/document";
 import { mergeText } from "../core/merge";
@@ -103,7 +103,19 @@ class Store {
   query = $state("");
   /** Wykonane odsłonięte na chwilę (np. otwarcie wykonanego zadania z wyszukiwania), bez zmiany pliku. */
   revealDone = $state(false);
-  selected = $state<string | null>(null);
+  private active = $state<string | null>(null);
+  /** TASK-15: zaznaczone razem (co najmniej 2 zadania główne jednej listy, wśród nich `selected`); inaczej puste. */
+  private many = $state.raw<ReadonlySet<string>>(new Set());
+  /** Od tego zadania liczy się zakres Shift. */
+  private anchor: string | null = null;
+  /** Zaznaczone zadanie (w grupie: ostatnio wskazane). Przypisanie zaznacza tylko je. */
+  get selected(): string | null {
+    return this.active;
+  }
+  set selected(id: string | null) {
+    this.active = this.anchor = id;
+    if (this.many.size) this.many = new Set();
+  }
   /** Otwarte menu zadania: id i miejsce na ekranie (przycisk ⋯ albo kursor). */
   menu = $state.raw<{ id: string; rect: { left: number; right: number; top: number; bottom: number }; cursor: boolean } | null>(null);
   /** Zadanie, które ma przejść do edycji w miejscu (Enter na zaznaczonym). */
@@ -118,7 +130,7 @@ class Store {
   /** Świeżo wykonane zadania: widoczne jeszcze przez chwilę ("show"), potem gasną ("fade"). */
   recentDone = $state<Record<string, "show" | "fade">>({});
   /** Jedno odliczanie na zadanie – nowe odhaczenie zaczyna od nowa, otwarcie zadania je kasuje. */
-  private doneTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private doneTimers = new Map<string, object>();
   /** Lista, której nazwę właśnie zmieniamy w pasku bocznym. */
   renaming = $state<string | null>(null);
   /** Pole nowej listy w pasku bocznym. */
@@ -250,7 +262,7 @@ class Store {
     this.known = {};
     this.history = [];
     this.redoStack = [];
-    for (const id of [...this.doneTimers.keys()]) this.forgetDone(id);
+    this.forgetDone([...this.doneTimers.keys()]);
     this.selected = null;
     this.error = "";
     if (remember && vault.kind !== "demo") {
@@ -458,8 +470,8 @@ class Store {
   private afterHistory(): void {
     this.toast = null;
     this.confirm = null;
-    for (const id of [...this.doneTimers.keys()]) if (!this.task(id)?.done) this.forgetDone(id);
-    if (this.selected && !this.task(this.selected)) this.selected = null;
+    this.forgetDone([...this.doneTimers.keys()].filter((id) => !this.task(id)?.done));
+    if (this.many.size || !this.task(this.selected)) this.selected = null; // po ⌘Z id powtórzonych tytułów mogą wskazywać inne zadania
     if (typeof this.view === "string" && this.view.endsWith(".md") && !(this.view in this.files)) this.view = "inbox";
   }
 
@@ -653,47 +665,55 @@ class Store {
   /** Podzadania odhaczone razem z zadaniem – ponowne otwarcie zadania w ciągu dur-done otwiera też je. */
   private closedWith = new Map<string, string[]>();
 
-  /** Odhacza albo otwiera. Odhaczenie zadania odhacza też jego otwarte podzadania (jeden krok ⌘Z); odwrotnie nie. */
+  /**
+   * Odhacza albo otwiera. Odhaczenie zadania odhacza też jego otwarte podzadania (jeden krok ⌘Z); odwrotnie nie.
+   * Zadanie z zaznaczonej grupy pociąga pozostałe zaznaczone w tym samym stanie (TASK-16).
+   */
   async toggle(id: string): Promise<void> {
     const t = this.task(id);
     if (!t || t.deleted) return;
     const willBeDone = !t.done;
-    const back = this.closedWith.get(id) ?? [];
-    const subs = t.subs.filter((s) => !s.deleted && (willBeDone ? !s.done : s.done && back.includes(s.id)));
+    const tasks = this.groupOf(id).map((x) => this.task(x)).filter((x): x is UiTask => !!x && !x.deleted && x.done === t.done && x.path === t.path);
+    const subs = tasks.map((x) => x.subs.filter((s) => !s.deleted && (willBeDone ? !s.done : s.done && (this.closedWith.get(x.id) ?? []).includes(s.id))));
+    const all = [...tasks, ...subs.flat()];
     let content = this.files[t.path] ?? "";
-    for (const x of [t, ...subs]) content = toggleTaskMd(content, x.ref, this.day);
+    for (const x of all) content = toggleTaskMd(content, x.ref, this.day);
     const saving = this.commit({ [t.path]: content });
-    for (const x of [t, ...subs]) {
-      if (willBeDone) this.keepDone(x.id); // id zależy od treści, nie od statusu, więc po odhaczeniu jest to samo
-      else this.forgetDone(x.id);
-    }
-    if (willBeDone) {
-      if (subs.length) this.closedWith.set(id, subs.map((x) => x.id));
+    const ids = all.map((x) => x.id); // id zależy od treści, nie od statusu, więc po odhaczeniu jest to samo
+    if (!willBeDone) this.forgetDone(ids);
+    else {
+      this.keepDone(ids);
+      tasks.forEach((x, i) => { if (subs[i]?.length) this.closedWith.set(x.id, subs[i].map((s) => s.id)); });
       doneSound();
+      // Komunikat od razu, zanim zapis się skończy – inaczej jego „Cofnij” mogłoby dotyczyć następnej zmiany.
+      const extra = all.length - tasks.length;
+      this.flash(`Wykonano ${tasks.length > 1 ? taskCount(tasks.length) : taskName(t)}${extra ? ` i podzadania (${extra})` : ""}`);
     }
-    // Komunikat od razu, zanim zapis się skończy – inaczej jego „Cofnij” mogłoby dotyczyć następnej zmiany.
-    if (willBeDone) this.flash(`Wykonano ${taskName(t)}${subs.length ? ` i podzadania (${subs.length})` : ""}`);
     await saving;
   }
 
-  /** Wykonane zostaje widoczne przez dur-done, potem gaśnie w dur-anim; każde wywołanie liczy od nowa. */
-  private keepDone(id: string): void {
-    this.forgetDone(id);
-    this.recentDone = { ...this.recentDone, [id]: "show" };
-    const fade = () => {
-      this.recentDone = { ...this.recentDone, [id]: "fade" };
-      this.doneTimers.set(id, setTimeout(() => withMotion(() => this.forgetDone(id)), DONE_FADE_MS));
-    };
-    this.doneTimers.set(id, setTimeout(fade, DONE_SHOW_MS));
+  /** Wykonane zostają widoczne przez dur-done, potem gasną w dur-anim – odhaczone razem znikają razem. Każde wywołanie liczy od nowa. */
+  private keepDone(ids: string[]): void {
+    this.forgetDone(ids);
+    const mark = {}; // odliczanie, do którego należy zadanie; nowsze odhaczenie ma własne
+    const mine = () => ids.filter((id) => this.doneTimers.get(id) === mark);
+    const show = (state: "show" | "fade", of: string[]) => (this.recentDone = { ...this.recentDone, ...Object.fromEntries(of.map((id) => [id, state])) });
+    for (const id of ids) this.doneTimers.set(id, mark);
+    show("show", ids);
+    setTimeout(() => {
+      if (!mine().length) return;
+      show("fade", mine());
+      setTimeout(() => mine().length && withMotion(() => this.forgetDone(mine())), DONE_FADE_MS);
+    }, DONE_SHOW_MS);
   }
 
-  private forgetDone(id: string): void {
-    clearTimeout(this.doneTimers.get(id));
-    this.doneTimers.delete(id);
-    this.closedWith.delete(id);
-    if (!(id in this.recentDone)) return;
-    const { [id]: _, ...rest } = this.recentDone;
-    this.recentDone = rest;
+  private forgetDone(ids: string[]): void {
+    const gone = new Set(ids);
+    for (const id of ids) {
+      this.doneTimers.delete(id);
+      this.closedWith.delete(id);
+    }
+    if (ids.some((id) => id in this.recentDone)) this.recentDone = Object.fromEntries(Object.entries(this.recentDone).filter(([id]) => !gone.has(id)));
   }
 
   /** Zmienia pola zadania. Zwraca nowe id (zmienia się przy zmianie tytułu). */
@@ -712,10 +732,8 @@ class Store {
     if (same && same.id !== id && id in this.recentDone) {
       const closed = this.closedWith.get(id) ?? [];
       const pairs = [[id, same.id] as const, ...t.subs.map((x, i) => [x.id, same.subs[i]?.id ?? ""] as const)].filter(([a, b]) => b && a in this.recentDone);
-      for (const [a, b] of pairs) {
-        this.forgetDone(a);
-        this.keepDone(b);
-      }
+      this.forgetDone(pairs.map(([a]) => a));
+      this.keepDone(pairs.map(([, b]) => b));
       if (closed.length) this.closedWith.set(same.id, pairs.filter(([a]) => closed.includes(a)).map(([, b]) => b));
     }
     await saving;
@@ -747,6 +765,66 @@ class Store {
     }
     this.flash(`${t.deleted ? "Usunięto na zawsze" : "Usunięto"} ${taskName(t)}`);
     await saving;
+  }
+
+  // ---- zaznaczanie wielu (Mac i Windows, TASK-15) ----
+  isSelected(id: string): boolean {
+    return this.many.size ? this.many.has(id) : this.active === id;
+  }
+  /** Ile zadań jest zaznaczonych razem (0 = najwyżej jedno). */
+  get groupSize(): number {
+    return this.many.size;
+  }
+  /** Zadania, których dotyczy działanie na `id`: cała grupa, gdy do niej należy, inaczej tylko ono. */
+  groupOf(id: string): string[] {
+    return this.many.has(id) ? [...this.many] : [id];
+  }
+  private rows(): string[] {
+    return groupsFor(this, this.board).flatMap((g) => g.items.map((t) => t.id));
+  }
+  private setGroup(ids: string[], active: string): void {
+    this.many = new Set(ids.length > 1 ? ids : []);
+    this.active = active;
+  }
+  /** Shift i kliknięcie: od początku zakresu do `id`, w kolejności na ekranie. */
+  selectTo(id: string): void {
+    const rows = this.rows();
+    const from = rows.indexOf(this.anchor ?? "");
+    const to = rows.indexOf(id);
+    if (from < 0 || to < 0) return void (this.selected = id);
+    this.setGroup(rows.slice(Math.min(from, to), Math.max(from, to) + 1), id);
+  }
+  /** Shift i ↑ ↓. Zwraca zadanie, które ma być widoczne. */
+  extend(step: 1 | -1): string | null {
+    const rows = this.rows();
+    const i = rows.indexOf(this.active ?? "");
+    const to = rows[Math.max(0, Math.min(rows.length - 1, i + step))];
+    if (i < 0 || !to) return null;
+    this.selectTo(to);
+    return to;
+  }
+  /** ⌘ / Ctrl i kliknięcie: dodaje albo odejmuje jedno zadanie. */
+  selectToggle(id: string): void {
+    const rows = this.rows();
+    const now = new Set(this.many.size ? this.many : this.active && rows.includes(this.active) ? [this.active] : []);
+    if (!now.delete(id)) now.add(id);
+    const left = rows.filter((x) => now.has(x));
+    if (left.length < 2) return void (this.selected = left[0] ?? null);
+    this.anchor = now.has(id) ? id : (left[0] ?? null);
+    this.setGroup(left, this.anchor ?? id);
+  }
+  /** Zaznaczone jest tylko to, co widać: zadanie, które zniknęło (np. wykonane po 4 s), wypada z zaznaczenia. */
+  pruneSelection(): void {
+    if (!this.active) return;
+    const seen = new Set(this.order());
+    if (!this.many.size) {
+      if (!seen.has(this.active)) this.selected = null;
+      return;
+    }
+    const left = [...this.many].filter((x) => seen.has(x));
+    if (left.length === this.many.size) return;
+    if (left.length < 2) this.selected = left[0] ?? null;
+    else this.setGroup(left, seen.has(this.active) ? this.active : (left[left.length - 1] ?? this.active));
   }
 
   /** Id zadań w kolejności na ekranie – po nich chodzą strzałki. */
@@ -838,6 +916,32 @@ class Store {
     await saving;
   }
 
+  /** DND-13: upuszczenie zaznaczonej grupy – w sekcji, na liście w pasku bocznym albo na koszu; jeden krok ⌘Z. */
+  async moveGroup(ids: string[], target: DropTarget): Promise<void> {
+    const tasks = ids.map((x) => this.task(x)).filter((x): x is UiTask => !!x && !x.deleted && !x.parent);
+    const path = tasks[0]?.path;
+    if (!path || tasks.some((t) => t.path !== path)) return;
+    const n = taskCount(tasks.length);
+    if (target.trash) {
+      let saving: Promise<void> | undefined;
+      withMotion(() => (saving = this.commit(this.toTrash(tasks))));
+      this.selected = null;
+      this.flash(`Usunięto ${n}`);
+      return saving;
+    }
+    const list = target.list ?? path;
+    const section = target.list ? "" : target.drop?.startsWith("sec:") ? target.drop.slice(4) : null;
+    if (section === null || target.list === path) return;
+    const src = this.files[path] ?? "";
+    const before = target.before ? this.task(target.before) : undefined;
+    const m = moveBlocks(src, list === path ? null : this.ensureFile(list), tasks.map((t) => t.ref), section, before?.path === path && !ids.includes(before.id) ? before.ref : null);
+    if (!m || (list === path && m.to === src)) return;
+    const saving = this.commit(list === path ? { [path]: m.to } : { [list]: m.to, [path]: m.from }); // najpierw plik docelowy, jak w moveTo
+    this.selected = null;
+    if (list !== path || tasks.some((t) => t.section !== section)) this.flash(`Przeniesiono ${n} do „${this.listOf(list)?.name ?? "Inbox"}${section ? ` › ${section}` : ""}”`);
+    await saving;
+  }
+
   /** Przenosi zadanie: do listy (pasek boczny), do sekcji albo – podzadanie – w obrębie jego zadania. */
   async move(id: string, target: DropTarget): Promise<void> {
     const t = this.task(id);
@@ -880,6 +984,7 @@ class Store {
   }
 
   async setBoard(path: string, board: boolean): Promise<void> {
+    if (this.many.size) this.selected = null;
     const content = writeMeta(this.ensureFile(path), { view: board ? "board" : undefined });
     if (content !== this.files[path]) await this.commit({ [path]: content });
   }

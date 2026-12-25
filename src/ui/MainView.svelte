@@ -138,8 +138,8 @@
 <style>
   .main { flex: 1 1 0; min-width: 0; padding: 40px 16px 56px; overflow-y: auto; position: relative; }
   .head { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 16px; }
-  /* GEN-12: lista najwyżej --list-w, od lewej; tablica na całą szerokość. */
-  .list .head, .list .saveerr, .list .empty { max-width: var(--list-w); }
+  /* GEN-12: treść listy najwyżej --list-w, od lewej; nagłówek i tablica na całą szerokość. */
+  .list .saveerr, .list .empty { max-width: var(--list-w); }
   /* Tytuł i pole nazwy mają tę samą wysokość, więc przełączanie list nic nie przesuwa. */
   .title { flex: 1 1 160px; min-width: 0; height: 36px; margin: 0; font-size: 28px; line-height: 36px; font-weight: 700; }
   input.title { margin-left: -8px; padding: 0 8px; box-sizing: border-box; }

@@ -14,7 +14,7 @@ import { store, type DropTarget } from "./store.svelte";
  */
 const HOLD_MS = 400; // token dur-hold
 class Dnd {
-  drag = $state<{ id: string; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
+  drag = $state<{ id: string; /** Przeciągane zadania: chwycone albo cała zaznaczona grupa (DND-13). */ ids: string[]; x: number; y: number; w: number; h: number; ox: number; oy: number } | null>(null);
   target = $state<DropTarget>({ before: null, drop: null, list: null });
   private pending: { id: string; sx: number; sy: number; ox: number; oy: number; w: number; h: number; touch: boolean; armed: boolean; vertical?: boolean } | null = null;
   private hold = 0;
@@ -73,8 +73,11 @@ class Dnd {
       liftSound();
     }
     const first = !this.drag;
-    if (first) this.binReady = false;
-    this.drag = { id: p.id, x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
+    if (first) {
+      this.binReady = false;
+      if (store.groupSize && !store.isSelected(p.id)) store.selected = p.id; // chwycone spoza grupy jedzie samo
+    }
+    this.drag = { id: p.id, ids: this.drag?.ids ?? store.groupOf(p.id), x: x - p.ox, y: y - p.oy, w: p.w, h: p.h, ox: p.ox, oy: p.oy };
     this.last = { x, y };
     this.retarget(this.hit(x, y), first);
     this.scroll();
@@ -138,13 +141,13 @@ class Dnd {
     const slot = !target.list && !target.trash ? document.querySelector<HTMLElement>("[data-slot]")?.getBoundingClientRect() : undefined;
     const from = { x: d.x, y: d.y };
     const title = store.task(d.id)?.ref.task.text ?? "";
-    const before = slot ? rowRects(d.id) : null;
+    const before = slot ? rowRects(d.ids) : null;
     this.landing = !!slot;
     this.drag = null;
     this.target = { before: null, drop: null, list: null };
     // Plik zmienia się od razu, zapis na dysk trwa w tle – lądowanie startuje bez czekania na zapis.
     if (target.drop || target.list || target.trash) dropSound();
-    const saving = target.trash ? store.askRemove(d.id) : store.move(d.id, target);
+    const saving = d.ids.length > 1 ? store.moveGroup(d.ids, target) : target.trash ? store.askRemove(d.id) : store.move(d.id, target);
     if (slot) await land(slot, from, target.drop, title);
     if (before) shift(before);
     this.landing = false;
@@ -249,7 +252,11 @@ class Dnd {
   }
 
   slotBefore(id: string): boolean {
-    return !!this.drag && !this.target.list && this.target.before === id && this.drag.id !== id;
+    return !!this.drag && !this.target.list && this.target.before === id && !this.drag.ids.includes(id);
+  }
+
+  isDragged(id: string): boolean {
+    return !!this.drag && (this.drag.id === id || (this.drag.ids.length > 1 && this.drag.ids.includes(id)));
   }
 
   slotEnd(key: string, ids: string[]): boolean {
@@ -280,7 +287,7 @@ async function land(slot: DOMRect, from: { x: number; y: number }, drop: string 
   const lift = css.getPropertyValue("--shadow-lift").trim();
   el.animate(
     [
-      { transform: `translate(${dx}px, ${dy}px) rotate(2.5deg)`, boxShadow: lift, background: css.getPropertyValue("--card").trim(), zIndex: "5", position: "relative" },
+      { transform: `translate(${dx}px, ${dy}px) rotate(2.5deg)`, boxShadow: lift, opacity: css.getPropertyValue("--drag-opacity").trim(), background: css.getPropertyValue("--card").trim(), zIndex: "5", position: "relative" },
       { transform: "none", boxShadow: "none", zIndex: "5", position: "relative" },
     ],
     { duration: ms, easing: motion().ease },
@@ -288,11 +295,11 @@ async function land(slot: DOMRect, from: { x: number; y: number }, drop: string 
 }
 
 /** Pozostałe zadania (klucz: treść + kolejne wystąpienie, bo identyfikatory zależą od numerów linii). */
-function rowRects(skip: string | null): Map<string, DOMRect> {
+function rowRects(skip: string[]): Map<string, DOMRect> {
   const seen = new Map<string, number>();
   const out = new Map<string, DOMRect>();
   document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])").forEach((el) => {
-    if (el.dataset.tid === skip || el.dataset.landed !== undefined) return;
+    if (skip.includes(el.dataset.tid ?? "") || el.dataset.landed !== undefined) return;
     const text = store.task(el.dataset.tid ?? null)?.ref.task.text ?? "";
     const n = seen.get(text) ?? 0;
     seen.set(text, n + 1);

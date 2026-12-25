@@ -8,6 +8,7 @@
   import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
+  import { taskCount } from "./texts";
   import { motion } from "../app/motion";
   import { reo } from "../app/reo.svelte";
   type Leaving = { x: number; y: number; w: number; ox: number; oy: number; title: string; done: boolean };
@@ -48,7 +49,7 @@
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
   const shortcuts = [
     ["Nowe zadanie", isDesktop(store.platform) ? `${mod}N` : `${mod}N  N`], ["Nowa lista", `⇧${mod}N`], ["Szukaj", `${mod}K  /`], ["Lista albo zadanie wyżej / niżej", "↑ ↓"], ["Wejdź do zadań / edytuj", "Enter  →"], ["Wróć do list", "Esc  ←"],
-    ["Wykonane", "Spacja"], ["Usuń", "Delete  ⌫"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
+    ["Zaznacz kilka", `⇧ / ${mod === "⌘" ? "⌘" : "Ctrl"} i klik  ⇧↑ ⇧↓`], ["Wykonane", "Spacja"], ["Usuń", "Delete  ⌫"], ["Przesuń wyżej / niżej", `${mod}↑ ${mod}↓`], ["Cofnij / ponów", `${mod}Z  ⇧${mod}Z`],
     ["Ustawienia", `${mod},`], ["Pasek boczny", `${mod}\\`],
     ...(isDesktop(store.platform) ? [["Szybkie dodawanie do Inboxu (globalnie)", QUICK_ENTRY_SHORTCUT.replace("CommandOrControl+", mod).replace("Shift+", "⇧").replace("Space", "Spacja")]] : []),
   ];
@@ -95,6 +96,7 @@
   {#if t}
     <div class="ghost" style:left="{dnd.drag.x}px" style:top="{dnd.drag.y}px" style:width="{dnd.drag.w}px" style:transform-origin="{dnd.drag.ox}px {dnd.drag.oy}px">
       <span class="check" class:done={t.done}></span><span>{t.title}</span>
+      {#if dnd.drag.ids.length > 1}<span class="many">{taskCount(dnd.drag.ids.length)}</span>{/if}
     </div>
   {/if}
 {:else if leaving}
@@ -130,6 +132,8 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 28px; font-size: 13px; }
   .k { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--sep); }
   kbd { font: 500 12px/1 -apple-system, system-ui, sans-serif; padding: 4px 6px; border-radius: var(--radius-s); background: var(--fill); white-space: nowrap; }
-  .ghost { position: fixed; z-index: var(--z-drag); display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-anim) var(--ease); }
+  .ghost { position: fixed; z-index: var(--z-drag); display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-anim) var(--ease); }
+  /* DND-13: ile zadań jedzie razem. */
+  .many { flex: none; margin-left: auto; color: var(--muted); font-size: 12px; line-height: 20px; }
   .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-anim) var(--ease); }
 </style>

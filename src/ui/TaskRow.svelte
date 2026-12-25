@@ -2,6 +2,8 @@
   // Czy palec / przycisk myszy jest wciśnięty – zamknięcie edycji w miejscu czeka na jego puszczenie,
   // żeby wiersz pod palcem nie przesunął się przed kliknięciem (stuknięcie w inne zadanie edytuje właśnie je).
   let pointerIsDown = false;
+  /** Na Macu Ctrl i kliknięcie to prawy przycisk, więc pojedyncze zadania dobiera tam ⌘. */
+  const MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
   /** Jak w iOS: odsłonięte akcje ma najwyżej jeden wiersz; stuknięcie gdziekolwiek indziej je chowa. */
   let closeRevealed: (() => void) | null = null;
   let revealedEl: HTMLElement | null = null;
@@ -57,11 +59,12 @@
   let pressed: number | null = null; // id wskaźnika wciśniętego na tym wierszu
 
   const list = $derived(showList ? store.listOf(t.path) : undefined);
-  const selected = $derived(store.selected === t.id);
+  const selected = $derived(store.isSelected(t.id));
+  const dragged = $derived(dnd.isDragged(t.id));
   const fading = $derived(store.recentDone[t.id] === "fade");
   /** S-11: zmiana tego zadania nie zapisała się do pliku. */
   const attention = $derived(store.failed.includes(t.path));
-  const label = $derived(`${t.title}, ${t.deleted ? "usunięte" : t.done ? "wykonane" : "niewykonane"}${t.section ? `, sekcja ${t.section}` : ""}${t.parent ? `, podzadanie: ${store.task(t.parent)?.title ?? ""}` : ""}`);
+  const label = $derived(`${t.title}, ${t.deleted ? "usunięte" : t.done ? "wykonane" : "niewykonane"}${t.section ? `, sekcja ${t.section}` : ""}${t.parent ? `, podzadanie: ${store.task(t.parent)?.title ?? ""}` : ""}${selected && store.groupSize ? ", zaznaczone" : ""}`);
   // MVP: bez dat i tagów; w wynikach wyszukiwania widać, z której listy jest zadanie.
   const meta = $derived(list?.name ?? "");
 
@@ -159,16 +162,23 @@
   function click(e: MouseEvent) {
     if (dnd.justDropped || swiping) return;
     const a = (e.target as HTMLElement).closest("a");
-    if (a) {
+    if (a && !e.shiftKey && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       return void openExternal(a.getAttribute("href") ?? "");
     }
+    if (a) e.preventDefault();
     if (revealed) return void (revealed = null);
     if (inline) return;
     if (phone) {
       if (t.deleted) return void openMenu(e);
       if (store.view === "search") return store.openHit(t);
       return startInline();
+    }
+    // TASK-15: grupa z zadań głównych jednej listy; podzadania należą do swoich zadań.
+    if (store.isList && !t.parent && (e.shiftKey || (MAC ? e.metaKey : e.ctrlKey))) {
+      lastClick = 0;
+      (document.activeElement as HTMLElement | null)?.blur?.(); // klawisze dotyczą zaznaczonych, nie wiersza z fokusem (np. właśnie odjętego)
+      return e.shiftKey ? store.selectTo(t.id) : store.selectToggle(t.id);
     }
     const now = Date.now();
     if (now - lastClick < 450 && store.selected === t.id) {
@@ -227,7 +237,7 @@
   const offset = $derived(swipe || (revealed === "left" ? -ACTION_W : revealed === "right" ? ACTION_W : 0));
   function key(e: KeyboardEvent) {
     // S-10: wiersz z fokusem klawiatury – Enter zaznacza, na zaznaczonym edytuje; Spacja odhacza.
-    if (e.target !== e.currentTarget || inline) return;
+    if (e.target !== e.currentTarget || inline || store.groupSize) return; // kilka zaznaczonych: klawisze obsługuje okno (TASK-15)
     if (e.key === "Enter") {
       e.preventDefault();
       e.stopPropagation();
@@ -246,7 +256,7 @@
 {/if}
 <div class="block" class:card class:phone class:sub class:has={subs.length > 0 || adding} data-block>
 <div class="wrap" class:card class:phone class:sub bind:this={wrapEl}>
-  {#if phone && !card && !t.deleted && (revealed !== null || swipe !== 0) && dnd.drag?.id !== t.id}
+  {#if phone && !card && !t.deleted && (revealed !== null || swipe !== 0) && !dragged}
     <div class="under" class:shown={revealed !== null || swipe !== 0} aria-hidden={revealed === null && swipe === 0}>
       <button class="act" class:restore={t.done} data-nodrag style:opacity={offset > 0 ? 1 : 0} onclick={() => { revealed = null; void store.toggle(t.id); }}>{t.done ? "Przywróć" : "Wykonane"}</button>
       <button class="act del" data-nodrag style:opacity={offset < 0 ? 1 : 0} onclick={() => { revealed = null; void store.askRemove(t.id); }}>Usuń</button>
@@ -255,12 +265,12 @@
   <div
     class="task"
     class:row={!card}
-    class:sel={selected}
+    class:sel={selected && !inline}
     class:fading
     class:deleted={t.deleted}
     data-tid={t.id}
     data-sub={sub ? t.parent : undefined}
-    data-dragged={dnd.drag?.id === t.id}
+    data-dragged={dragged}
     role="button"
     tabindex="0"
     aria-label={inline ? undefined : label}
@@ -271,6 +281,7 @@
     onpointerup={up}
     onpointercancel={() => { swipe = 0; revealed = null; setTimeout(() => (swiping = false), 0); pressed = null; }}
     onclick={click}
+    onmousedown={(e) => e.shiftKey && !inline && e.preventDefault()}
     oncontextmenu={(e) => !phone && !inline && openMenu(e, true)}
     ondblclick={(e) => e.stopPropagation()}
     ondragstart={(e) => e.preventDefault()}
@@ -299,12 +310,12 @@
     {/if}
     {#if !phone || inline || t.deleted}
       <!-- Miejsce na ⋯ jest zarezerwowane, więc tekst nie skacze, gdy przycisk się pojawia. -->
-      <button bind:this={moreEl} class="more" class:show={menuOpen || inline || selected || phone} data-nodrag aria-label="Więcej: {t.title}" aria-haspopup="menu" aria-expanded={menuOpen} title="Więcej" onpointerdown={(e) => e.preventDefault()} onclick={openMenu}><MoreIcon size={phone ? 20 : 16} /></button>
+      <button bind:this={moreEl} class="more" class:show={menuOpen || inline || (selected && !store.groupSize) || phone} data-nodrag aria-label="Więcej: {t.title}" aria-haspopup="menu" aria-expanded={menuOpen} title="Więcej" onpointerdown={(e) => e.preventDefault()} onclick={openMenu}><MoreIcon size={phone ? 20 : 16} /></button>
     {/if}
   </div>
 </div>
 {#if subs.length || adding}
-  <div class="subs" class:gone={dnd.drag?.id === t.id} data-drop={subKey}>
+  <div class="subs" class:gone={dragged} data-drop={subKey}>
     {#each subs as s (s.id)}
       <Self t={s} {card} {phone} />
     {/each}
@@ -378,6 +389,14 @@
   .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: var(--radius-m); border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
   .phone.card.sub .task { padding: 8px 12px 8px 0; background: none; }
+  /* S-04: edytowane zadanie ma własne tło, inne niż zaznaczone. Tekst zostaje na swoim miejscu, tło wychodzi poza niego. */
+  .wrap .task.inline, .wrap .task.inline:hover, .wrap .task.inline:active { background-image: linear-gradient(var(--bg-edit), var(--bg-edit)); }
+  .task.inline .notes-input { color: var(--muted); }
+  .task.inline .check:not(.done) { border-color: var(--faint); }
+  .wrap:not(.phone):not(.card) .task.inline { background-color: transparent; } /* bez dokładania tła najechania */
+  .wrap.phone:not(.card):has(> .task.inline) { overflow: visible; }
+  .wrap.phone:not(.card) .task.inline { margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: var(--radius-m); border-bottom-color: transparent; }
+  .wrap.card.sub .task.inline { margin-left: -8px; padding-left: 8px; }
   .under { visibility: hidden; position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: stretch; }
   .under.shown { visibility: visible; }
   /* S-09: akcje przesunięcia jak w iOS */

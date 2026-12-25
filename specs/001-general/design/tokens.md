@@ -53,6 +53,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `pop` | #ffffff | #2c2c2e | Menu, okna |
 | `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
 | `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
+| `bg-edit` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Zadanie w edycji (S-04) |
 | `bg-selected` | rgba(0, 122, 255, 0.12) | rgba(10, 132, 255, 0.24) | Zaznaczone zadanie (S-03) |
 | `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem |
 | `toast` | rgba(29, 29, 31, 0.92) | rgba(72, 72, 74, 0.96) | Tło komunikatu |
@@ -67,11 +68,12 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `radius-l` | 14px | 14px | Unoszące się i duże: okna, menu, komunikat, kolumna tablicy, pływający +, grupy w ustawieniach na iPhonie |
 | `radius-full` | 999px | 999px | Pigułki („Gotowe” w ustawieniach na iPhonie, paski szkieletu) |
 | `stroke` | 1px | 1px | Obwódka kółka |
+| `drag-opacity` | 0.8 | 0.8 | Przezroczystość uniesionego elementu (S-07) |
 | `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
 | `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
 | `side-w` | 240px | 240px | Szerokość paska bocznego |
-| `list-w` | 720px | 720px | Największa szerokość listy (GEN-12) |
+| `list-w` | 720px | 720px | Największa szerokość treści listy (GEN-12) |
 | `col-w` | 272px | 272px | Szerokość kolumny tablicy (Mac) |
 | `col-w-phone` | 290px | 290px | Szerokość kolumny tablicy (iPhone) |
 | `z-raised` | 1 | 1 | Element nad sąsiadem w tym samym widoku (kółko, ramka celu, przeciągany wiersz) |

@@ -54,7 +54,7 @@
 
   // Skróty działają tylko na zadaniu, które widać: gdy znika z widoku (np. wykonane po 4 s), znika też zaznaczenie.
   $effect(() => {
-    if (store.selected && !store.order().includes(store.selected)) store.selected = null;
+    store.pruneSelection();
   });
 
   const mod = (e: KeyboardEvent) => e.metaKey || e.ctrlKey;
@@ -138,6 +138,7 @@
     // ⌘↑ / ⌘↓ przesuwa zaznaczone zadanie w obrębie jego sekcji
     if (mod(e) && (k === "ArrowDown" || k === "ArrowUp") && store.selected && store.isList) {
       e.preventDefault();
+      if (store.groupSize) return; // przesuwa się pojedyncze zadanie; grupę przenosi przeciąganie
       const up = store.task(store.task(store.selected)?.parent ?? null); // podzadanie przesuwa się w obrębie swojego zadania
       const g = up ? undefined : groups.find((x) => x.items.some((t) => t.id === store.selected));
       const ids = (up ? store.subsOf(up) : (g?.items ?? [])).map((t) => t.id);
@@ -167,6 +168,12 @@
       }
       return;
     }
+    if (step && e.shiftKey && !phone && store.isList && !store.task(store.selected)?.parent) {
+      e.preventDefault();
+      const to = store.extend(step);
+      if (to) requestAnimationFrame(() => store.reveal(to));
+      return;
+    }
     if (step && flat.length) {
       e.preventDefault();
       const i = flat.indexOf(store.selected ?? "");
@@ -184,6 +191,7 @@
       if (!e.repeat && !store.task(id)?.deleted) void store.toggle(id);
       return;
     }
+    if (store.groupSize) return; // Backspace i Enter dotyczą jednego zadania, nie grupy
     if (k === "Delete" || k === "Backspace") {
       e.preventDefault();
       if (!e.repeat) void store.askRemove(id); // przytrzymany klawisz usuwa najwyżej jedno zadanie

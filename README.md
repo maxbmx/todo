@@ -137,6 +137,8 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `Enter` | edytuj zaznaczone zadanie; bez zaznaczenia: wejdź do zadań (też `→`) |
 | `Spacja` | wykonane |
 | `Delete` / `⌫` | usuń (można cofnąć) |
+| `⇧` i klik, `⇧↑` `⇧↓` | zaznacz kilka zadań po kolei |
+| `⌘` / `Ctrl` i klik | dodaj zadanie do zaznaczonych albo odejmij; kółko zamyka wszystkie zaznaczone, przeciągnięcie przenosi wszystkie |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
 | `⌘,` | ustawienia |

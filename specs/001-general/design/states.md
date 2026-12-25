@@ -12,11 +12,11 @@ Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąga
 | --- | --- | --- | --- |
 | S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; notatki `text-muted`, jedna linia | – |
 | S-02 Najechanie | Kursor (Mac) / dotknięcie (iPhone; dłużej niż `dur-hold` → S-07) | Tło `bg-hover` | Kursor odchodzi, palec puszcza |
-| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania | Tło `bg-selected`, widoczne ⋯; układ się nie zmienia | Esc, ←, inne zadanie |
-| S-04 Edycja w miejscu | Dwuklik, Enter na zaznaczonym (Mac); stuknięcie (iPhone) | Pole tytułu (zawija się, kursor na końcu), pod nim „Notatki”, po prawej ⋯ | Enter (Mac) / klik obok zapisuje; Esc anuluje |
+| S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania; kilka: Shift / ⌘ / Ctrl i klik, Shift i ↑ ↓ (TASK-15) | Tło `bg-selected`, widoczne ⋯ (przy kilku tylko po najechaniu); układ się nie zmienia | Esc, ←, inne zadanie |
+| S-04 Edycja w miejscu | Dwuklik, Enter na zaznaczonym (Mac); stuknięcie (iPhone) | Tło `bg-edit` pod całym zadaniem (bez tła S-03); pole tytułu (zawija się, kursor na końcu), pod nim „Notatki”, po prawej ⋯ | Enter (Mac) / klik obok zapisuje; Esc anuluje |
 | S-05 Wykonane | Kółko, Spacja, akcja „Wykonane” | Kółko `success` z ✓, tytuł `text-muted` przekreślony; przy ukrytych wykonanych znika po `dur-done` w `dur-anim` | Ponowny klik w kółko |
 | S-06 Nowe | ⌘N, +, dwuklik w puste miejsce | Przerywane kółko `stroke` w `accent`, pole „Nowe zadanie” | Enter zapisuje i otwiera kolejne; klik obok zapisuje; Esc anuluje |
-| S-07 Uniesione | Ruch o 6 px (Mac) / przytrzymanie `dur-hold` (dotyk) | Kopia na `card`, `shadow-lift`, obrót 2,5° narastający w `dur-anim` i cofany przy upuszczeniu; w miejscu docelowym kopia 40%; sąsiedzi rozsuwają się w `dur-anim` | Puszczenie zapisuje; Esc przywraca |
+| S-07 Uniesione | Ruch o 6 px (Mac) / przytrzymanie `dur-hold` (dotyk) | Kopia na `card`, `shadow-lift`, przezroczystość `drag-opacity` (widać, co jest pod nią), obrót 2,5° narastający w `dur-anim` i cofany przy upuszczeniu; w miejscu docelowym kopia 40%; sąsiedzi rozsuwają się w `dur-anim`; przy kilku zadaniach w kopii tekst „3 zadania” (DND-13) | Puszczenie zapisuje; Esc przywraca |
 | S-08 Cel upuszczenia | W trakcie S-07 nad sekcją, kolumną, listą w pasku bocznym | Obwódka `stroke-target` w `accent` | Zmiana celu, koniec |
 | S-09 Akcje przesunięcia (iPhone) | Przesunięcie wiersza | Prawo: „Wykonane” na `success` (dla wykonanego „Przywróć” na `accent`); lewo: „Usuń” na `danger`; pełne przesunięcie wykonuje akcję | Stuknięcie akcji / obok |
 | S-10 Fokus | Tab, VoiceOver | Pierścień fokusu w `accent`; VoiceOver: tytuł, status, sekcja; Enter zaznacza, Spacja odhacza | Inny element |

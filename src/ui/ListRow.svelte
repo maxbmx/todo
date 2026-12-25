@@ -88,7 +88,7 @@
 <style>
   .lrow { position: relative; display: flex; flex-direction: column; min-width: 0; }
   .lrow.dragged { z-index: calc(var(--z-raised) + 1); }
-  .lrow.dragged .nav { background: var(--card); box-shadow: var(--shadow-lift); cursor: grabbing; }
+  .lrow.dragged .nav { background: var(--card); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); cursor: grabbing; }
   .nav { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 28px; padding: 4px 8px; border-radius: var(--radius-m); text-align: left; transition: background var(--dur-anim); user-select: none; -webkit-user-select: none; }
   @media (hover: hover) { .nav:not(.editing):hover { background: var(--bg-hover); } }
   .nav.active { background: var(--bg-active); font-weight: 600; }

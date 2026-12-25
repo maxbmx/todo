@@ -20,8 +20,8 @@
   const dragTask = $derived(dnd.drag ? store.task(dnd.drag.id) : undefined);
   /** Licznik kolumny zmienia się już w trakcie przeciągania. */
   function count(g: Group): number {
-    const left = g.items.filter((t) => !t.done && t.id !== dnd.drag?.id).length;
-    return left + (dragTask && !dragTask.done && dnd.isOver(g.key) ? 1 : 0);
+    const left = g.items.filter((t) => !t.done && !dnd.isDragged(t.id)).length;
+    return left + (dnd.isOver(g.key) ? (dnd.drag?.ids ?? []).filter((id) => !store.task(id)?.done).length : 0);
   }
   /** Kolumnę przenosi się za nagłówek albo puste miejsce (na iPhonie po przytrzymaniu). */
   function colDown(e: PointerEvent, g: Group) {
@@ -110,7 +110,7 @@
   .col.loose .name { color: var(--text-muted); }
   .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
-  .col.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
+  .col.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
   h2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 28px; margin: 0 0 0 4px; font-size: 18px; line-height: 24px; font-weight: 600; }
   .name { flex: 1; min-width: 0; cursor: grab; }

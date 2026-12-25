@@ -85,7 +85,7 @@
   .hole { margin: 16px -8px 8px; }
   :global(.phone) .hole { margin: 16px 0 0; }
   .group.lifted h2 { margin-top: 0; }
-  .group.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); margin: 0; background: var(--card); box-shadow: var(--shadow-lift); transition: none; cursor: grabbing; }
+  .group.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); margin: 0; background: var(--card); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); transition: none; cursor: grabbing; }
   h2 { position: relative; display: flex; align-items: center; gap: 4px; margin: 16px 0 4px; padding-bottom: 4px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--text); }
   .hdr.sec { cursor: grab; }
   .grow { flex: 1; min-width: 0; }

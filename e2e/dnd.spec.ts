@@ -355,3 +355,23 @@ test.describe("iPhone", () => {
     await expect.poll(sounds).toEqual(expect.arrayContaining(["done", "lift", "drop"]));
   });
 });
+
+test("DND-09: przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczyste", async ({ page }) => {
+  test.skip(isPhone(page), "ten sam styl na telefonie; tu mysz");
+  await start(page);
+  await openList(page, /^Praca/);
+  const check = async (from: string, lifted: string) => {
+    const b = (await page.locator(from).first().boundingBox())!;
+    const at = { x: b.x + 60, y: b.y + b.height / 2 };
+    await lift(page, at, { x: at.x + 6, y: at.y + 30 });
+    await expect(page.locator(lifted)).toHaveCSS("opacity", "0.8");
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(page.locator(lifted)).toHaveCount(0);
+  };
+  await check(".task", ".ghost");
+  await check(".hdr.sec", ".group.lifted");
+  await check(".side .lrow", ".lrow.dragged .nav");
+  await board(page);
+  await check(".col[data-sec] h2", ".col.lifted");
+});

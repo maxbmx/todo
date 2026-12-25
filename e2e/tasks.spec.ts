@@ -356,3 +356,26 @@ test.describe("iPhone", () => {
     await expect(page.getByRole("button", { name: "Usuń", exact: true })).toHaveCount(0);
   });
 });
+
+test("TASK-05: edytowane zadanie ma inne tło niż zaznaczone, a tekst zostaje na miejscu", async ({ page }) => {
+  await start(page);
+  await openList(page, /^Praca/);
+  for (const view of ["lista", "tablica"]) {
+    if (view === "tablica") await board(page);
+    const row = task(page, "Strategia na 2027").first();
+    const look = () => page.locator(".task", { has: page.locator(".title, .title-area") }).first().evaluate((e) => ({ bg: getComputedStyle(e).backgroundImage, color: getComputedStyle(e).backgroundColor }));
+    const x = (await row.locator(".title").boundingBox())!.x;
+    if (!isPhone(page)) await row.locator(".title").click();
+    await page.waitForTimeout(300);
+    const before = await look();
+    await editTask(page, "Strategia na 2027");
+    await page.waitForTimeout(300);
+    expect(await look()).not.toEqual(before);
+    expect((await look()).bg).toContain("rgba(120, 120, 128");
+    await expect(page.locator(".task.sel")).toHaveCount(0);
+    expect(Math.abs((await page.getByRole("textbox", { name: "Tytuł zadania" }).boundingBox())!.x - x)).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".task.inline")).toHaveCount(0);
+  }
+});

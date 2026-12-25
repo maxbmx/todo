@@ -11,7 +11,7 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 
 ## Decyzje
 
-- **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki i tła, tekst nie przesuwa się. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
+- **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki, tekst nie przesuwa się. Edytowane zadanie ma tło `bg-edit` (S-04); nazwy są bez tła. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
 - **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⋯ = menu). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
 - **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
 - **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `red` w pasku i menu, tło `danger` w oknie potwierdzenia. Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
@@ -55,3 +55,6 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Lista najwyżej 720 px (nagłówek i treść, od lewej), tablica na całą szerokość – zastępuje ustalenie „bez ograniczenia szerokości” |
 | 2026-12-25 | Komunikat zawsze nazywa czynność i zadanie, np. „Wykonano zadanie „Kupić mleko””; tytuł dłuższy niż 40 znaków jest skracany |
 | 2026-12-25 | Sekcja przeciągana nad pasek boczny zwija się do nagłówka przy kursorze (szerokość 240 px), żeby nie zasłaniać list |
+| 2026-12-25 | Nagłówek listy (nazwa i przyciski) na całą szerokość; 720 px ogranicza tylko treść listy |
+| 2026-12-25 | Przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczyste (`drag-opacity` 0.8), żeby było widać miejsce pod nimi |
+| 2026-12-25 | Edytowane zadanie ma własne, szare tło `bg-edit`, żeby odróżniało się od niebieskiego zaznaczenia |

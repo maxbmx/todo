@@ -18,14 +18,14 @@ test("GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację", async ({ 
   expect(errors).toEqual([]);
 });
 
-test("GEN-12: lista najwyżej 720 px od lewej, tablica na całą szerokość; puste miejsce obok listy działa", async ({ page }) => {
+test("GEN-12: treść listy najwyżej 720 px od lewej, nagłówek i tablica na całą szerokość; puste miejsce obok listy działa", async ({ page }) => {
   test.skip(isPhone(page), "tylko komputer");
   await page.setViewportSize({ width: 2200, height: 900 });
   const errors = await start(page);
   await openList(page, /^Praca/);
   const main = (await page.locator(".main").boundingBox())!;
   const head = (await page.locator(".head").boundingBox())!;
-  expect(head.width).toBe(720);
+  expect(head.width).toBe(main.width - 32);
   expect(head.x).toBe(main.x + 16);
   const right = head.x + 720;
   for (const b of await page.locator(".hdr.sec").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().right))) expect(Math.abs(b - right)).toBeLessThanOrEqual(1);

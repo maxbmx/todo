@@ -4,7 +4,7 @@
 Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalnej liczbie interakcji (od otwarcia do zapisanego zadania ≤ 3 kroki).
 
 ## 2. Layout
-- **Mac**: kolumna treści obok paska bocznego; nagłówek i treść najwyżej 720 px, od lewej (GEN-12).
+- **Mac**: kolumna treści obok paska bocznego; treść najwyżej 720 px, od lewej, nagłówek na całą szerokość (GEN-12).
   - Margines: 40 px u góry, 16 px po bokach, 56 px na dole.
   - Nagłówek, pod nim (16 px odstępu) grupy zadań.
 - **iPhone**: pełna szerokość ekranu.
@@ -67,13 +67,14 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 
 ### Edycja zadania (TASK-05)
 - Mac: dwuklik albo Enter na zaznaczonym; iPhone: stuknięcie w zadanie.
-- Edycja w miejscu: ten sam krój i położenie tekstu, bez ramki i tła; kursor na końcu.
+- Edycja w miejscu: ten sam krój i położenie tekstu, bez ramki; całe zadanie ma tło `bg-edit` (S-04); kursor na końcu.
 - Tytuł zawija się, pod nim pole „Notatki”, po prawej ⋯ (menu, TASK-11).
 - Enter (tytuł) / klik obok zapisuje; Esc anuluje zmiany.
 - Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne.
 
 ### Zaznaczanie (Mac)
 - Klik w wiersz zaznacza (S-03); ↑ ↓ zmieniają zaznaczenie, a bez zaznaczenia listę (GEN-13); ⌘↑ ⌘↓ przesuwają zadanie.
+- Kilka naraz (Mac i Windows, TASK-15): Shift i klik, ⌘ / Ctrl i klik, Shift i ↑ ↓. Kółko albo Spacja zamyka wszystkie (TASK-16), przeciągnięcie jednego przenosi wszystkie (DND-13), kopia ma dopisek „3 zadania” (12 px, `muted`).
 
 ### Ukończenie zadania (TASK-03)
 - Kółko, Spacja (Mac) albo przesunięcie w prawo (iPhone).
@@ -121,4 +122,4 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - [x] Pusta lista, domyślny, z wykonanymi, błąd zapisu – obsłużone.
 - [x] Pole nowego zadania ma fokus od razu, także po stuknięciu w + na iPhonie (TASK-02).
 - [x] Obszar stuknięcia kółka 44 × 46 px (kółko 24 × 24; obszar rośnie w prawo, bo wiersz przycina lewą krawędź) – GEN-06.
-- [x] Nagłówek i treść najwyżej 720 px (GEN-12).
+- [x] Treść najwyżej 720 px, nagłówek na całą szerokość (GEN-12).

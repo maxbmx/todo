@@ -221,6 +221,31 @@ export function moveBlock(from: string, to: string | null, ref: TaskRef, section
   return { from: to === null ? dest : rest, to: dest };
 }
 
+/**
+ * DND-13: przenosi wiele zadań naraz (każde z opisem i podzadaniami), w kolejności z pliku – przed `before` albo na koniec sekcji.
+ * Wszystkie linie są odszukane przed pierwszą zmianą, więc powtórzone tytuły się nie mylą. `to` = null oznacza ten sam plik;
+ * `before` działa tylko w tym samym pliku i nie może być jednym z przenoszonych.
+ */
+export function moveBlocks(from: string, to: string | null, refs: TaskRef[], section: string, before: TaskRef | null = null): { from: string; to: string } | null {
+  const src = splitLines(from);
+  const starts = [...new Set(refs.map((r) => locate(src, r)))].sort((a, b) => a - b);
+  if (!starts.length || (starts[0] ?? -1) < 0) return null;
+  const ranges = starts.map((i) => blockRange(src, i)).filter(([a], i, all) => !all.slice(0, i).some(([, end]) => a < end)); // zadanie z bloku innego jedzie razem z nim
+  const block = ranges.flatMap(([a, b]) => src.slice(a, b).map((l) => dedent(l, indentWidth(src[a] ?? ""))));
+  const target = to === null && before ? locate(src, before) : -1;
+  if (ranges.some(([a, b]) => target >= a && target < b)) return null;
+  for (const [a, b] of [...ranges].reverse()) src.splice(a, b - a);
+  const rest = src.join(eolOf(from));
+  if (to !== null) return { from: rest, to: insertBlock(to, block, section) };
+  if (target < 0) {
+    const dest = insertBlock(rest, block, section);
+    return { from: dest, to: dest };
+  }
+  src.splice(target - ranges.reduce((n, [a, b]) => n + (a < target ? b - a : 0), 0), 0, ...block);
+  const dest = src.join(eolOf(from));
+  return { from: dest, to: dest };
+}
+
 /** Dopisuje podzadanie na końcu bloku zadania, z wcięciem jak u istniejących (inaczej jak w reszcie pliku, inaczej 4 spacje). */
 export function addSubtask(content: string, parent: TaskRef, title: string): string {
   return withLines(content, (lines) => {
