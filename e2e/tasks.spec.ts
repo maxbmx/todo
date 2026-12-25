@@ -372,6 +372,7 @@ test("TASK-05: edytowane zadanie ma inne tło niż zaznaczone, a tekst zostaje n
     await page.waitForTimeout(300);
     expect(await look()).not.toEqual(before);
     expect((await look()).bg).toContain("gradient");
+    await expect(page.locator(".task.inline")).toHaveCSS("box-shadow", /12px/);
     await expect(page.locator(".task.sel")).toHaveCount(0);
     expect(Math.abs((await page.getByRole("textbox", { name: "Tytuł zadania" }).boundingBox())!.x - x)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

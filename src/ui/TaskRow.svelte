@@ -386,8 +386,8 @@
   .phone .check { margin-top: 0; }
   .phone.card .task { padding: 12px; border-radius: var(--radius-m); border-bottom: 0; background: var(--card); touch-action: manipulation; -webkit-touch-callout: none; }
   .phone.card.sub .task { padding: 8px 12px 8px 0; background: none; }
-  /* S-04: edytowane zadanie ma własne tło, inne niż zaznaczone. Tekst zostaje na swoim miejscu, tło wychodzi poza niego. */
-  .wrap .task.inline, .wrap .task.inline:hover, .wrap .task.inline:active { background-image: linear-gradient(var(--bg-edit), var(--bg-edit)); }
+  /* S-04: edytowane zadanie leży na białej (w ciemnym motywie czarnej) karcie z delikatnym cieniem. Tekst zostaje na swoim miejscu. */
+  .block > .wrap.wrap .task.inline.inline { position: relative; z-index: var(--z-raised); background-image: linear-gradient(var(--bg-edit), var(--bg-edit)); box-shadow: var(--shadow-edit); }
   .task.inline :is(.edit-input, .notes-input) { color: var(--text-edit); }
   .task.inline .notes-input::placeholder { color: var(--muted); opacity: 1; }
   .task.inline .check:not(.done) { border-color: var(--faint); }

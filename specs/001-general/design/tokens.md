@@ -53,7 +53,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `pop` | #ffffff | #2c2c2e | Menu, okna |
 | `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
 | `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
-| `bg-edit` | rgba(120, 120, 128, 0.18) | #000000 | Zadanie w edycji (S-04) |
+| `bg-edit` | #ffffff | #000000 | Zadanie w edycji (S-04) |
 | `text-edit` | #000000 | #ffffff | Tytuł i opis zadania w edycji (S-04), największy kontrast |
 | `bg-selected` | rgba(0, 122, 255, 0.12) | rgba(10, 132, 255, 0.24) | Zaznaczone zadanie (S-03) |
 | `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem |
@@ -61,6 +61,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `toast-action` | #ffd60a | #ffd60a | Przycisk „Cofnij” w komunikacie |
 | `on-accent` | #ffffff | #ffffff | Tekst na `accent`, `danger`, `success`, `toast` |
 | `shadow-card` | 0 1px 3px rgba(0, 0, 0, 0.08) | 0 1px 3px rgba(0, 0, 0, 0.5) | Karta, wybrany segment |
+| `shadow-edit` | 0 2px 12px rgba(0, 0, 0, 0.16) | 0 2px 12px rgba(0, 0, 0, 0.6) | Zadanie w edycji (S-04) |
 | `shadow-lift` | 0 12px 32px rgba(0, 0, 0, 0.24) | 0 12px 32px rgba(0, 0, 0, 0.6) | Uniesiony element (S-07) |
 | `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, pole „Usuń” |
 | `shadow-dlg` | 0 20px 60px rgba(0, 0, 0, 0.3) | 0 20px 60px rgba(0, 0, 0, 0.7) | Okna (potwierdzenie, wyszukiwanie) |
