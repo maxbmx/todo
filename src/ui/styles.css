@@ -58,6 +58,7 @@
   --toast-action: #ffd60a;
   --bg-active: rgba(120, 120, 128, 0.18);
   --bg-edit: rgba(120, 120, 128, 0.18);
+  --text-edit: #000000;
   --scrim: rgba(0, 0, 0, 0.25);
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
@@ -100,7 +101,8 @@
     --side-line: #38383a;
     --toast: rgba(72, 72, 74, 0.96);
     --bg-active: rgba(120, 120, 128, 0.28);
-    --bg-edit: rgba(120, 120, 128, 0.28);
+    --bg-edit: #000000;
+    --text-edit: #ffffff;
     --scrim: rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
@@ -137,7 +139,8 @@
   --side-line: #38383a;
   --toast: rgba(72, 72, 74, 0.96);
   --bg-active: rgba(120, 120, 128, 0.28);
-  --bg-edit: rgba(120, 120, 128, 0.28);
+  --bg-edit: #000000;
+  --text-edit: #ffffff;
   --scrim: rgba(0, 0, 0, 0.5);
   color-scheme: dark;
 }

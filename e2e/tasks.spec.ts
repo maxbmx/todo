@@ -371,7 +371,7 @@ test("TASK-05: edytowane zadanie ma inne tło niż zaznaczone, a tekst zostaje n
     await editTask(page, "Strategia na 2027");
     await page.waitForTimeout(300);
     expect(await look()).not.toEqual(before);
-    expect((await look()).bg).toContain("rgba(120, 120, 128");
+    expect((await look()).bg).toContain("gradient");
     await expect(page.locator(".task.sel")).toHaveCount(0);
     expect(Math.abs((await page.getByRole("textbox", { name: "Tytuł zadania" }).boundingBox())!.x - x)).toBeLessThanOrEqual(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -379,3 +379,32 @@ test("TASK-05: edytowane zadanie ma inne tło niż zaznaczone, a tekst zostaje n
     await expect(page.locator(".task.inline")).toHaveCount(0);
   }
 });
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`TASK-05: tytuł i opis w edycji mają kontrast co najmniej 15:1 (${scheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await start(page);
+    await openList(page, /^Praca/);
+    for (const view of ["lista", "tablica"]) {
+      if (view === "tablica") await board(page);
+      await editTask(page, "Oferta dla klienta");
+      await page.waitForTimeout(300);
+      const ratios = await page.locator(".task.inline").evaluate((row) => {
+        const rgba = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return [n[0] ?? 0, n[1] ?? 0, n[2] ?? 0, n[3] ?? 1] as const; };
+        const over = (top: readonly number[], under: readonly number[]) => [0, 1, 2].map((i) => top[i]! * top[3]! + under[i]! * (1 - top[3]!));
+        // tło pod zadaniem: kolor strony, potem nieprzezroczyste tła przodków, na końcu tło edycji
+        let bg: number[] = [255, 255, 255];
+        const chain: Element[] = [];
+        for (let e: Element | null = row; e; e = e.parentElement) chain.unshift(e);
+        for (const e of chain) bg = over(rgba(getComputedStyle(e).backgroundColor), bg);
+        bg = over(rgba(/rgba?\([^)]*\)/.exec(getComputedStyle(row).backgroundImage)![0]), bg);
+        const lum = (c: readonly number[]) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!; };
+        return [...row.querySelectorAll("textarea")].map((t) => { const a = lum(rgba(getComputedStyle(t).color).slice(0, 3)); const b = lum(bg); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); });
+      });
+      expect(ratios).toHaveLength(2);
+      for (const r of ratios) expect(r).toBeGreaterThanOrEqual(15);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".task.inline")).toHaveCount(0);
+    }
+  });
+}

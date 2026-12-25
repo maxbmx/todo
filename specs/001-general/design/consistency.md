@@ -60,3 +60,4 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Edytowane zadanie ma własne, szare tło `bg-edit`, żeby odróżniało się od niebieskiego zaznaczenia |
 | 2026-12-25 | Przeciąganie zadania: na środek innego zadania – podzadanie (ramka), na krawędź – między zadania (linia). Linia zastępuje rozsuwanie wierszy i przygaszoną kopię w miejscu upuszczenia; lista stoi w miejscu |
 | 2026-12-25 | Ta sama linia przy zmianie kolejności list, sekcji i kolumn (pionowa); kopia sekcji i kolumny to sam nagłówek. Nic się już nie rozsuwa w trakcie przeciągania |
+| 2026-12-25 | Edycja zadania ma największy kontrast: czarny tekst na szarym tle, w ciemnym motywie biały na czarnym; opis w tym samym kolorze co tytuł |

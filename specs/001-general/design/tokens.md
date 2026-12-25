@@ -53,7 +53,8 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `pop` | #ffffff | #2c2c2e | Menu, okna |
 | `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
 | `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
-| `bg-edit` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Zadanie w edycji (S-04) |
+| `bg-edit` | rgba(120, 120, 128, 0.18) | #000000 | Zadanie w edycji (S-04) |
+| `text-edit` | #000000 | #ffffff | Tytuł i opis zadania w edycji (S-04), największy kontrast |
 | `bg-selected` | rgba(0, 122, 255, 0.12) | rgba(10, 132, 255, 0.24) | Zaznaczone zadanie (S-03) |
 | `scrim` | rgba(0, 0, 0, 0.25) | rgba(0, 0, 0, 0.5) | Przyciemnienie pod oknem |
 | `toast` | rgba(29, 29, 31, 0.92) | rgba(72, 72, 74, 0.96) | Tło komunikatu |
