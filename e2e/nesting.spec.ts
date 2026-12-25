@@ -44,7 +44,7 @@ const drop = async (page: Page) => { await page.mouse.up(); await expect(page.lo
 for (const view of ["lista", "tablica"]) {
   test.describe(view, () => {
     test.beforeEach(async ({ page }) => {
-      if (isPhone(page) && view === "tablica") await page.setViewportSize({ width: 690, height: 852 }); // obie kolumny na ekranie, bez przewijania w trakcie
+      if (isPhone(page)) await page.setViewportSize({ width: view === "tablica" ? 690 : 393, height: 852 }); // wszystko na ekranie, bez przewijania przy krawędzi
       await start(page);
       await external(page, "praca.md", PRACA);
       await openList(page, /^Praca/);
