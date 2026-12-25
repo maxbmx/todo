@@ -183,7 +183,7 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); display: grid; place-items: center; transition: background var(--dur-anim), border-color var(--dur-anim); }
 .check.done { background: var(--success); border-color: var(--success); }
 /* iPhone: większe kółko (24 px), jak w iOS */
-.phone .check, .phone .slot-check { width: 24px; height: 24px; }
+.phone .check { width: 24px; height: 24px; }
 
 /* Pola edycji w miejscu */
 /* Jeden wygląd edycji w miejscu wszędzie (zadanie, lista, sekcja, kolumna): sam kursor, bez ramki i tła – tekst nie skacze. */
@@ -199,11 +199,6 @@ input:disabled, textarea:disabled, button:disabled { cursor: default; }
 .card { background: var(--card); border-radius: var(--radius-m); }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: var(--z-toast); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: var(--radius-l); background: var(--toast); color: var(--on-accent); width: max-content; max-width: min(560px, calc(100vw - 32px)); overflow-wrap: anywhere; animation: fade var(--dur-anim) var(--ease); }
 .toast button { flex: none; color: var(--toast-action); font-weight: 600; padding: 6px 10px; }
-/* Miejsce upuszczenia: przygaszona kopia przenoszonej karty.  */
-.slot { display: flex; align-items: center; gap: 8px; padding: 0 10px; border-radius: var(--radius-m); background: var(--bg-hover); flex: none; opacity: 0.4; color: var(--text); overflow: hidden; }
-.slot.onboard { background: var(--card); padding: 0 12px; }
-.slot-check { flex: none; width: 20px; height: 20px; border-radius: 50%; border: var(--stroke) solid var(--circle); }
-[data-dragged="true"] { display: none !important; }
 /* GEN-14: gasnąca kopia usuniętego zadania nie zajmuje miejsca w układzie. */
 [data-leaving] { position: absolute; height: 0; overflow: visible; box-shadow: none; }
 /* S-02 najechanie i S-03 zaznaczenie: to samo tło w wierszu i na karcie. */

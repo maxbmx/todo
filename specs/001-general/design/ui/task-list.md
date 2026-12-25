@@ -100,7 +100,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 - Kółko (wypełnienie): 200 ms (`dur-anim`).
 - Zniknięcie wykonanego: przezroczystość w `dur-anim`, krzywa `ease`, po 4 s.
 - Tło najechania i zaznaczenia: 200 ms.
-- Przeciąganie: rozsuwanie sąsiadów, wjazd po upuszczeniu i obrót – wszystko `dur-anim`, krzywa `ease`.
+- Przeciąganie: wiersze stoją, ruszają się kopia i linia albo ramka celu; wjazd po upuszczeniu i obrót – wszystko `dur-anim`, krzywa `ease`.
 - `prefers-reduced-motion`: wszystko natychmiast.
 
 ## 8. Responsywność

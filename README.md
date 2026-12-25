@@ -12,7 +12,7 @@ Wskazujesz folder z notatkami (np. vault Obsidiana w iCloud Drive), a aplikacja 
 - **Wyszukiwanie:** na Macu/Windows okno na środku (`⌘K` albo `/`): strzałki wybierają wynik, Enter otwiera listę i zaznacza zadanie, Esc zamyka. Na iPhonie pole „Szukaj” na ekranie list. Wyszukiwanie pomija wielkość liter i polskie znaki („sprawdzic” znajdzie „Sprawdzić”).
 - **Nowe zadanie w miejscu:** ⌘N, przycisk + albo dwuklik w puste miejsce dodaje wiersz z przerywanym kółkiem (w przeglądarce także sam klawisz N). Enter zapisuje i daje kolejny wiersz, kliknięcie obok zapisuje, Esc anuluje.
 - **Listy z kolorem i ikoną** (8 kolorów, 8 ikon), jako lista albo tablica (kanban). Nowa lista: „Nowa lista” albo ⇧⌘N, nazwę wpisuje się w miejscu. Kolejność list (przeciąganie) zapisuje się w `index.md`, „Pokaż wykonane” – w nagłówku pliku listy, więc oba są takie same na każdym urządzeniu.
-- **Przeciąganie:** karta jedzie za kursorem z lekkim obrotem, w miejscu upuszczenia widać jej przygaszoną kopię, pozostałe karty płynnie robią miejsce, a cel ma niebieską obwódkę. Upuszczenie karty na kosz na dole tablicy usuwa zadanie. Bez przeciągania: „Przenieś do…” w menu ⋯ zadania i ⌘↑ / ⌘↓.
+- **Przeciąganie:** karta jedzie za kursorem z lekkim obrotem, a niebieska linia pokazuje, gdzie trafi. Upuszczona na środek innego zadania (niebieska ramka) staje się jego podzadaniem. Upuszczenie karty na kosz na dole tablicy usuwa zadanie. Bez przeciągania: „Przenieś do…” w menu ⋯ zadania i ⌘↑ / ⌘↓.
 - **Ostatnio usunięte:** usunięte zadanie zostaje w swoim pliku jako anulowane (`- [-] … ❌ data`) i wraca na to samo miejsce po „Przywróć”. Usunięta lista dostaje w nagłówku `deleted: data` i wraca razem z przywróconym zadaniem. Po 30 dniach usunięte zadania są czyszczone; „Opróżnij” usuwa je od razu.
 - **Wykonane zadanie** zostaje na liście 4 s, potem znika (gdy wykonane są ukryte).
 - **Stany zadania** według jednej specyfikacji: najechanie, zaznaczenie (to samo tło w wierszu i na karcie), edycja w miejscu, przeciąganie z lekkim obrotem karty, cel upuszczenia z niebieską obwódką, fokus klawiatury i znak ⚠, gdy zmiana nie zapisała się w pliku. Kolory, grubości i czasy pochodzą z jednej tabeli tokenów (`src/ui/styles.css`).
@@ -139,7 +139,7 @@ Aplikacja zachowuje to, czego nie zmienia: znaczniki list (`*`, `+`, `1.`), niez
 | `Delete` / `⌫` | usuń (można cofnąć) |
 | `⇧` i klik, `⇧↑` `⇧↓` | zaznacz kilka zadań po kolei |
 | `⌘` / `Ctrl` i klik | dodaj zadanie do zaznaczonych albo odejmij; kółko zamyka wszystkie zaznaczone, przeciągnięcie przenosi wszystkie |
-| przeciągnij i przesuń w prawo / w lewo | zrób z zadania podzadanie innego zadania / z podzadania zwykłe zadanie |
+| przeciągnij na środek zadania / na krawędź | zrób podzadanie tego zadania / wstaw między zadania |
 | `⌘↑`, `⌘↓` | przesuń zaznaczone zadanie wyżej / niżej w sekcji |
 | `⌘Z`, `⇧⌘Z` | cofnij, ponów |
 | `⌘,` | ustawienia |

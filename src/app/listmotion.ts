@@ -6,7 +6,7 @@ import { motion } from "./motion";
  * a wszystko obok (zadania, nagłówki sekcji, przyciski „Dodaj…” – atrybut data-flip) dojeżdża na nowe miejsce.
  * Wywołują to tylko akcje w aplikacji – nie wczytanie, zmiana listy ani zmiana pliku z zewnątrz.
  */
-const ROWS = "main [data-tid]:not([data-slot])";
+const ROWS = "main [data-tid]";
 const keyOf = (el: HTMLElement) => el.dataset.tid ?? el.dataset.flip ?? "";
 const visible = (r: DOMRect) => r.height > 0 && r.bottom > 0 && r.top < window.innerHeight;
 
@@ -20,8 +20,8 @@ export function withMotion(change: () => void): void {
   if (!ms) return change();
   const all = () => [...document.querySelectorAll<HTMLElement>(`${ROWS}, main [data-flip]`)];
   const before = new Map(all().map((el) => [keyOf(el), { el, r: el.getBoundingClientRect(), row: !!el.dataset.tid }]));
-  // Wykonane, które już zgasło (S-05), znika bez kopii.
-  const ghosts = new Map([...before].filter(([, b]) => b.row && visible(b.r) && !b.el.classList.contains("fading")).map(([k, b]) => [k, b.el.cloneNode(true) as HTMLElement]));
+  // Bez kopii znika wykonane, które już zgasło (S-05), i przeciągane, które leży pod kursorem (S-07).
+  const ghosts = new Map([...before].filter(([, b]) => b.row && visible(b.r) && !b.el.classList.contains("fading") && b.el.dataset.dragged !== "true").map(([k, b]) => [k, b.el.cloneNode(true) as HTMLElement]));
   change();
   void tick().then(() => {
     const now = new Set<string>();

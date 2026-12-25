@@ -56,7 +56,7 @@
 {#each shown as g (g.key)}
   {@const lifted = g.kind === "section" && reo.isDragged("sections", g.section ?? "")}
   {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
-  <section class="group" class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={g.kind === "section" && !lifted ? g.section : undefined}
+  <section class="group" class:lifted data-drop={g.key} data-sec={g.kind === "section" && !lifted ? g.section : undefined}
     style={lifted ? reo.style("y") : undefined}>
     {#if g.kind === "section"}
       <h2 class="hdr sec" data-flip={g.key} onpointerdown={(e) => secDown(e, g)}>
@@ -70,7 +70,6 @@
       <TaskRow {t} {phone} {showList} />
     {/each}
     {#if store.inline === g.key}<div data-flip="inline"><InlineAdd {phone} /></div>{/if}
-    {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot" style:height="{dnd.drag?.h ?? 32}px"><span class="slot-check"></span><span class="ellipsis">{store.task(dnd.drag?.id ?? null)?.title}</span></div>{/if}
   </section>
 {/each}
 
@@ -78,9 +77,6 @@
   .group { position: relative; margin: 0 -8px 8px; padding: 0 8px 4px; border-radius: var(--radius-m); transition: box-shadow var(--dur-anim); }
   /* GEN-12: treść najwyżej --list-w; sekcja wystaje po 8 px z każdej strony (ramka celu). */
   .group, .hole { max-width: calc(var(--list-w) + 16px); }
-  /* Ramka celu jako warstwa nad wierszami (wiersze mają własne tło i warstwę, które zasłaniały obwódkę). */
-  :global(.phone) .group.over::after { inset: 0 -8px; }
-  .group.over::after { content: ""; position: absolute; inset: 0; border: var(--stroke-target) solid var(--accent); border-radius: inherit; pointer-events: none; z-index: calc(var(--z-raised) + 1); }
   /* DND-09: uniesiona sekcja leży w warstwie nad aplikacją, a jej miejsce trzyma .hole (z marginesem nagłówka, który w sekcji wychodzi na zewnątrz). */
   .hole { margin: 16px -8px 8px; }
   :global(.phone) .hole { margin: 16px 0 0; }

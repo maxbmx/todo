@@ -33,5 +33,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Przeciąganiem nie dało się zrobić podzadania ani przenieść podzadania do innego zadania; przyczyną była błędna zasada w specyfikacji, którą testy tylko potwierdzały | DND-11 | `e2e/nesting.spec.ts` „DND-11 regresja: …” |
 | 2026-12-25 | Enter i Spacja na wierszu z fokusem omijały zaznaczoną grupę (znalezione w testach) | TASK-15 | `e2e/multi.spec.ts` |
 | 2026-12-25 | Nowe podzadanie brało wcięcie z „zadania” w bloku kodu (znalezione w testach) | TASK-14 | `tests/nesting.test.ts` |
+| 2026-12-25 | Upuszczenie zadania na zadanie z podzadaniami nic nie robiło (podzadanie wymagało ruchu w prawo, a miejsce liczyło się od połowy całego bloku), a wiersze uciekały spod kursora | DND-11 | `e2e/nesting.spec.ts` „DND-11 regresja: nagranie…”, „…lista stoi w miejscu” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.

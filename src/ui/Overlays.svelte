@@ -99,6 +99,8 @@
       {#if dnd.drag.ids.length > 1}<span class="many">{taskCount(dnd.drag.ids.length)}</span>{/if}
     </div>
   {/if}
+  <!-- S-08: linia albo ramka nad przeciąganą kopią, żeby kopia jej nie zasłaniała. -->
+  {#if dnd.mark}<div class="mark {dnd.mark.kind}" style:left="{dnd.mark.x}px" style:top="{dnd.mark.y}px" style:width="{dnd.mark.w}px" style:height={dnd.mark.kind === "frame" ? `${dnd.mark.h}px` : undefined}></div>{/if}
 {:else if leaving}
   <!-- S-07: po upuszczeniu obrót cofa się płynnie w dur-anim -->
   <div class="ghost out" style:left="{leaving.x}px" style:top="{leaving.y}px" style:width="{leaving.w}px" style:transform-origin="{leaving.ox}px {leaving.oy}px">
@@ -133,6 +135,9 @@
   .k { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 0.5px solid var(--sep); }
   kbd { font: 500 12px/1 -apple-system, system-ui, sans-serif; padding: 4px 6px; border-radius: var(--radius-s); background: var(--fill); white-space: nowrap; }
   .ghost { position: fixed; z-index: var(--z-drag); display: flex; gap: 10px; padding: 10px 12px; border-radius: var(--radius-m); background: var(--card); color: var(--text); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); pointer-events: none; transform: rotate(2.5deg); animation: tilt var(--dur-anim) var(--ease); }
+  .mark { position: fixed; z-index: var(--z-drag); pointer-events: none; }
+  .mark.line { height: var(--stroke-target); margin-top: calc(var(--stroke-target) / -2); background: var(--accent); }
+  .mark.frame { border: var(--stroke-target) solid var(--accent); border-radius: var(--radius-m); }
   /* DND-13: ile zadań jedzie razem. */
   .many { flex: none; margin-left: auto; color: var(--muted); font-size: 12px; line-height: 20px; }
   .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-anim) var(--ease); }

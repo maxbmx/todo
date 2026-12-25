@@ -17,27 +17,34 @@ const tree = (page: Page) =>
     }
     return out;
   });
-/** Podnosi zadanie, prowadzi w pionie do wysokości `y`, potem w bok o `dx`. Nie puszcza. */
-async function carry(page: Page, title: string, y: () => Promise<number>, dx: number) {
+type At = "góra" | "środek" | "dół";
+/** Miejsce na wierszu: krawędź albo środek; dx liczone od lewej strony wiersza. */
+const spot = async (page: Page, title: string, at: At, dx = 90) => {
+  const b = await box(page, title);
+  return { x: b.x + dx, y: at === "góra" ? b.y + 2 : at === "dół" ? b.y + b.height - 2 : b.y + b.height / 2 };
+};
+/** Podnosi zadanie i prowadzi nad cel. Nie puszcza. */
+async function carry(page: Page, title: string, to: string, at: At, dx?: number) {
+  await page.waitForTimeout(350); // koniec ruchu po poprzedniej zmianie
+  await row(page, title).scrollIntoViewIfNeeded();
   const b = await box(page, title);
   const x = b.x + 80;
   const from = b.y + Math.min(14, b.height / 2);
+  const goal = await spot(page, to, at, dx);
   await page.mouse.move(x, from);
   await page.mouse.down();
   if (isPhone(page)) await page.waitForTimeout(450);
   await page.mouse.move(x, from + 10, { steps: 3 });
-  await page.waitForTimeout(250); // sąsiedzi się rozsunęli
-  await page.mouse.move(x, await y(), { steps: 8 });
-  await page.waitForTimeout(250);
-  await page.mouse.move(x + dx, await y(), { steps: 8 });
-  await page.waitForTimeout(250);
+  await page.mouse.move(goal.x, goal.y, { steps: 10 });
 }
-const low = (page: Page, title: string) => async () => { const b = await box(page, title); return b.y + b.height - 3; };
+const frame = (page: Page) => page.locator(".mark.frame");
+const line = (page: Page) => page.locator(".mark.line");
 const drop = async (page: Page) => { await page.mouse.up(); await expect(page.locator(".ghost")).toHaveCount(0); };
 
 for (const view of ["lista", "tablica"]) {
   test.describe(view, () => {
     test.beforeEach(async ({ page }) => {
+      if (isPhone(page) && view === "tablica") await page.setViewportSize({ width: 690, height: 852 }); // obie kolumny na ekranie, bez przewijania w trakcie
       await start(page);
       await external(page, "praca.md", PRACA);
       await openList(page, /^Praca/);
@@ -45,11 +52,11 @@ for (const view of ["lista", "tablica"]) {
       await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Beta", "Gamma", "Delta>Delta-1", "Omega"]);
     });
 
-    test(`DND-11 regresja: zadanie przesunięte w prawo staje się podzadaniem (${view})`, async ({ page }) => {
+    test(`DND-11 regresja: nagranie: „Telefon” upuszczony na zadanie z podzadaniem i bez niego (${view})`, async ({ page }) => {
       const before = await file(page, "praca.md");
-      await carry(page, "Gamma", low(page, "Beta"), 45);
-      await expect(page.locator(".block.over")).toHaveCount(1);
-      await expect(page.locator(".block.over .subs .slot")).toHaveCount(1);
+      await carry(page, "Gamma", "Beta", "środek");
+      await expect(frame(page)).toHaveCount(1);
+      await expect(line(page)).toHaveCount(0);
       await drop(page);
       await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Beta>Gamma", "Delta>Delta-1", "Omega"]);
       await expect(page.locator(".toast")).toContainText("Przeniesiono zadanie „Gamma” pod zadanie „Beta”");
@@ -59,23 +66,62 @@ for (const view of ["lista", "tablica"]) {
       expect(await file(page, "praca.md")).toBe(before);
       await redo(page);
       expect(await file(page, "praca.md")).toBe(after);
+      await undo(page);
+      await carry(page, "Omega", "Delta", "środek", 60); // zadanie, które ma już podzadania; bez ruchu w prawo
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Beta", "Gamma", "Delta>Delta-1>Omega"]);
     });
 
-    test(`DND-11 regresja: podzadanie przechodzi pod inne zadanie (${view})`, async ({ page }) => {
-      await carry(page, "Alfa-1", low(page, "Beta"), 0); // prosto w dół – dalej jest podzadaniem
+    test(`DND-11 regresja: z góry na dół i z dołu do góry, lista stoi w miejscu (${view})`, async ({ page }) => {
+      const rects = () => page.locator("main .task .title").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; }));
+      const still = await rects();
+      await carry(page, "Alfa", "Gamma", "dół");
+      expect(await rects()).toEqual(still);
+      for (const [t, at] of [["Beta", "środek"], ["Delta-1", "góra"], ["Omega", "dół"], ["Beta", "góra"]] as const) {
+        const p = await spot(page, t, at);
+        await page.mouse.move(p.x, p.y, { steps: 5 });
+        expect(await rects()).toEqual(still);
+      }
+      await page.keyboard.press("Escape");
+      await page.mouse.up();
+      await expect(page.locator(".mark")).toHaveCount(0);
+      await carry(page, "Beta", "Gamma", "dół");
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Gamma", "Beta", "Delta>Delta-1", "Omega"]);
+      await carry(page, "Beta", "Alfa", "góra");
+      await expect(line(page)).toHaveCount(1);
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Beta", "Alfa>Alfa-1>Alfa-2", "Gamma", "Delta>Delta-1", "Omega"]);
+    });
+
+    test(`DND-11 regresja: między podzadania i pod ostatnie: z prawej podzadanie, z lewej zadanie (${view})`, async ({ page }) => {
+      const before = await file(page, "praca.md");
+      await carry(page, "Gamma", "Alfa-2", "góra");
+      const l = (await line(page).boundingBox())!;
+      const a = await box(page, "Alfa");
+      expect(l.x).toBeGreaterThan(a.x + 25); // wcięta
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Gamma>Alfa-2", "Beta", "Delta>Delta-1", "Omega"]);
+      await undo(page);
+      await carry(page, "Omega", "Alfa-2", "dół");
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2>Omega", "Beta", "Gamma", "Delta>Delta-1"]);
+      await undo(page);
+      await carry(page, "Omega", "Alfa-2", "dół", 4);
+      await drop(page);
+      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Omega", "Beta", "Gamma", "Delta>Delta-1"]);
+      await undo(page);
+      expect(await file(page, "praca.md")).toBe(before);
+    });
+
+    test(`DND-11 regresja: podzadanie pod inne zadanie i jako zwykłe zadanie (${view})`, async ({ page }) => {
+      const before = await file(page, "praca.md");
+      await carry(page, "Alfa-1", "Beta", "środek");
       await drop(page);
       await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-2", "Beta>Alfa-1", "Gamma", "Delta>Delta-1", "Omega"]);
       await expect(page.locator(".toast")).toContainText("Przeniesiono podzadanie „Alfa-1” pod zadanie „Beta”");
-      // między podzadania: przed istniejące
-      await carry(page, "Alfa-1", async () => { const b = await box(page, "Alfa-2"); return b.y + 3; }, 0);
-      await drop(page);
-      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Beta", "Gamma", "Delta>Delta-1", "Omega"]);
-    });
-
-    test(`DND-11 regresja: podzadanie przesunięte w lewo staje się zwykłym zadaniem (${view})`, async ({ page }) => {
-      const before = await file(page, "praca.md");
-      await carry(page, "Alfa-1", low(page, "Beta"), -45);
-      await expect(page.locator(".block.over")).toHaveCount(0);
+      await undo(page);
+      await carry(page, "Alfa-1", "Beta", "dół");
       await drop(page);
       await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-2", "Beta", "Alfa-1", "Gamma", "Delta>Delta-1", "Omega"]);
       await undo(page);
@@ -83,32 +129,22 @@ for (const view of ["lista", "tablica"]) {
     });
 
     test(`DND-11: zadanie z podzadaniami: podzadania zostają widoczne pod nowym zadaniem (${view})`, async ({ page }) => {
-      await carry(page, "Alfa", low(page, "Beta"), 45);
+      await carry(page, "Alfa", "Beta", "środek");
       await drop(page);
       await expect.poll(() => tree(page)).toEqual(["Beta>Alfa>Alfa-1>Alfa-2", "Gamma", "Delta>Delta-1", "Omega"]);
       expect(await file(page, "praca.md")).toContain("- [ ] Beta\n    - [ ] Alfa\n        opis alfy\n    - [ ] Alfa-1\n    - [ ] Alfa-2\n");
     });
 
-    test(`DND-11: ruch w pionie, lekko krzywy i rozmyślenie się nie zmieniają poziomu; Esc nic nie zmienia (${view})`, async ({ page }) => {
+    test(`DND-11: nad sobą i pod wykonanym zadaniem (${view})`, async ({ page }) => {
       const before = await file(page, "praca.md");
-      await carry(page, "Beta", low(page, "Gamma"), 18);
+      await carry(page, "Alfa", "Alfa-2", "środek"); // nad własnym podzadaniem
+      await expect(page.locator(".mark")).toHaveCount(0);
       await drop(page);
-      await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Gamma", "Beta", "Delta>Delta-1", "Omega"]);
-      await undo(page);
-      await carry(page, "Gamma", low(page, "Beta"), 45);
-      await expect(page.locator(".block.over")).toHaveCount(1);
-      const b = await box(page, "Beta");
-      await page.mouse.move(b.x + 80, b.y + b.height - 3, { steps: 6 });
-      await expect(page.locator(".block.over")).toHaveCount(0);
-      await page.keyboard.press("Escape");
-      await page.mouse.up();
       expect(await file(page, "praca.md")).toBe(before);
-    });
-
-    test(`DND-11: otwarte zadanie nie wchodzi pod wykonane (${view})`, async ({ page }) => {
       await row(page, "Beta").locator(".check").click();
-      await carry(page, "Gamma", low(page, "Beta"), 45);
-      await expect(page.locator(".block.over")).toHaveCount(0);
+      await carry(page, "Gamma", "Beta", "środek");
+      await expect(frame(page)).toHaveCount(0);
+      await expect(line(page)).toHaveCount(1);
       await drop(page);
       expect(await file(page, "praca.md")).toContain("\n- [ ] Gamma\n");
     });
@@ -127,7 +163,7 @@ test.describe("komputer", () => {
   test("DND-11 DND-13: kilka zaznaczonych staje się podzadaniami razem", async ({ page }) => {
     await row(page, "Beta").locator(".title").click();
     await row(page, "Gamma").locator(".title").click({ modifiers: ["Shift"] });
-    await carry(page, "Beta", low(page, "Omega"), 45);
+    await carry(page, "Beta", "Omega", "środek");
     await drop(page);
     await expect(page.locator(".toast")).toContainText("Przeniesiono 2 zadania pod zadanie „Omega”");
     await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Delta>Delta-1", "Omega>Beta>Gamma"]);
@@ -149,28 +185,20 @@ test.describe("komputer", () => {
     expect(await files(page)).toEqual(all);
   });
 
-  test("DND-11 DND-01: karta z prawej kolumny puszczona niedokładnie zostaje zadaniem; podzadanie trafia pod zadanie w innej kolumnie", async ({ page }) => {
+  test("DND-11 DND-01: tablica: między kolumnami na krawędź, na środek i do pustej kolumny", async ({ page }) => {
+    await external(page, "praca.md", PRACA + "\n## Pusta\n");
     await board(page);
-    const o = await box(page, "Omega");
-    const g = await box(page, "Gamma");
-    await page.mouse.move(o.x + 40, o.y + 14);
-    await page.mouse.down();
-    await page.mouse.move(g.x + g.width - 20, g.y + g.height - 3, { steps: 15 }); // kopia mocno przesunięta w prawo względem kolumny
-    await page.waitForTimeout(250);
-    await page.mouse.move(g.x + g.width - 24, await low(page, "Gamma")(), { steps: 3 }); // sąsiedzi się rozsunęli
-    await page.waitForTimeout(250);
-    await expect(page.locator(".block.over")).toHaveCount(0);
+    await carry(page, "Omega", "Gamma", "dół", 200);
     await drop(page);
     await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-1>Alfa-2", "Beta", "Gamma", "Omega", "Delta>Delta-1"]);
-    await undo(page);
-    const a = await box(page, "Alfa-1");
-    const d = await box(page, "Omega");
-    await page.mouse.move(a.x + 60, a.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(d.x + 105, d.y + d.height - 4, { steps: 15 });
-    await page.waitForTimeout(250);
-    await page.mouse.move(d.x + 106, (await box(page, "Omega")).y + d.height - 4, { steps: 3 });
+    await carry(page, "Alfa-1", "Delta", "środek", 200);
     await drop(page);
-    await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-2", "Beta", "Gamma", "Delta>Delta-1", "Omega>Alfa-1"]);
+    await expect.poll(() => tree(page)).toEqual(["Alfa>Alfa-2", "Beta", "Gamma", "Omega", "Delta>Delta-1>Alfa-1"]);
+    const c = (await page.locator(".col", { hasText: "Pusta" }).boundingBox())!;
+    await carry(page, "Beta", "Beta", "środek");
+    await page.mouse.move(c.x + 100, c.y + 50, { steps: 10 });
+    await expect(frame(page)).toHaveCount(1);
+    await drop(page);
+    await expect(page.locator(".col", { hasText: "Pusta" }).locator(".task")).toHaveText([/Beta/]);
   });
 });

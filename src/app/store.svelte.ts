@@ -578,7 +578,7 @@ class Store {
 
   /** Przewija do zadania. Id zawiera znak \u0000, którego nie da się zapisać w selektorze CSS, więc porównujemy atrybut. */
   reveal(id: string, smooth = false): void {
-    const el = [...document.querySelectorAll<HTMLElement>("[data-tid]:not([data-slot])")].find((e) => e.dataset.tid === id);
+    const el = [...document.querySelectorAll<HTMLElement>("[data-tid]")].find((e) => e.dataset.tid === id);
     el?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: smooth ? "smooth" : "auto" });
   }
 

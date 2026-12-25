@@ -128,7 +128,7 @@ test.describe("iPhone", () => {
     expect(errors).toEqual([]);
     const stuck = await page.evaluate(() => ({
       dragged: document.querySelectorAll("[data-dragged=true]").length,
-      slots: document.querySelectorAll("[data-slot], .slot").length,
+      slots: document.querySelectorAll(".mark").length,
       half: [...document.querySelectorAll<HTMLElement>(".task")].filter((t) => /translateX\((?!-?88px)/.test(t.style.transform)).length,
     }));
     expect(stuck).toEqual({ dragged: 0, slots: 0, half: 0 });

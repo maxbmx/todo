@@ -133,7 +133,7 @@ test("DND-13: przeciągnięcie jednego z zaznaczonych przenosi wszystkie do sekc
   await expect(page.locator(".ghost")).toContainText("Trzy");
   await expect(page.locator(".ghost")).toContainText("2 zadania");
   await expect(page.locator('[data-dragged="true"]')).toHaveCount(2);
-  await expect(task(page, "Jeden")).toBeHidden();
+  await expect(page.locator(".block.dragged").first()).toHaveCSS("opacity", "0.4"); // zostają na swoich miejscach
   await expect(task(page, "Dwa").first()).toBeVisible();
   expect(await file(page, "praca.md")).toBe(PRACA);
   const five = (await task(page, "Pięć").boundingBox())!;

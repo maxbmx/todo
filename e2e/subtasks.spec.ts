@@ -106,7 +106,7 @@ for (const view of ["lista", "tablica"]) {
     const a = await grab(page.locator("[data-sub]", { hasText: "Pomalować" }));
     const b = await grab(page.locator("[data-sub]").first());
     await lift(page, a, { x: a.x, y: b.y - 12 });
-    await expect(page.locator(".subs .slot")).toHaveCount(1);
+    await expect(page.locator(".mark.line")).toHaveCount(1);
     await page.mouse.up();
     await expect(subs(page)).toHaveText(["Pomalować", "Kupić farbę", "Zabezpieczyć podłogę"]);
     expect(await file(page, "dom.md")).toContain("    - [ ] Zabezpieczyć podłogę\n        - [ ] Folia\n- [ ] Zakupy");

@@ -33,7 +33,7 @@ test("DND-01: przeciąganie karty między kolumnami", async ({ page }) => {
   const b = (await target.boundingBox())!;
   await page.mouse.move(a.x + 40, a.y + 12);
   await page.mouse.down();
-  for (let i = 1; i <= 10; i++) await page.mouse.move(a.x + 40 + ((b.x - a.x) * i) / 10, a.y + 12 + ((b.y + 4 - a.y) * i) / 10);
+  for (let i = 1; i <= 10; i++) await page.mouse.move(a.x + 40 + ((b.x - a.x) * i) / 10, a.y + 12 + ((b.y - 10 - a.y) * i) / 10);
   await expect(page.locator(".ghost")).toBeVisible();
   await page.mouse.up();
   await expect(page.locator(".col", { hasText: "W toku" }).locator(".task").first()).toContainText("Oferta dla klienta");

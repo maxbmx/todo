@@ -17,7 +17,6 @@
   let editingCol = $state<string | null>(null);
   let lastClick = { key: "", at: 0 };
   const cols = $derived(reo.arrange("sections", groups, (g) => (g.section ? g.section : `#${g.key}`)));
-  const dragTask = $derived(dnd.drag ? store.task(dnd.drag.id) : undefined);
   /** Licznik kolumny zmienia się już w trakcie przeciągania. */
   function count(g: Group): number {
     const left = g.items.filter((t) => !t.done && !dnd.isDragged(t.id)).length;
@@ -71,7 +70,7 @@
     {@const lifted = !!g.section && reo.isDragged("sections", g.section)}
     {#if lifted}<div class="hole" data-sec={g.section} style:height="{reo.box?.height}px"></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <section class="col" class:loose={!g.section} class:over={dnd.isOver(g.key)} class:lifted data-drop={g.key} data-sec={lifted ? undefined : g.section || undefined} onpointerdown={(e) => colDown(e, g)}
+    <section class="col" class:loose={!g.section} class:lifted data-drop={g.key} data-sec={lifted ? undefined : g.section || undefined} onpointerdown={(e) => colDown(e, g)}
       style={lifted ? reo.style("x") : undefined}>
       <h2>
         {#if editingCol === g.section && g.section}
@@ -87,7 +86,6 @@
       {#each g.items as t (t.id)}
         <TaskRow {t} card {phone} />
       {/each}
-      {#if dnd.slotEnd(g.key, g.items.map((t) => t.id))}<div class="slot onboard" style:height="{dnd.drag?.h ?? 40}px"><span class="slot-check"></span><span class="ellipsis">{dragTask?.title}</span></div>{/if}
       {#if store.inline === g.key}
         <div data-flip="inline"><InlineAdd card {phone} /></div>
       {:else}
@@ -108,7 +106,6 @@
   /* Zadania bez sekcji: bez tła kolumny – karty leżą wprost na tablicy, sekcje pozostają „pudełkami”. */
   .col.loose { background: none; }
   .col.loose .name { color: var(--text-muted); }
-  .col.over { box-shadow: inset 0 0 0 var(--stroke-target) var(--accent); }
   /* DND-09: uniesiona kolumna w warstwie nad aplikacją; jej miejsce w tablicy trzyma .hole. */
   .col.lifted { position: fixed; pointer-events: none; z-index: var(--z-drag); box-shadow: var(--shadow-lift); opacity: var(--drag-opacity); transition: none; cursor: grabbing; rotate: 2.5deg; animation: coltilt var(--dur-anim) var(--ease); }
   @keyframes coltilt { from { rotate: 0deg; } }
