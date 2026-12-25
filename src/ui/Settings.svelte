@@ -1,6 +1,9 @@
 <script lang="ts">
   import { store } from "../app/store.svelte";
+  import { version } from "../../package.json";
+  import { hapticsSupported } from "../platform/haptics";
   import Icon from "./Icon.svelte";
+  import Switch from "./Switch.svelte";
 
   /** Ustawienia (MVP): folder z listami jak w Obsidianie, stan zapisu, ostatnio otwierane foldery. */
   let { phone = false }: { phone?: boolean } = $props();
@@ -10,6 +13,8 @@
   const isCurrent = (r: (typeof store.settings.recent)[number]) => JSON.stringify(r) === JSON.stringify(store.vault?.saved());
   const bad = $derived(!!store.error || store.saveError);
   const status = $derived(store.saving ? "Zapisywanie…" : store.vault?.kind === "demo" ? "Tryb pokazowy (bez zapisu)" : "Zapisano w plikach");
+  /** SET-06: przełącznik tylko tam, gdzie wibracje działają. */
+  const haptics = hapticsSupported();
   let page = $state<"main" | "vault">("main");
 </script>
 
@@ -49,7 +54,15 @@
           </div>
         </div>
       </div>
+      <p class="caps sect">{haptics ? "Dźwięki i wibracje" : "Dźwięki"}</p>
+      <div class="card group">
+        <div class="item plain"><span>Dźwięki</span><Switch label="Dźwięki" checked={store.settings.sounds !== false} onchange={(v) => store.setFeedback("sounds", v)} /></div>
+        {#if haptics}
+          <div class="item plain"><span>Wibracje</span><Switch label="Wibracje" checked={store.settings.haptics !== false} onchange={(v) => store.setFeedback("haptics", v)} /></div>
+        {/if}
+      </div>
       <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
+      <p class="about">Autor: Maksymilian Śleziak, Ageno<br />Wersja {version}</p>
     {:else}
       <p class="lead">Wybierz folder z listami zadań – na przykład folder todo w vaultcie Obsidiana. Każdy plik .md w tym folderze to jedna lista.</p>
       {#if store.settings.recent.length}
@@ -94,6 +107,7 @@
   .theme > button { font-size: 13px; }
   .create { min-height: 44px; border-radius: var(--radius-m); background: var(--fill); color: var(--blue); font-weight: 500; }
   .note { margin: 4px 14px 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .about { margin: 8px 14px 0; font-size: 12px; line-height: 16px; color: var(--muted); text-align: center; }
   .set > * { flex-shrink: 0; }
   .phone { gap: 0; padding-left: 16px; padding-right: 16px; }
   .phone .group { border-radius: var(--radius-l); }
@@ -102,5 +116,6 @@
   .phone .small { font-size: 15px; }
   .phone .sect { margin: 22px 18px 8px; font-size: 17px; font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--faint); }
   .phone .note { margin: 8px 18px 0; font-size: 15px; }
+  .phone .about { margin: 24px 18px; font-size: 15px; line-height: 20px; }
   .phone { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: 0; padding-top: calc(12px + env(safe-area-inset-top)); }
 </style>

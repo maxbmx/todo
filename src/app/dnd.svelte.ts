@@ -1,4 +1,5 @@
 import { tick } from "svelte";
+import { haptic } from "../platform/haptics";
 import { motion } from "./motion";
 import { flip } from "./reorder";
 import { dropSound, liftSound, unlockSound } from "./sound";
@@ -58,7 +59,7 @@ class Dnd {
         const p = this.pending;
         if (!p || p.id !== id) return;
         p.armed = true;
-        navigator.vibrate?.(10);
+        haptic();
         this.lift(p.sx, p.sy);
       }, HOLD_MS);
     }

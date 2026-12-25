@@ -4,9 +4,16 @@
  * tylko po geście użytkownika; tryb cichy iPhone'a i wyciszenie systemu je wyciszają.
  */
 let ctx: AudioContext | null = null;
+/** SET-05: „Dźwięki” w Ustawieniach. Wyłączone: nic nie gra i nie powstaje AudioContext. */
+let on = true;
+
+export function setSounds(enabled: boolean): void {
+  on = enabled;
+}
 
 /** Wywoływane przy wciśnięciu – przeglądarki (zwłaszcza iOS) pozwalają włączyć dźwięk tylko w geście. */
 export function unlockSound(): void {
+  if (!on) return;
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return;
@@ -42,18 +49,21 @@ function blip(from: number, to: number, ms: number, volume: number): void {
 
 /** Oderwanie elementu (krótki, wyższy ton w górę). */
 export function liftSound(): void {
+  if (!on) return;
   mark("lift");
   blip(520, 820, 70, 0.05);
 }
 
 /** Odłożenie elementu (krótki, niższy ton w dół). */
 export function dropSound(): void {
+  if (!on) return;
   mark("drop");
   blip(420, 260, 80, 0.06);
 }
 
 /** Wykonanie zadania (dwa krótkie, jasne tony w górę). */
 export function doneSound(): void {
+  if (!on) return;
   mark("done");
   blip(660, 660, 90, 0.05);
   setTimeout(() => blip(990, 990, 120, 0.045), 70);

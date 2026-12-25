@@ -1,4 +1,5 @@
 import { dropSound, liftSound, unlockSound } from "./sound";
+import { haptic } from "../platform/haptics";
 import { motion } from "./motion";
 /**
  * Zmiana kolejności przeciąganiem: przeciągany element jedzie za wskaźnikiem,
@@ -84,7 +85,7 @@ export function reorderDown(e: PointerEvent, o: ReorderOptions): void {
   const timer = o.hold
     ? window.setTimeout(() => {
         d.armed = true;
-        navigator.vibrate?.(10);
+        haptic();
         liftSound();
         o.onLift?.();
       }, o.hold)

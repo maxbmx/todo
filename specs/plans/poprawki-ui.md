@@ -897,8 +897,14 @@ Czas testuj zegarem Playwrighta (`page.clock`), nie czekaniem, żeby testy nie b
 - [x] T19 Podzadania: format i dane
 - [x] T20 Podzadania w interfejsie
 - [x] T21 Animacje dodania i usunięcia
-- [ ] T22 Ustawienia: dźwięki
-- [ ] T23 Ustawienia: haptyka
-- [ ] T24 Ustawienia: informacja o autorze
+- [x] T22 Ustawienia: dźwięki
+- [x] T23 Ustawienia: haptyka
+- [x] T24 Ustawienia: informacja o autorze
 
 Znaleziska spoza zakresu dopisuj tutaj: data, cel, opis, plik.
+
+- 2026-12-25, T21: animacje uruchamiane z kodu trwały w wersji produkcyjnej 0,2 ms zamiast 200 ms; naprawione (`src/app/motion.ts`).
+- 2026-12-25, T15: przewijanie do zadania z wyszukiwania nie działało, bo id zawiera znak, którego nie da się zapisać w selektorze CSS; naprawione (`store.reveal`).
+- 2026-12-25, T12: na dotyku niewidoczny obszar stuknięcia wiersza zasłaniał linki w opisie; naprawione.
+- 2026-12-25: etapy 1–4 mają wspólne commity (T02–T04, T05–T10, T11–T17, T18–T21), bo cele zmieniają te same pliki.
+- Do zrobienia osobno: `removeSection`, `renameSection` i `insertTask` nie pomijają nagłówków `##` wewnątrz bloków kodu (`src/core/document.ts`).

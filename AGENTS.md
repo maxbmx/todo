@@ -44,7 +44,7 @@ npm run verify                   # wszystko powyżej, e2e także w Safari
 - Dane użytkownika to pliki Markdown: nie nadpisuj nieodczytanych plików, zachowuj nieznane pola, nie traktuj niedostępnego folderu jak pustego.
 - Każda zmiana zachowania ma test (Vitest lub e2e); przed wypchnięciem muszą przechodzić testy, svelte-check i e2e.
 - Zmiany trafiają bezpośrednio na `main` (CI: testy, iPhone Safari, GitHub Pages).
-- Nie zapisuj w repozytorium sekretów, danych prywatnych ani nazw aplikacji używanych jako wzorce.
+- Nie zapisuj w repozytorium sekretów, danych prywatnych ani nazw aplikacji używanych jako wzorce. Wyjątek za zgodą właściciela: podpis autora w Ustawieniach (SET-07).
 - Teksty interfejsu i dokumentacja po polsku.
 
 ## Definition of Done

@@ -1,7 +1,10 @@
-import { expect, test } from "@playwright/test";
-import { isPhone, start, phoneOnly } from "./helpers";
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { board, isPhone, lift, openList, start, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/009-settings/spec.md (009 – ustawienia). Nazwa testu zaczyna się od ID wymagań. */
+
+const pkg = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
 
 test("SET-01: ekran startowy prosi o folder vaulta i pozwala wypróbować", async ({ page }) => {
   await page.goto("./");
@@ -17,7 +20,6 @@ test("SET-01: ustawienia: folder z listami, bez powiadomień i list inteligentny
   await expect(page.getByText("Folder z listami")).toBeVisible();
   await expect(page.getByText("Pomoc")).toHaveCount(0);
   await expect(page.getByText("Powiadomienia")).toHaveCount(0);
-  await expect(page.getByRole("switch")).toHaveCount(0);
   await page.getByRole("button", { name: "Gotowe" }).click();
 });
 
@@ -101,13 +103,89 @@ test("SET-04: Mac: szerokość paska bocznego: mysz, klawiatura, zakres, reset i
   }
 });
 
+const sounds = (page: Page) => page.evaluate(() => (window as unknown as { __sounds?: string[] }).__sounds ?? []);
+const settings = async (page: Page) => {
+  if (isPhone(page) && (await page.getByRole("button", { name: "Listy" }).isVisible())) await page.getByRole("button", { name: "Listy" }).click();
+  await page.getByRole("button", { name: "Ustawienia" }).first().click();
+};
+
+test("SET-05 TASK-10: Dźwięki: wyłączenie wycisza od razu i zostaje po przeładowaniu", async ({ page }) => {
+  await start(page);
+  await settings(page);
+  const sw = page.getByRole("switch", { name: "Dźwięki" });
+  await expect(sw).toBeChecked();
+  await sw.focus();
+  await page.keyboard.press("Space");
+  await expect(sw).not.toBeChecked();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  await openList(page, /^Dom/);
+  await task(page, "Posprzątać kuchnię").locator(".check").click();
+  const c = (await task(page, "Wymienić żarówkę").boundingBox())!;
+  await lift(page, { x: c.x + 120, y: c.y + 14 }, { x: c.x + 120, y: c.y - 30 });
+  await page.mouse.up();
+  expect(await sounds(page)).toEqual([]);
+  await page.reload();
+  await settings(page);
+  await expect(sw).not.toBeChecked();
+  await sw.click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  await openList(page, /^Dom/);
+  await task(page, "Posprzątać kuchnię").locator(".check").click();
+  expect(await sounds(page)).toEqual(["done"]);
+});
+
+test("SET-06: Wibracje tylko na dotyku z obsługą wibracji; wyłączone nie wibrują", async ({ page, browserName }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __buzz: number };
+    w.__buzz = 0;
+    if (typeof navigator.vibrate === "function") navigator.vibrate = () => { w.__buzz++; return true; };
+  });
+  await start(page);
+  const buzz = () => page.evaluate(() => (window as unknown as { __buzz: number }).__buzz);
+  const hold = async () => {
+    await openList(page, /^Praca/);
+    if (!(await page.locator(".board").count())) await board(page);
+    const h = (await page.locator(".col[data-sec='Sprzedaż'] h2").boundingBox())!;
+    await page.mouse.move(h.x + 60, h.y + 10);
+    await page.mouse.down();
+    await page.waitForTimeout(500);
+    await page.mouse.up();
+  };
+  const works = isPhone(page) && browserName === "chromium";
+  await settings(page);
+  await expect(page.getByRole("switch", { name: "Wibracje" })).toHaveCount(works ? 1 : 0);
+  await expect(page.getByText(works ? "Dźwięki i wibracje" : "Dźwięki", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  if (!works) return;
+  await hold();
+  expect(await buzz()).toBe(1);
+  await settings(page);
+  await page.getByRole("switch", { name: "Wibracje" }).click();
+  await page.getByRole("button", { name: "Gotowe" }).click();
+  await hold();
+  expect(await buzz()).toBe(1);
+  await page.reload();
+  await settings(page);
+  await expect(page.getByRole("switch", { name: "Wibracje" })).not.toBeChecked();
+});
+
+test("SET-07: informacja o autorze i wersja na stronie głównej ustawień", async ({ page }) => {
+  await start(page);
+  await settings(page);
+  const about = page.locator(".about");
+  await expect(about).toContainText("Autor: Maksymilian Śleziak, Ageno");
+  await expect(about).toContainText(`Wersja ${pkg.version}`);
+  if (!isPhone(page)) return;
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
 test.describe("iPhone", () => {
   phoneOnly();
 
-  test("SET-01 iPhone: ustawienia: tylko folder z listami", async ({ page }) => {
+  test("SET-01 iPhone: ustawienia: folder z listami", async ({ page }) => {
     await page.getByRole("button", { name: "Ustawienia" }).click();
     await expect(page.getByText("Folder z listami")).toBeVisible();
-    await expect(page.getByRole("switch")).toHaveCount(0);
     await page.getByRole("button", { name: "Gotowe" }).click();
   });
 });

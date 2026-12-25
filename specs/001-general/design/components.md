@@ -12,6 +12,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Przycisk ikonowy | `.ibtn`, `.ibtn.plain` | 28 × 28 px (nagłówek 32, iPhone 40), `radius-m` | zawsze `aria-label` |
 | Pływający + (iPhone) | `src/ui/MainView.svelte`, `src/ui/PhoneHome.svelte` | 56 × 56 px, `accent`, `radius-l`, bez cienia, prawy dolny róg | jak ⌘N |
 | Przełącznik segmentowy | `.seg` | tło `fill`, wybrany segment `card` + `shadow-card` | jeden wygląd dla widoku i motywu |
+| Przełącznik wł. / wył. | `src/ui/Switch.svelte` | 40 × 24 px, `radius-full`; włączony `accent`, wyłączony `fill-2`, gałka 20 px `on-accent` | `role="switch"`, Spacja / Enter |
 | Pole edycji w miejscu | `.edit` | bez ramki i tła, sam kursor | Enter / klik obok zapisuje, Esc anuluje |
 | Menu | `src/ui/Menu.svelte` | tło `pop`, `shadow-pop`, `radius-l`, padding 6 px, 14 px (iPhone 17 px), grubość 400 | warstwa nad aplikacją, pod przyciskiem do jego prawej krawędzi albo nad nim; zamyka klik obok, Esc, kółko myszy; ↑ ↓ Home End, Enter; `role="menu"` |
 | Pozycja menu | `src/ui/MenuItem.svelte` | 8 × 10 px, `radius-s`; `danger` = tekst `red` | `role="menuitem"` |

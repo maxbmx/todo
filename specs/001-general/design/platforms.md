@@ -10,6 +10,7 @@ Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, 
 | Przeciąganie | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok wcześniej = przesunięcie |
 | Akcje na wierszu | Spacja, Delete, ⋯ po najechaniu, prawy przycisk myszy | przesunięcie w prawo / lewo, ⋯ w edycji |
 | Nowa lista | ⌘⇧N, dwuklik w puste miejsce paska | „Nowa lista”, dwa stuknięcia w puste miejsce ekranu „Listy” |
+| Wibracja przy podniesieniu | nie ma czym wibrować | Safari nie udostępnia wibracji stronom; działa w Chrome na Androidzie (SET-06) |
 
 ## Dotyk (iOS Safari / PWA)
 

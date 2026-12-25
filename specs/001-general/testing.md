@@ -18,7 +18,7 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 | 005 Przeciąganie | `e2e/dnd.spec.ts` | `arrange` |
 | 006 Kosz i cofanie | `e2e/trash-undo.spec.ts` | `document`, `task` |
 | 007 Wyszukiwanie | `e2e/search.spec.ts` | `merge` |
-| 009 Ustawienia | `e2e/settings.spec.ts` | – |
+| 009 Ustawienia | `e2e/settings.spec.ts` | `version`, `sound` |
 
 Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowego: `files`, `file`, `external` (zmiana z zewnątrz), `failWrites` (błąd zapisu), `undo`, `redo`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
 

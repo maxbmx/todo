@@ -24,7 +24,7 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 - **Przeciąganie sekcji i list**: przestawia się tylko przeciągany element i te, które robią mu miejsce; zadania bez sekcji (kolumna „Bez sekcji”) i Inbox zostają na swoich miejscach w trakcie i po upuszczeniu.
 - **Cienie**: tylko to, co unosi się nad treścią – przeciągany element (`shadow-lift`), karta na tablicy (`shadow-card`), menu, okna, wysunięty pasek boczny i pole „Usuń” na tablicy. Przyciski (także pływający +) nie mają cienia.
 - **Komunikat z „Cofnij”** opisuje jedną zmianę i cofa tylko ją: każda nowa zmiana (np. przeciągnięcie) zamyka poprzedni komunikat; komunikat bez zmiany do cofnięcia nie ma „Cofnij”. ⌘Z / ⇧⌘Z działają na całej historii.
-- **Dźwięk** (ustalone z właścicielem produktu 2026-12-24): cichy „oderwanie” przy podniesieniu zadania, sekcji lub listy, „odłożenie” przy upuszczeniu oraz krótki dwutonowy dźwięk wykonania zadania. Syntezowane, bez plików; wycisza je tryb cichy telefonu i wyciszenie systemu. Innych dźwięków nie ma.
+- **Dźwięk** (ustalone z właścicielem produktu 2026-12-24): cichy „oderwanie” przy podniesieniu zadania, sekcji lub listy, „odłożenie” przy upuszczeniu oraz krótki dwutonowy dźwięk wykonania zadania. Syntezowane, bez plików; wycisza je „Dźwięki” w Ustawieniach (SET-05), tryb cichy telefonu i wyciszenie systemu. Innych dźwięków nie ma.
 - **Przeciąganie sekcji i list palcem (iOS)**: tak jak zadań – `pointercancel` po przytrzymaniu nie przerywa przeciągania; kończy je podniesienie palca.
 
 ## Rejestr ustaleń z właścicielem produktu
@@ -51,3 +51,4 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Szerokość paska bocznego 200–400 px, uchwyt bez własnego wyglądu (tylko kursor i fokus) |
 | 2026-12-25 | Podzadania jednego poziomu, wcięte do początku tytułu; na tablicy wewnątrz karty zadania |
 | 2026-12-25 | Ruch przy dodaniu i zniknięciu zadania (GEN-14); bez animacji znaku wykonania i bez konfetti |
+| 2026-12-25 | Ustawienia: przełączniki dźwięków i wibracji (wibracje tylko tam, gdzie działają), podpis autora |

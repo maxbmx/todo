@@ -20,7 +20,7 @@
 - **TASK-07** „Przenieś do…” w menu ⋯ pokazuje listy i ich sekcje (bez obecnego miejsca); zadanie (z opisem i statusem) trafia na koniec wybranej sekcji. ⌘↑ / ⌘↓ przesuwa zaznaczone zadanie w obrębie sekcji.
 - **TASK-08** Opis w Markdown: pogrubienie, kursywa, listy, linki, kod; HTML nie jest wykonywany; linki tylko http(s) i mailto, otwierają się poza aplikacją i nie zaznaczają ani nie edytują zadania.
 - **TASK-09** iPhone: przesunięcie w prawo odsłania „Wykonane” (dla wykonanego „Przywróć”), w lewo „Usuń”; pełne przesunięcie wykonuje akcję od razu. Odsłonięty jest najwyżej jeden wiersz; stuknięcie obok chowa akcje; wiersz nigdy nie zostaje w pół drogi.
-- **TASK-10** Odhaczenie zadania gra krótki dwutonowy dźwięk ([consistency.md](../001-general/design/consistency.md)).
+- **TASK-10** Odhaczenie zadania gra krótki dwutonowy dźwięk, jeśli dźwięki są włączone (SET-05; [consistency.md](../001-general/design/consistency.md)).
 - **TASK-11** Menu ⋯ zadania, to samo na liście i na tablicy: „Przenieś do…”, „Usuń zadanie”; w koszu „Przywróć” i „Usuń na zawsze…”. Mac: ⋯ widać po najechaniu, przy fokusie i zaznaczeniu, a prawy przycisk myszy otwiera to samo menu przy kursorze. iPhone: ⋯ po prawej w trakcie edycji (najpierw zapisuje zmiany), w koszu zawsze; stuknięcie zadania w koszu otwiera menu. Miejsce na ⋯ jest zarezerwowane, tekst nie skacze.
 - **TASK-12** Opis pod tytułem, na liście i na karcie: sformatowany, najwyżej 3 linie, linki klikalne; cały tekst w edycji.
 - **TASK-13** Podzadanie to wcięte pole wyboru pod zadaniem, po jego opisie ([data-model.md](../001-general/data-model.md#podzadania)); jeden poziom. Głębsze poziomy z Obsidiana zostają w pliku i jadą z zadaniem, ale interfejs ich nie pokazuje. Przeniesienie zadania zachowuje całe drzewo.

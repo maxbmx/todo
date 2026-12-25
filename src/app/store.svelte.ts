@@ -1,7 +1,8 @@
 import { flushSync } from "svelte";
 import { groupsFor } from "./groups";
 import { stopLeaving, withMotion } from "./listmotion";
-import { doneSound } from "./sound";
+import { doneSound, setSounds } from "./sound";
+import { setHaptics } from "../platform/haptics";
 import { diffDays, today, type IsoDate } from "../core/dates";
 import {
   addSection as addSectionMd, addSubtask as addSubtaskMd, deleteTask as deleteTaskMd, insertTask, moveBlock, moveSection as moveSectionMd, moveSubtask as moveSubtaskMd, moveTaskBefore, newFileContent,
@@ -42,6 +43,9 @@ export interface Settings {
   sidebarHidden?: boolean;
   /** Szerokość paska bocznego w px (SET-04); brak = domyślna. */
   sidebarWidth?: number;
+  /** Dźwięki (SET-05) i wibracje (SET-06); brak = włączone. */
+  sounds?: boolean;
+  haptics?: boolean;
 }
 
 // Jak w projekcie: na pasku bocznym Inbox i własne listy; listy inteligentne można włączyć w Ustawieniach.
@@ -166,6 +170,7 @@ class Store {
     this.platform = await platformKind().catch(() => "web" as const);
     const saved = await kv.get<Settings>(KEY_SETTINGS);
     if (saved) this.settings = { ...DEFAULTS, ...saved, recent: saved.recent ?? [] };
+    this.applyFeedback();
     const params = new URLSearchParams(location.search);
     if (params.has("demo")) {
       // Testy stanu wczytywania: ?demo&delay=<ms> opóźnia wczytanie przykładowego folderu.
@@ -915,6 +920,18 @@ class Store {
     this.revealDone = false;
     const content = writeMeta(this.ensureFile(path), { showCompleted: on });
     if (content !== this.files[path]) await this.commit({ [path]: content });
+  }
+
+  private applyFeedback(): void {
+    setSounds(this.settings.sounds !== false);
+    setHaptics(this.settings.haptics !== false);
+  }
+
+  /** Dźwięki albo wibracje na tym urządzeniu; działa od razu. */
+  async setFeedback(kind: "sounds" | "haptics", enabled: boolean): Promise<void> {
+    this.settings[kind] = enabled;
+    this.applyFeedback();
+    await this.saveSettings();
   }
 
   /** Motyw na tym urządzeniu. */
