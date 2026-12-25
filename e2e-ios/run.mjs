@@ -55,7 +55,7 @@ const keyboard = () => native(() => call("POST", `${S}/execute/sync`, { script: 
 /** Przesunięcie strony względem ekranu – mierzone prawdziwym stuknięciem, bo zależy od pasków Safari. */
 let off = { x: 0, y: 0 };
 async function calibrate() {
-  await js(() => { window.__hit = null; addEventListener("pointerdown", (e) => { window.__hit ??= [e.clientX, e.clientY - visualViewport.offsetTop]; }, { capture: true }); });
+  await js(() => { window.__hit = null; addEventListener("pointerdown", (e) => { window.__hit ??= [e.clientX, e.clientY + scrollY - visualViewport.pageTop]; }, { capture: true }); });
   await rawTap(200, 500);
   const h = await js(() => window.__hit);
   if (!h) throw new Error("stuknięcie nie dotarło do strony");
@@ -68,7 +68,7 @@ async function point(sel, text, dx, dy) {
     const e = [...document.querySelectorAll(sel)].find((e) => !text || (e.value || e.textContent).includes(text));
     if (!e) return null;
     const r = e.getBoundingClientRect();
-    return [r.x + (dx ?? r.width / 2), r.y + (dy ?? r.height / 2) - visualViewport.offsetTop];
+    return [r.x + (dx ?? r.width / 2), r.y + (dy ?? r.height / 2) + scrollY - visualViewport.pageTop];
   }, sel, text ?? null, dx ?? null, dy ?? null);
   if (!p) throw new Error(`nie ma ${sel} ${text ?? ""}`);
   return [p[0] + off.x, p[1] + off.y];
@@ -198,7 +198,7 @@ await test("nowe zadanie: +, wpisanie, kolejny wiersz", "Inbox", async () => {
   await enter();
   eq("klawiatura dalej jest", await keyboard(), true);
   await type("cd");
-  await tap("main", null, 100, 330);
+  await tap("main", null, 100, 375);
   eq("zadania", (await titles()).map((t) => t.toLowerCase()).slice(2), ["ab", "cd"]);
 });
 await test("menu zadania w edycji: podzadanie", "Inbox", async () => {
@@ -266,7 +266,9 @@ await test("ekran Listy: nowa lista, zmiana nazwy przytrzymaniem, kolejność", 
   eq("klawiatura", await keyboard(), true);
   await type("ab");
   await enter();
-  eq("lista dodana", await until(() => [...document.querySelectorAll("[data-lrow] .grow")].some((e) => /^ab$/i.test(e.textContent.trim()))), true);
+  eq("lista dodana i otwarta", await until(() => /^ab$/i.test(document.querySelector("input.title")?.value ?? "")), true);
+  await tap(".back");
+  eq("widać ją na ekranie Listy", await js(() => [...document.querySelectorAll("[data-lrow] .grow")].some((e) => /^ab$/i.test(e.textContent.trim()))), true);
   if (!(await js(() => !!document.querySelector(".home")))) await tap(".back");
   const [x, y] = await point("[data-lrow]", "Dom", 120);
   await pointer([at(x, y), { type: "pointerDown", button: 0 }, { type: "pause", duration: 700 }, { type: "pointerUp", button: 0 }]);
@@ -287,7 +289,7 @@ await test("ustawienia", null, async () => {
 });
 
 const LONG = { "dom.md": "# Dom\n\n" + Array.from({ length: 30 }, (_, i) => `- [ ] Zadanie ${i + 1}\n`).join("") };
-const visible = () => js(() => { const r = document.activeElement.getBoundingClientRect(); const v = visualViewport; return r.top >= v.offsetTop && r.bottom <= v.offsetTop + v.height; });
+const visible = () => js(() => { const r = document.activeElement.getBoundingClientRect(); const v = visualViewport; const y = r.top + scrollY - v.pageTop; return y >= 0 && y + r.height <= v.height; });
 /** ✓ nad klawiaturą. */
 const done = async () => { await rawTap(352, 517); await wait(900); };
 
@@ -370,7 +372,7 @@ await test("kolejność sekcji i list przytrzymaniem", "Praca", async () => {
   eq("sekcje", await sections(), ["W toku", "Sprzedaż"]);
   await tap(".back");
   await drag(["[data-lrow]", "Dom", 200], ["[data-lrow]", "Hobby", 200]);
-  eq("listy", (await js(() => [...document.querySelectorAll("[data-lrow] .grow")].map((e) => e.textContent.trim()))).slice(0, 2), ["Praca", "Dom"]);
+  eq("listy", (await js(() => [...document.querySelectorAll("[data-lrow] .grow")].map((e) => e.textContent.trim()))), ["Praca", "Hobby", "Dom"]);
   await shot("kolejnosc-list");
 });
 await test("kolor i usunięcie listy", "Hobby", async () => {
