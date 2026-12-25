@@ -1,6 +1,7 @@
 // Testy na symulatorze iPhone'a: prawdziwe Safari, prawdziwe stuknięcia i klawiatura ekranowa (Appium, tylko macOS).
 // Emulacja iPhone'a w Playwright nie ma klawiatury ekranowej, więc nie widzi, że pole straciło fokus.
 import { execFileSync } from "node:child_process";
+import { request } from "node:http";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const APPIUM = "http://127.0.0.1:4723";
@@ -8,17 +9,32 @@ const PAGE = "http://127.0.0.1:4173/todo/?demo";
 mkdirSync("test-results/ios", { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function call(method, path, body) {
-  const r = await fetch(APPIUM + path, { method, headers: { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) });
-  const j = await r.json();
-  if (j.value?.error) throw new Error(`${path}: ${JSON.stringify(j.value).slice(0, 600)}`);
-  return j.value;
-}
-const s = await call("POST", "/session", { capabilities: { alwaysMatch: {
+// node:http zamiast fetch: pierwsze polecenia na wolnej maszynie CI trwają dłużej niż limit fetch (5 min).
+const call = (method, path, body) => new Promise((resolve, reject) => {
+  const data = body === undefined ? undefined : JSON.stringify(body);
+  const r = request(APPIUM + path, { method, headers: { "content-type": "application/json", ...(data ? { "content-length": Buffer.byteLength(data) } : {}) } }, (res) => {
+    let t = "";
+    res.setEncoding("utf8");
+    res.on("data", (c) => (t += c)).on("end", () => {
+      const v = JSON.parse(t).value;
+      if (v?.error) reject(new Error(`${path}: ${JSON.stringify(v).slice(0, 600)}`));
+      else resolve(v);
+    });
+  });
+  r.on("error", reject);
+  r.end(data);
+});
+const caps = {
   platformName: "iOS", browserName: "Safari", "appium:automationName": "XCUITest", "appium:udid": process.env.UDID,
-  "appium:safariInitialUrl": PAGE, "appium:connectHardwareKeyboard": false, "appium:simulatorStartupTimeout": 600000, "appium:isHeadless": true, "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000,
-  "appium:nativeWebScreenshot": true, "appium:newCommandTimeout": 600, "appium:webviewConnectTimeout": 60000,
-} } });
+  "appium:safariInitialUrl": PAGE, "appium:connectHardwareKeyboard": false, "appium:simulatorStartupTimeout": 600000, "appium:isHeadless": true,
+  "appium:wdaLaunchTimeout": 600000, "appium:wdaConnectionTimeout": 600000, "appium:nativeWebScreenshot": true, "appium:newCommandTimeout": 900, "appium:webviewConnectTimeout": 120000,
+};
+const start = Date.now();
+const session = (extra) => call("POST", "/session", { capabilities: { alwaysMatch: { ...caps, ...extra } } });
+const s = await (process.env.WDA
+  ? session({ "appium:usePreinstalledWDA": true, "appium:prebuiltWDAPath": process.env.WDA }).catch((e) => { console.log("gotowy sterownik nie działa, buduję:", e.message); return session({}); })
+  : session({}));
+console.log(`sesja po ${Math.round((Date.now() - start) / 1000)} s`);
 const S = `/session/${s.sessionId}`;
 console.log(await call("GET", `${S}/contexts`));
 const web = await call("GET", `${S}/context`);

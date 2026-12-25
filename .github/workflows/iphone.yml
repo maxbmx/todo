@@ -37,13 +37,16 @@ jobs:
         run: |
           npm install -g appium@2 --silent
           appium driver install xcuitest@8
+          appium driver run xcuitest download-wda-sim --outdir="$PWD/wda" || appium driver run xcuitest download-wda-sim -- --outdir="$PWD/wda" || true
+          WDA=$(find "$PWD/wda" -maxdepth 2 -name "*.app" 2>/dev/null | head -1)
+          echo "WDA=$WDA" | tee -a "$GITHUB_ENV"
           (appium --log-level error > appium.log 2>&1 &)
           (node e2e/serve.mjs > serve.log 2>&1 &)
           sleep 8
       - name: Testy
         run: SHOTS=1 node e2e-ios/run.mjs
-      - if: failure()
-        run: tail -40 appium.log
+      - if: always()
+        run: tail -60 appium.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
