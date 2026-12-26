@@ -40,7 +40,7 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Szkielet wczytywania | `src/ui/Skeleton.svelte` | paski `fill` | GEN-11 |
 | Pasek boczny | `src/ui/Sidebar.svelte` | tło `side`; wybrana lista `bg-active` | kolejność: Szukaj, Inbox, listy, Ostatnio usunięte |
 | Uchwyt szerokości paska | `src/ui/SideGrip.svelte` | niewidoczny, 8 px, kursor `col-resize` | przeciąganie, ← →, dwuklik przywraca domyślną (SET-04); `role="separator"` |
-| Ekran „Listy” (iPhone) | `src/ui/PhoneHome.svelte` | jak pasek boczny, wiersze 56 px | ta sama kolejność |
+| Ekran „Listy” (iPhone) | `src/ui/PhoneHome.svelte` | tytuł i ustawienia, karty z wierszami 52 px (LIST-10) | ta sama kolejność |
 | Wiersz listy | `src/ui/ListRow.svelte` | znaczek, nazwa, liczba zadań | klik otwiera, dwuklik zmienia nazwę, przeciąganie zmienia kolejność |
 | Nowa lista | `src/ui/NewListRow.svelte` | przerywane kółko w `accent` | Enter / klik obok tworzy, Esc anuluje |
 | Widok listy | `src/ui/MainView.svelte` | nagłówek 28/36 (iPhone 32/40) i treść najwyżej `list-w`; tablica na całą szerokość | GEN-12 |

@@ -230,3 +230,25 @@ test.describe("iPhone", () => {
     await expect(rowOf(page, "Dom i ogród")).toBeVisible();
   });
 });
+
+test("LIST-10 iPhone: ekran „Listy” ma tytuł, ustawienia u góry i grupy w kartach", async ({ page }) => {
+  test.skip(!isPhone(page), "tylko telefon");
+  await start(page);
+  await home(page);
+  const title = (await page.getByRole("heading", { name: "Listy", level: 1 }).boundingBox())!;
+  const gear = (await page.getByRole("button", { name: "Ustawienia" }).boundingBox())!;
+  expect(Math.abs(title.y + title.height / 2 - gear.y - gear.height / 2)).toBeLessThan(2);
+  const cards = page.locator(".home .card");
+  await expect(cards).toHaveCount(2); // bez pustej karty kosza
+  await expect(cards.nth(0)).toContainText(/Szukaj\s*Inbox/);
+  await expect(cards.nth(1).locator("[data-lrow]")).not.toHaveCount(0);
+  for (const c of await cards.all()) {
+    const b = (await c.boundingBox())!;
+    expect(b.y).toBeGreaterThan(title.y + title.height);
+    expect(Math.round(b.x)).toBe(16);
+    expect(Math.round(b.x + b.width)).toBe(Math.round(gear.x + gear.width));
+  }
+  // pole nowej listy pojawia się w karcie list
+  await page.getByRole("button", { name: "Nowa lista" }).click();
+  await expect(cards.nth(1).getByRole("textbox", { name: "Nazwa nowej listy" })).toBeFocused();
+});

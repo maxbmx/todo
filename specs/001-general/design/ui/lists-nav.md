@@ -5,8 +5,8 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 
 ## 2. Layout
 - **Mac – pasek boczny**: `side-w` (240 px, uchwyt na prawej krawędzi zmienia 200–400 px, SET-04), pełna wysokość, padding 40 px u góry (miejsce na przyciski okna), 8 px po bokach.
-- **iPhone – ekran „Listy”**: pełny ekran, padding 56 px + bezpieczny obszar u góry, 16 px po bokach, 160 px na dole; pasek dolny przyklejony do dołu.
-- Kolejność (taka sama na obu): Szukaj · Inbox · listy (z `index.md`) · Ostatnio usunięte; odstęp 8 px między grupami.
+- **iPhone – ekran „Listy”**: pełny ekran, 16 px po bokach, 160 px na dole; u góry (20 px + bezpieczny obszar) tytuł „Listy” i „Ustawienia”, niżej karty co 16 px; pasek dolny przyklejony do dołu (LIST-10).
+- Kolejność (taka sama na obu): Szukaj · Inbox · listy (z `index.md`) · Ostatnio usunięte; odstęp 8 px między grupami (iPhone: osobne karty: Szukaj i Inbox, listy, Ostatnio usunięte).
 
 ## 3. Hierarchia komponentów
 - Sidebar / PhoneHome
@@ -24,11 +24,12 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 | Element | Mac | iPhone |
 | --- | --- | --- |
 | Tło | `side` | `side` |
-| Wiersz | min. 28 px, padding 4 × 8 px, zaokrąglenie `radius-m` | 56 px, `radius-m`, 17 px tekst |
+| Wiersz | min. 28 px, padding 4 × 8 px, zaokrąglenie `radius-m` | 52 px, padding 12 px, 17 px tekst; w karcie (`card`, `radius-m`), między wierszami linia 0,5 px `sep` od nazwy do krawędzi |
+| Tytuł | – | 32/40, bold |
 | Wybrana lista | tło `bg-active`, semibold | – (każda lista to osobny ekran) |
-| Liczba zadań | 12 px, `muted` | 17 px, `faint` |
+| Liczba zadań | 12 px, `muted` | 17 px, `muted` |
 | Ikona | 16–18 px w kolorze listy | pole 32 px |
-| Stopka | „Nowa lista”, „Ustawienia” 28 px | pasek dolny: „Nowa lista” 40 px, „Ustawienia” 40 × 40 px (obszar stuknięcia 44 px) |
+| Stopka | „Nowa lista”, „Ustawienia” 28 px | pasek dolny: „Nowa lista” 40 px; „Ustawienia” u góry, 40 × 40 px na `card` (obszar stuknięcia 44 px) |
 
 - Skrót ⌘K przy „Szukaj” widoczny po najechaniu i przy fokusie, 11 px na tle `fill`.
 
@@ -53,7 +54,7 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 - ≤ 700 px: ekran „Listy” zamiast paska.
 
 ## 9. Dostępność
-- Wiersze to przyciski z nazwą i liczbą; na iPhonie ukryty nagłówek h1 „Listy”.
+- Wiersze to przyciski z nazwą i liczbą; na iPhonie nagłówek h1 „Listy”.
 - Przycisk w rogu: etykieta „Pokaż pasek boczny” / „Ukryj pasek boczny”.
 
 ## 10. Kryteria akceptacji

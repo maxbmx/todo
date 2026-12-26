@@ -15,7 +15,7 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 - **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⋯ = menu). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
 - **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
 - **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `red` w pasku i menu, tło `danger` w oknie potwierdzenia. Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
-- **Ekran „Listy” na iPhonie** = pasek boczny Maca: Szukaj, Inbox, listy, Ostatnio usunięte; stopka „Nowa lista” + ustawienia.
+- **Ekran „Listy” na iPhonie** = pasek boczny Maca: Szukaj, Inbox, listy, Ostatnio usunięte; grupy w kartach, ustawienia u góry obok tytułu, w stopce „Nowa lista”.
 - **„Opróżnij”** na iPhonie w górnym pasku (tytuł nie jest ucinany), na Macu w nagłówku.
 - **Dotyk (iOS Safari / PWA)**: pola tekstowe ≥ 16 px (bez powiększania strony), brak szarego błysku przy stuknięciu, przycisk przygasa pod palcem, efekty najechania tylko dla myszy, przytrzymanie nie otwiera menu systemowego, przeciąganie palcem nie przerywa się po `pointercancel`, warstwa akcji przesunięcia istnieje tylko w trakcie przesunięcia, kolor paska systemu zgodny z wybranym motywem.
 - **Przeciąganie**: upuszczenie w pustym miejscu listy (pod ostatnim zadaniem, między sekcjami) trafia do najbliższej sekcji; ramka celu rysowana nad wierszami, zawsze pełna.
@@ -61,3 +61,4 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Ta sama linia przy zmianie kolejności list, sekcji i kolumn (pionowa); kopia sekcji i kolumny to sam nagłówek. Nic się już nie rozsuwa w trakcie przeciągania |
 | 2026-12-25 | Edytowane zadanie: białe tło i delikatny cień (`shadow-edit`), czarny tytuł i opis; w ciemnym motywie czarne tło i biały tekst. Największy kontrast, inny wygląd niż niebieskie zaznaczenie |
 | 2026-12-26 | Przeciąganie kilku zadań: plik kart i niebieskie kółko z liczbą zamiast tekstu „3 zadania” |
+| 2026-12-26 | Ekran „Listy” na iPhonie: tytuł i ustawienia u góry, grupy w białych kartach jak w Ustawieniach (LIST-10) |

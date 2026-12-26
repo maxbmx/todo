@@ -93,9 +93,13 @@
   .grow { flex: 1; min-width: 0; }
   .count { font-size: 12px; color: var(--muted); font-weight: 400; }
   .rename { flex: 1; width: 0; min-width: 0; height: 20px; font: inherit; color: inherit; outline: none; }
-  .nav.phone { gap: 8px; min-height: 56px; margin: 0 -8px; width: calc(100% + 16px); padding: 0 8px; border-radius: var(--radius-m); font-size: 17px; -webkit-touch-callout: none; }
+  /* LIST-10: wiersze stykają się w karcie, więc zaokrąglone są tylko jej rogi; między wierszami cienka linia. */
+  .lrow.phone:first-child .nav { border-top-left-radius: var(--radius-m); border-top-right-radius: var(--radius-m); }
+  .lrow.phone:last-child .nav { border-bottom-left-radius: var(--radius-m); border-bottom-right-radius: var(--radius-m); }
+  .lrow.phone:not(:last-child)::after { content: ""; position: absolute; left: 56px; right: 0; bottom: 0; height: 0.5px; background: var(--sep); }
+  .nav.phone { gap: 12px; min-height: 52px; padding: 0 12px; border-radius: 0; font-size: 17px; -webkit-touch-callout: none; }
   .nav.phone:active { background: var(--bg-hover); }
-  .nav.phone .count { font-size: 17px; color: var(--faint); }
+  .nav.phone .count { font-size: 17px; }
   .nav.phone .rename { height: 24px; }
   .chev { flex: none; width: 16px; }
 </style>

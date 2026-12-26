@@ -305,7 +305,7 @@ await test("szukaj", null, async () => {
   await shot("szukaj");
 });
 await test("ustawienia", null, async () => {
-  await tap(".foot .ibtn, .foot button[aria-label='Ustawienia']");
+  await tap(".home button[aria-label='Ustawienia']");
   await shot("ustawienia-gora");
 });
 
@@ -411,7 +411,7 @@ await test("kolor i usunięcie listy", "Hobby", async () => {
   eq("lista zniknęła", await until(() => ![...document.querySelectorAll("[data-lrow]")].some((e) => e.textContent.includes("Hobby"))), true);
 });
 await test("ciemny motyw", null, async () => {
-  await tap(".foot .ibtn, .foot button[aria-label='Ustawienia']");
+  await tap(".home button[aria-label='Ustawienia']");
   await tap("button", "Ciemny");
   await shot("ustawienia-ciemne");
   await tap("button", "Gotowe");

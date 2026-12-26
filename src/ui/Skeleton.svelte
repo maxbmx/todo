@@ -13,9 +13,11 @@
   {#if phone}
     <div class="ph">
       <span class="bar title" style:width="120px"></span>
-      {#each rows as w, i (i)}
-        <div class="prow"><span class="icon"></span><span class="bar" style:width="{w}%"></span></div>
-      {/each}
+      <div class="card">
+        {#each rows as w, i (i)}
+          <div class="prow"><span class="icon"></span><span class="bar" style:width="{w}%"></span></div>
+        {/each}
+      </div>
     </div>
   {:else}
     <aside class="side">
@@ -40,9 +42,9 @@
   .list { flex: 1; min-width: 0; padding: 40px 16px; }
   .row { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; }
   .row .bar { flex: none; }
-  .ph { flex: 1; padding: calc(56px + env(safe-area-inset-top)) 16px 0; background: var(--side); }
+  .ph { flex: 1; padding: calc(24px + env(safe-area-inset-top)) 16px 0; background: var(--side); }
   .ph .title { height: 32px; }
-  .prow { display: flex; align-items: center; gap: 12px; height: 56px; }
+  .prow { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 12px; }
   .icon { flex: none; width: 32px; height: 32px; border-radius: var(--radius-m); background: var(--fill); }
   .prow .bar { flex: none; height: 14px; }
 </style>

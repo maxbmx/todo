@@ -14,6 +14,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | LIST-07 | `e2e/lists.spec.ts`: LIST-03 DND-03 LIST-07: lista: zmiana nazwy w miejscu i kolejność przeciąganiem<br>`tests/index-file.test.ts`: LIST-07 index.md |
 | LIST-08 | `e2e/lists.spec.ts`: LIST-08: zwykły plik bez zadań nie jest pokazywany ani zmieniany, nowa lista go nie nadpisuje<br>`e2e/lists.spec.ts`: LIST-08 regresja: lista bez oznaczenia nie znika po usunięciu ostatniego zadania<br>`tests/plain-file.test.ts`: LIST-08 zwykły plik bez zadań to nie lista |
 | LIST-09 | `e2e/lists.spec.ts`: LIST-09: teksty pustej listy: nowa lista i lista z samymi wykonanymi |
+| LIST-10 | `e2e/lists.spec.ts`: LIST-10 iPhone: ekran „Listy” ma tytuł, ustawienia u góry i grupy w kartach |
 <!-- coverage:end -->
 
 ## Bez testu automatycznego

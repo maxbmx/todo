@@ -17,6 +17,7 @@
 - **LIST-07** Kolejność list w `index.md` (linki do plików); brak indeksu = kolejność alfabetyczna; brakujące pliki pomijane, nowe listy na końcu alfabetycznie. Zmiana kolejności przeciąganiem (DND-03).
 - **LIST-08** Plik `.md` bez żadnego pola wyboru i bez oznaczenia listy we frontmatterze (`color`, `icon`, `view`, `show_completed`, `deleted`) nie jest listą: aplikacja go nie pokazuje, nie przeszukuje i nie zmienia, a nowa lista o tej samej nazwie dostaje w nazwie pliku numer. Pierwsze zadanie dopisane w pliku robi z niego listę. Gdy zmiana w aplikacji usuwa ostatnie pole wyboru z listy bez oznaczenia, w tym samym kroku ⌘Z dostaje `view: list`, żeby nie zniknęła. Inbox jest zawsze listą.
 - **LIST-09** Pusta lista ma tekst: „Nie masz jeszcze zadań. Kliknij dwa razy w puste miejsce, aby dodać nowe zadanie.”, a gdy wszystkie jej zadania są wykonane i ukryte – „Wszystkie zadania wykonane. Kliknij dwa razy…”. Na iPhonie „Stuknij dwa razy…”.
+- **LIST-10** iPhone, ekran „Listy”: u góry tytuł „Listy” i po prawej „Ustawienia”. Niżej białe karty: Szukaj i Inbox, własne listy, Ostatnio usunięte (gdy coś w nich jest); w karcie wiersze oddziela cienka linia. Pusta karta się nie pojawia. Na dole pasek „Nowa lista”, nad nim pływający +.
 
 ## Przypadki brzegowe
 
