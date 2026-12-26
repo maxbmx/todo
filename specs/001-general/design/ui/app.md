@@ -26,7 +26,7 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy i z
 - Granica paska bocznego: linia 0,5 px `side-line` (bez cienia).
 
 ## 5. Interakcje
-- ⌘\ chowa / pokazuje pasek boczny (SET-03); schowany wysuwa się po najechaniu na lewą krawędź.
+- ⌘\ chowa / pokazuje pasek boczny (SET-03); schowany wysuwa się po najechaniu na przycisk w rogu.
 - Esc zamyka to, co jest na wierzchu: okno, menu, edycję, przeciąganie, zaznaczenie.
 - „Wstecz” na iPhonie: przycisk „‹ Listy” w lewym górnym rogu.
 
@@ -34,7 +34,7 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy i z
 - **Bez folderu** – ekran startowy ([welcome.md](./welcome.md)).
 - **Wczytywanie** (GEN-11, `src/ui/Skeleton.svelte`) – szkielet ekranu, który zaraz się pojawi:
   - Mac: pasek boczny 240 px (tło `side`) z 5 paskami 12 px, obok lista: pasek tytułu 24 px (200 px szerokości) i 5 wierszy 32 px – puste kółko 20 px i pasek 12 px różnej długości;
-  - iPhone: ekran „Listy” (tło `side`): pasek tytułu 32 px i 5 wierszy 56 px – kwadrat ikony 32 px (`radius-m`) i pasek 14 px;
+  - iPhone: ekran „Listy” (tło `side`): pasek tytułu 32 px i karta z 5 wierszami 52 px – kwadrat ikony 32 px (`radius-m`) i pasek 14 px;
   - paski w kolorze `fill`, zaokrąglenie `radius-full`; bez ruchu i migotania;
   - pojawia się dopiero po `dur-anim` (krótkie wczytanie nie miga), potem w `dur-anim`;
   - `role="status"`, tekst dla czytnika „Wczytywanie…”.
@@ -52,7 +52,7 @@ Jeden szkielet dla wszystkich ekranów: na Macu wszystko widać naraz (listy i z
 - O sposobie obsługi decyduje wskaźnik: `(hover: hover)` – efekty najechania; `(pointer: coarse)` – pola ≥ 16 px, większe przełączniki.
 
 ## 9. Dostępność
-- Język strony `pl`; nagłówek h1 na każdym ekranie (na ekranie „Listy” ukryty wizualnie).
+- Język strony `pl`; nagłówek h1 na każdym ekranie.
 - Kolejność fokusu: pasek boczny → uchwyt szerokości → lista.
 
 ## 10. Kryteria akceptacji

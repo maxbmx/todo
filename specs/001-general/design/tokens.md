@@ -45,10 +45,10 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `fill` | rgba(120, 120, 128, 0.12) | rgba(120, 120, 128, 0.24) | Tło przycisków w paskach, pól |
 | `fill-2` | rgba(120, 120, 128, 0.22) | rgba(120, 120, 128, 0.36) | Przycisk wciśnięty |
 | `bg` | #ffffff | #1c1c1e | Tło treści |
-| `bg-2` | #f2f2f6 | #000000 | Tło pod treścią (tablica, ekran list) |
-| `side` | #f2f2f6 | #242426 | Pasek boczny |
+| `bg-2` | #f2f2f6 | #000000 | Ustawienia i ekran startowy |
+| `side` | #f2f2f6 | #242426 | Pasek boczny, ekran „Listy”, kolumna tablicy |
 | `bar` | rgba(255, 255, 255, 0.94) | rgba(28, 28, 30, 0.94) | Paski górne i dolne na iPhonie |
-| `card` | #ffffff | #2c2c2e | Karta na tablicy, wybrany segment |
+| `card` | #ffffff | #2c2c2e | Karta na tablicy, grupy na ekranie „Listy” i w Ustawieniach, okno wyszukiwania, przeciągana kopia, wybrany segment |
 | `pop` | #ffffff | #2c2c2e | Menu, okna |
 | `bg-hover` | rgba(120, 120, 128, 0.08) | rgba(120, 120, 128, 0.16) | Najechanie, dotknięcie (S-02) |
 | `bg-active` | rgba(120, 120, 128, 0.18) | rgba(120, 120, 128, 0.28) | Wybrana lista w pasku bocznym |
@@ -59,7 +59,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `toast` | rgba(29, 29, 31, 0.92) | rgba(72, 72, 74, 0.96) | Tło komunikatu |
 | `toast-action` | #ffd60a | #ffd60a | Przycisk „Cofnij” w komunikacie |
 | `on-accent` | #ffffff | #ffffff | Tekst na `accent`, `danger`, `success`, `toast` |
-| `shadow-card` | 0 1px 3px rgba(0, 0, 0, 0.08) | 0 1px 3px rgba(0, 0, 0, 0.5) | Karta, wybrany segment |
+| `shadow-card` | 0 1px 3px rgba(0, 0, 0, 0.08) | 0 1px 3px rgba(0, 0, 0, 0.5) | Karta, wybrany segment, karty pod kopią kilku zadań (DND-13) |
 | `shadow-edit` | 0 2px 12px rgba(0, 0, 0, 0.16) | 0 2px 12px rgba(0, 0, 0, 0.6) | Zadanie w edycji (S-04) |
 | `shadow-lift` | 0 12px 32px rgba(0, 0, 0, 0.24) | 0 12px 32px rgba(0, 0, 0, 0.6) | Uniesiony element (S-07) |
 | `shadow-pop` | 0 8px 30px rgba(0, 0, 0, 0.18) | 0 8px 30px rgba(0, 0, 0, 0.6) | Menu, wysunięty pasek boczny, pole „Usuń” |
@@ -67,11 +67,11 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 | `radius-s` | 6px | 6px | Elementy wewnątrz innych (pozycja menu, wynik wyszukiwania, segment, kod, skrót, obwódka fokusu) |
 | `radius-m` | 10px | 10px | Wiersze, karty, pola, przyciski, grupy, komunikaty w treści |
 | `radius-l` | 14px | 14px | Unoszące się i duże: okna, menu, komunikat, kolumna tablicy, pływający +, grupy w ustawieniach na iPhonie |
-| `radius-full` | 999px | 999px | Pigułki („Gotowe” w ustawieniach na iPhonie, paski szkieletu) |
+| `radius-full` | 999px | 999px | Pigułki („Gotowe” w ustawieniach na iPhonie, paski szkieletu, przełącznik, liczba przy przeciąganiu kilku zadań) |
 | `stroke` | 1px | 1px | Obwódka kółka |
 | `drag-opacity` | 0.8 | 0.8 | Przezroczystość uniesionego elementu (S-07) |
 | `stroke-target` | 2px | 2px | Ramka celu upuszczenia (S-08) |
-| `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, rozsuwanie, zanikanie, okna, obrót i wjazd przy przeciąganiu |
+| `dur-anim` | 200ms | 200ms | Jedyny czas ruchu w aplikacji: przejścia tła, dojazd na miejsce, zanikanie, okna, obrót i wjazd przy przeciąganiu |
 | `ease` | cubic-bezier(0.2, 0.8, 0.2, 1) | cubic-bezier(0.2, 0.8, 0.2, 1) | Jedyna krzywa ruchu (także w animacjach z kodu, `src/app/motion.ts`) |
 | `side-w` | 240px | 240px | Szerokość paska bocznego |
 | `list-w` | 720px | 720px | Największa szerokość treści listy (GEN-12) |
@@ -99,7 +99,7 @@ Zmiana wartości = zmiana tutaj i w `styles.css` w jednym commicie. Nowy token t
 Wartości z tych skal wpisuje się wprost w style komponentów; inna wartość = błąd testu.
 
 <!-- scale:font-size -->
-Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 18, 20, 28, 32; na dotyku pola `max(16px, 1em)`.
+Rozmiar tekstu (px, według tekstów systemowych Apple): 12, 13, 14, 15, 16, 17, 18, 20, 28, 32; na dotyku pola `max(16px, 1em)`. Poza skalą jest tylko znaczek skrótu klawiszowego: 11 px.
 
 | Rola | Mac | iPhone |
 | --- | --- | --- |

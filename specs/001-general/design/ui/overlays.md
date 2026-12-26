@@ -6,7 +6,7 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 ## 2. Layout
 - **Potwierdzenie**: okno na środku, Mac 300 px, iPhone 280 px; pod spodem `scrim`.
 - **Menu**: w warstwie nad aplikacją, 4 px pod przyciskiem, wyrównane do jego prawej krawędzi (nad nim, gdy na dole brakuje miejsca); min. 210 px, dłuższe się przewija.
-- **Komunikat**: Mac – na środku u dołu, 24 px od dołu; iPhone – od 16 px z lewej do 92 px z prawej (obok pływającego +), na ekranie „Listy” 72 px wyżej.
+- **Komunikat**: Mac – na środku u dołu, 24 px od dołu; iPhone – od 16 px z lewej do 92 px z prawej (obok pływającego +), na ekranie „Listy” 72 px wyżej (nad stopką), a tam, gdzie nie ma + (kosz, wyszukiwanie), na całą szerokość.
 - **Skróty klawiszowe** (`?`): okno 640 px, dwie kolumny.
 
 ## 3. Hierarchia komponentów
@@ -20,7 +20,7 @@ Krótkie decyzje i informacje bez opuszczania bieżącego ekranu: potwierdzenie,
 - LookPicker: 8 kolorów, 8 ikon
 
 ## 4. Wygląd
-- Okno: tło `pop`, zaokrąglenie 14 px, `shadow-dlg`.
+- Okno: tło `pop`, zaokrąglenie `radius-l`, `shadow-dlg`.
 - Menu (jeden komponent `Menu.svelte` dla listy, sekcji i zadania; 14 px, iPhone 17 px, grubość 400, nie dziedziczy stylu miejsca): tło `pop`, zaokrąglenie `radius-l`, padding 6 px, `shadow-pop`; pozycja 8 × 10 px, zaokrąglenie `radius-s`; linia 0,5 px `sep` między grupami; akcja niszcząca `red`.
 - Komunikat: najwyżej 560 px, dłuższy tekst się zawija; tło `toast`, tekst `on-accent`, zaokrąglenie `radius-l`; „Cofnij” `toast-action`, semibold.
 - Przyciski potwierdzenia: Mac 32 px, iPhone 44 px / 17 px, zaokrąglenie `radius-m`.

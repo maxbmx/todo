@@ -4,7 +4,7 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 
 | Data | Zgłoszony błąd | Wymaganie | Test |
 | --- | --- | --- | --- |
-| 2026-12-24 | Sortowanie sekcji przenosiło zadania bez sekcji na koniec | DND-02, SEC-05 | `e2e/dnd.spec.ts` „DND-02 SEC-05 regresja: przeciąganie sekcji nie rusza zadań bez sekcji…”, `tests/arrange.test.ts` |
+| 2026-12-24 | Sortowanie sekcji przenosiło zadania bez sekcji na koniec | DND-02, SEC-05 | `e2e/dnd.spec.ts` „DND-02 SEC-05 regresja: przeciąganie sekcji nie rusza zadań bez sekcji…”, `tests/reorder.test.ts` |
 | 2026-12-24 | „Cofnij” po odhaczeniu cofało późniejsze przeciągnięcie i zostawiało zadanie wykonane | UNDO-04 | `e2e/trash-undo.spec.ts` – trzy testy „UNDO-04 iPhone: regresja: …” |
 | 2026-12-24 | Przeciąganie palcem przerywane w Safari (`pointercancel`) | DND-05 | `e2e/dnd.spec.ts` „DND-05 iPhone: regresja: …pointercancel…” |
 | 2026-12-24 | Upuszczenie pod ostatnim zadaniem nic nie robiło | DND-04 | `e2e/dnd.spec.ts` „DND-04 iPhone: regresja: …” |
@@ -45,4 +45,4 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Linki nie otwierały się w aplikacji na komputer (brak dozwolonych adresów) | GEN-15 | `tests/security.test.ts` |
 | 2026-12-26 | iPhone: kolumny tablicy przyciągały się do krawędzi ekranu zamiast do marginesu | SEC-05 | `e2e/sections.spec.ts` „SEC-05 iPhone: regresja: …” |
 
-Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji, menu albo szczegółach; ⌘Z / ⇧⌘Z po każdej z nich.
+Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji albo menu; ⌘Z / ⌘⇧Z po każdej z nich.

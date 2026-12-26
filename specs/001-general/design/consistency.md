@@ -11,23 +11,26 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 
 ## Decyzje
 
+Tu są tylko decyzje, których nie ma w wymaganiach. Każda reguła ma jedno miejsce:
+
+| Temat | Gdzie |
+| --- | --- |
+| Edycja i menu zadania, przesunięcia | TASK-05, TASK-09, TASK-11 |
+| Zamykanie menu i okienek | GEN-03 |
+| Ekran „Listy” na iPhonie | LIST-10 |
+| Przeciąganie | DND-01–DND-13 |
+| Komunikat, „Cofnij”, „Opróżnij” | UNDO-03, UNDO-04, [ui/overlays.md](./ui/overlays.md) |
+| Szerokość listy | GEN-12 |
+| Dotyk (iOS Safari) | [platforms.md](./platforms.md) |
+
 - **Edycja w miejscu** (tytuł zadania, nazwa listy, sekcji, kolumny): jeden wygląd – sam kursor, bez ramki, tekst nie przesuwa się. Edytowane zadanie ma tło `bg-edit` (S-04); nazwy są bez tła. Tytuł zadania: kursor na końcu (także po dwukliku). Zmiana nazwy listy w pasku bocznym i kolumny na tablicy (dwuklik) zaznacza całą nazwę, jak w Finderze; nowa lista / sekcja – zaznaczona nazwa domyślna. Nazwa listy w nagłówku i sekcji na liście to zwykłe pole: kursor tam, gdzie kliknięto.
-- **iPhone, zadanie**: stuknięcie = edycja w miejscu (tytuł zawija się, „Notatki” pod nim, ⋯ = menu). Stuknięcie w inne zadanie zapisuje bieżące i edytuje następne. Stuknięcie obok zapisuje.
-- **Menu i okienka** („…”, menu sekcji, kolor i ikona): zamyka je stuknięcie / kliknięcie gdziekolwiek poza nimi i Esc.
 - **Przyciski w paskach**: szare tło `fill`, zaokrąglenie `radius-m`; akcja niszcząca – tekst `red` w pasku i menu, tło `danger` w oknie potwierdzenia. Przycisk dodawania na iPhonie zawsze ten sam pływający + w prawym dolnym rogu (ekran list i lista).
-- **Ekran „Listy” na iPhonie** = pasek boczny Maca: Szukaj, Inbox, listy, Ostatnio usunięte; grupy w kartach, ustawienia u góry obok tytułu, w stopce „Nowa lista”.
-- **„Opróżnij”** na iPhonie w górnym pasku (tytuł nie jest ucinany), na Macu w nagłówku.
-- **Dotyk (iOS Safari / PWA)**: pola tekstowe ≥ 16 px (bez powiększania strony), brak szarego błysku przy stuknięciu, przycisk przygasa pod palcem, efekty najechania tylko dla myszy, przytrzymanie nie otwiera menu systemowego, przeciąganie palcem nie przerywa się po `pointercancel`, warstwa akcji przesunięcia istnieje tylko w trakcie przesunięcia, kolor paska systemu zgodny z wybranym motywem.
-- **Przeciąganie**: upuszczenie w pustym miejscu listy (pod ostatnim zadaniem, między sekcjami) trafia do najbliższej sekcji; ramka celu rysowana nad wierszami, zawsze pełna.
-- **Komunikat z „Cofnij”** na iPhonie: z lewej, obok pływającego + (nigdy pod nim); bez + na całą szerokość; na ekranie „Listy” nad stopką.
-- **Akcje przesunięcia (iPhone)**: odsłonięte ma najwyżej jeden wiersz; stuknięcie gdziekolwiek indziej je chowa; puszczenie palca / przycisku poza wierszem kończy przesunięcie (wiersz nigdy nie zostaje w pół drogi).
-- **Przeciąganie sekcji i list**: przestawia się tylko przeciągany element i te, które robią mu miejsce; zadania bez sekcji (kolumna „Bez sekcji”) i Inbox zostają na swoich miejscach w trakcie i po upuszczeniu.
-- **Cienie**: tylko to, co unosi się nad treścią – przeciągany element (`shadow-lift`), edytowane zadanie (`shadow-edit`), karta na tablicy (`shadow-card`), menu, okna, wysunięty pasek boczny i pole „Usuń” na tablicy. Przyciski (także pływający +) nie mają cienia.
-- **Komunikat z „Cofnij”** opisuje jedną zmianę i cofa tylko ją: każda nowa zmiana (np. przeciągnięcie) zamyka poprzedni komunikat; komunikat bez zmiany do cofnięcia nie ma „Cofnij”. ⌘Z / ⇧⌘Z działają na całej historii.
+- **Cienie**: tylko to, co unosi się nad treścią – przeciągany element (`shadow-lift`, karty pod nim `shadow-card`), edytowane zadanie (`shadow-edit`), karta na tablicy (`shadow-card`), menu, okna, wysunięty pasek boczny i pole „Usuń” na tablicy. Przyciski (także pływający +) nie mają cienia.
 - **Dźwięk** (ustalone z właścicielem produktu 2026-12-24): cichy „oderwanie” przy podniesieniu zadania, sekcji lub listy, „odłożenie” przy upuszczeniu oraz krótki dwutonowy dźwięk wykonania zadania. Syntezowane, bez plików; wycisza je „Dźwięki” w Ustawieniach (SET-05), tryb cichy telefonu i wyciszenie systemu. Innych dźwięków nie ma.
-- **Przeciąganie sekcji i list palcem (iOS)**: tak jak zadań – `pointercancel` po przytrzymaniu nie przerywa przeciągania; kończy je podniesienie palca.
 
 ## Rejestr ustaleń z właścicielem produktu
+
+Tylko obowiązujące ustalenia; zastąpione usuwa się (historia jest w gicie).
 
 | Data | Ustalenie |
 | --- | --- |
@@ -37,8 +40,7 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-24 | Pływający + bez cienia; cienie tylko dla elementów unoszących się nad treścią |
 | 2026-12-25 | Apple HIG to punkt odniesienia, nie obowiązek; odstępstwa zapisujemy tutaj |
 | 2026-12-25 | Obszar stuknięcia na dotyku co najmniej 44 × 44 px (`hit`), bez zmiany wyglądu przycisków |
-| 2026-12-25 | Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkiego, także okien i arkusza (`dur-tilt` usunięty) |
-| 2026-12-25 | Bez ograniczenia szerokości: nagłówek i treść listy na całą szerokość kolumny, w liście i na tablicy (wycofane krótko obowiązujące 720 px) |
+| 2026-12-25 | Jeden czas ruchu `dur-anim` (200 ms) i jedna krzywa `ease` dla wszystkiego, także okien |
 | 2026-12-25 | Cztery zaokrąglenia: 6 / 10 / 14 px i pigułka (`radius-s/m/l/full`) |
 | 2026-12-25 | Stan wczytywania: statyczny szkielet ekranu, pojawia się po 200 ms (GEN-11) |
 | 2026-12-25 | Nazwa sekcji 18/24 px wszędzie (lista i tablica, Mac i iPhone), bez kreski; 18 px dodane do skali |
@@ -52,10 +54,8 @@ Ten plik zbiera decyzje, które obowiązują w całej aplikacji. Wymaganie GEN-0
 | 2026-12-25 | Podzadania jednego poziomu, wcięte do początku tytułu; na tablicy wewnątrz karty zadania |
 | 2026-12-25 | Ruch przy dodaniu i zniknięciu zadania (GEN-14); bez animacji znaku wykonania i bez konfetti |
 | 2026-12-25 | Ustawienia: przełączniki dźwięków i wibracji (wibracje tylko tam, gdzie działają), podpis autora |
-| 2026-12-25 | Lista najwyżej 720 px (nagłówek i treść, od lewej), tablica na całą szerokość – zastępuje ustalenie „bez ograniczenia szerokości” |
 | 2026-12-25 | Komunikat zawsze nazywa czynność i zadanie, np. „Wykonano zadanie „Kupić mleko””; tytuł dłuższy niż 40 znaków jest skracany |
-| 2026-12-25 | Sekcja przeciągana nad pasek boczny zwija się do nagłówka przy kursorze (szerokość 240 px), żeby nie zasłaniać list |
-| 2026-12-25 | Nagłówek listy (nazwa i przyciski) na całą szerokość; 720 px ogranicza tylko treść listy |
+| 2026-12-25 | Treść listy najwyżej 720 px, od lewej; nagłówek listy i tablica na całą szerokość (GEN-12) |
 | 2026-12-25 | Przeciągane zadanie, sekcja, kolumna i lista są lekko przezroczyste (`drag-opacity` 0.8), żeby było widać miejsce pod nimi |
 | 2026-12-25 | Przeciąganie zadania: na środek innego zadania – podzadanie (ramka), na krawędź – między zadania (linia). Linia zastępuje rozsuwanie wierszy i przygaszoną kopię w miejscu upuszczenia; lista stoi w miejscu |
 | 2026-12-25 | Ta sama linia przy zmianie kolejności list, sekcji i kolumn (pionowa); kopia sekcji i kolumny to sam nagłówek. Nic się już nie rozsuwa w trakcie przeciągania |

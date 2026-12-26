@@ -24,7 +24,7 @@
 - <Co, ile ms (token), krzywa; „Ogranicz ruch”.>
 
 ## 8. Responsywność
-- <Punkty przełamania 700 / 1000 px, dotyk.>
+- <Punkty przełamania 700 px, dotyk.>
 
 ## 9. Dostępność
 - <Klawiatura, fokus, etykiety, role, kontrast.>

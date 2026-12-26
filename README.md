@@ -25,7 +25,7 @@ Szybkie listy zadań w zwykłych plikach Markdown, w Twoim folderze z notatkami 
 | Skrót | Działanie |
 | --- | --- |
 | `⌘N` / `N`, dwuklik w puste miejsce | nowe zadanie |
-| `⇧⌘N` | nowa lista |
+| `⌘⇧N` | nowa lista |
 | `⌘K` / `/` | szukaj (bez względu na wielkość liter i polskie znaki) |
 | `↑` `↓` `←` `→` | poruszanie się po listach i zadaniach |
 | `Enter`, dwuklik | edytuj zadanie |
@@ -33,7 +33,7 @@ Szybkie listy zadań w zwykłych plikach Markdown, w Twoim folderze z notatkami 
 | `⌫` | usuń (można cofnąć) |
 | `⇧` lub `⌘` i klik, `⇧↑` `⇧↓` | zaznacz kilka zadań |
 | `⌘↑` `⌘↓` | przesuń zadanie |
-| `⌘Z`, `⇧⌘Z` | cofnij, ponów |
+| `⌘Z`, `⌘⇧Z` | cofnij, ponów |
 | `⌘\`, `⌘,`, `?` | pasek boczny, ustawienia, wszystkie skróty |
 | `⌘⇧Spacja` | szybkie dodanie do Inboxu z dowolnego miejsca (aplikacja na komputer) |
 

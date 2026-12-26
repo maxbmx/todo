@@ -10,7 +10,7 @@ Zadanie ma 11 stanów: standardowe wzorce Apple plus to, czego wymaga przeciąga
 
 | Stan | Kiedy | Wygląd | Wyjście |
 | --- | --- | --- | --- |
-| S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; notatki `text-muted`, jedna linia | – |
+| S-01 Domyślny | Brak interakcji | Kółko 20 px (iPhone 24 px), `stroke` w `circle`; tytuł `text`; opis `text-muted`, do 3 linii (TASK-12) | – |
 | S-02 Najechanie | Kursor (Mac) / dotknięcie (iPhone; dłużej niż `dur-hold` → S-07) | Tło `bg-hover` | Kursor odchodzi, palec puszcza |
 | S-03 Zaznaczone | Klik, ↑ ↓, wynik wyszukiwania; kilka: Shift / ⌘ / Ctrl i klik, Shift i ↑ ↓ (TASK-15) | Tło `bg-selected`, widoczne ⋯ (przy kilku tylko po najechaniu); układ się nie zmienia | Esc, ←, inne zadanie |
 | S-04 Edycja w miejscu | Dwuklik, Enter na zaznaczonym (Mac); stuknięcie (iPhone) | Tło `bg-edit` z delikatnym cieniem `shadow-edit` pod całym zadaniem (bez tła S-03), tytuł i opis w `text-edit` (kontrast co najmniej 15:1); pole tytułu (zawija się, kursor na końcu), pod nim „Notatki”, po prawej ⋯ | Enter (Mac) / klik obok zapisuje; Esc anuluje |

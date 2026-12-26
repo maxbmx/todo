@@ -4,18 +4,18 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 
 1. `svelte-check` – typy,
 2. `vitest` – testy jednostkowe, w tym `tests/tokens.test.ts` (tokeny i skale, [design/tokens.md](./design/tokens.md)),
-3. `node scripts/coverage.mjs` – każde wymaganie (`GEN-01`, `TASK-05`…) ma test albo wpis „Bez testu automatycznego” w `tests.md` swojego obszaru,
+3. `node scripts/coverage.mjs` – każde wymaganie (`GEN-01`, `TASK-05`…) ma test albo wpis „Bez testu automatycznego” w `tests.md` swojego obszaru, a linki, pliki i ID wymienione w dokumentach istnieją i każdy plik testów jest w tabeli niżej,
 4. `playwright` – e2e na Macu (Chrome) i iPhonie (Chrome); CI dodatkowo Safari (WebKit).
 
 ## Pliki testów
 
 | Obszar | e2e | Jednostkowe |
 | --- | --- | --- |
-| 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts`, `e2e/motion.spec.ts`, `e2e/review.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound`, `motion`, `coverage`, `review` |
-| 002 Zadania | `e2e/tasks.spec.ts`, `e2e/subtasks.spec.ts` | `task`, `markdown`, `subtasks` |
+| 001 Ogólne | `e2e/general.spec.ts`, `e2e/screens.spec.ts`, `e2e/motion.spec.ts`, `e2e/review.spec.ts`, `e2e/integrity.spec.ts` | `tokens`, `document`, `merge`, `perf`, `sound`, `motion`, `coverage`, `review`, `security` |
+| 002 Zadania | `e2e/tasks.spec.ts`, `e2e/subtasks.spec.ts`, `e2e/multi.spec.ts` | `task`, `markdown`, `subtasks`, `multi`, `shortcut` |
 | 003 Listy | `e2e/lists.spec.ts` | `meta`, `index-file`, `plain-file` |
 | 004 Sekcje | `e2e/sections.spec.ts` | `document`, `subtasks` |
-| 005 Przeciąganie | `e2e/dnd.spec.ts` | `arrange` |
+| 005 Przeciąganie | `e2e/dnd.spec.ts`, `e2e/nesting.spec.ts`, `e2e/multi.spec.ts` | `reorder`, `nesting`, `multi` |
 | 006 Kosz i cofanie | `e2e/trash-undo.spec.ts` | `document`, `task` |
 | 007 Wyszukiwanie | `e2e/search.spec.ts` | `merge` |
 | 009 Ustawienia | `e2e/settings.spec.ts` | `version`, `sound` |
@@ -28,7 +28,7 @@ Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowe
 
 ## 1. Jednostkowe (Vitest, `tests/`)
 
-Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność w trakcie przeciągania (`arrangeBy`), rozpoznawanie zwykłych plików (`plain-file.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
+Czyste funkcje bez interfejsu: parser i zapis Markdown (`document`, `task`, `meta`, `index-file`), łączenie zmian (`merge`), podgląd Markdown, kolejność po przeciągnięciu (`reorder`, `nesting`, `multi`), rozpoznawanie zwykłych plików (`plain-file.test.ts`), dźwięki bez Web Audio (`sound.test.ts`), czyszczenie kosza po 30 dniach. Przypadki brzegowe: puste pliki, nieznane pola, powtórzone tytuły, zadania bez sekcji, kolejność z nieznanymi elementami.
 
 ## 2. Funkcjonalne (Playwright, `e2e/`)
 

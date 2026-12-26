@@ -5,7 +5,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | Folder | Obszar | Prefiks ID |
 | --- | --- | --- |
 | [001-general](./001-general/spec.md) | Zasady wspólne, format plików, wygląd, testy | `GEN-` |
-| [002-tasks](./002-tasks/spec.md) | Zadania: dodawanie, edycja, wykonanie, szczegóły, przesunięcia | `TASK-` |
+| [002-tasks](./002-tasks/spec.md) | Zadania: dodawanie, edycja, wykonanie, podzadania, zaznaczanie, przesunięcia | `TASK-` |
 | [003-lists](./003-lists/spec.md) | Listy, Inbox, ikona i kolor, widok, kolejność | `LIST-` |
 | [004-sections](./004-sections/spec.md) | Sekcje i kolumny tablicy | `SEC-` |
 | [005-drag-and-drop](./005-drag-and-drop/spec.md) | Przeciąganie zadań, sekcji i list | `DND-` |
@@ -21,7 +21,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | Format plików Markdown (lista, zadanie, kosz, `index.md`) | [001-general/data-model.md](./001-general/data-model.md) |
 | Tokeny (kolory, cienie, czasy, skale) i ich miejsce w kodzie | [001-general/design/tokens.md](./001-general/design/tokens.md) |
 | **System projektowy – wejście** | [001-general/design/README.md](./001-general/design/README.md) |
-| Komponenty (przyciski, pola, menu, arkusz, komunikat) | [001-general/design/components.md](./001-general/design/components.md) |
+| Komponenty (przyciski, pola, menu, okna, komunikat) | [001-general/design/components.md](./001-general/design/components.md) |
 | Stany zadania S-01–S-11 i kursory | [001-general/design/states.md](./001-general/design/states.md) |
 | Decyzje spójności i zasada „bez efektów spoza specyfikacji” | [001-general/design/consistency.md](./001-general/design/consistency.md) |
 | Różnice Mac / Windows / iPhone (dotyk, iOS Safari) | [001-general/design/platforms.md](./001-general/design/platforms.md) |
@@ -33,5 +33,6 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 
 - Każde wymaganie ma ID (`TASK-05`) i nigdy nie zmienia numeru; usunięte wymaganie zostaje jako „wycofane”: `- **NOTE-01** (wycofane 2026-12-25) …`. Takie wymaganie nie potrzebuje testu, a żaden test nie może nosić jego ID.
 - Nazwa testu zaczyna się od ID wymagań, które sprawdza: `TASK-05 iPhone: stuknięcie w inne zadanie…`. Test regresji ma dodatkowo słowo „regresja:”.
-- `npm run verify` sprawdza, że każde wymaganie ma test (`scripts/coverage.mjs`), a wymaganie bez testu automatycznego jest wpisane w swoim `tests.md` w sekcji „Bez testu automatycznego” z powodem.
+- Każda reguła jest w jednym miejscu; inne dokumenty podają jej ID zamiast ją powtarzać.
+- `npm run verify` sprawdza, że linki, pliki i ID w dokumentach istnieją, a każde wymaganie ma test (`scripts/coverage.mjs`), a wymaganie bez testu automatycznego jest wpisane w swoim `tests.md` w sekcji „Bez testu automatycznego” z powodem.
 - Nowa funkcja = nowe wymagania w istniejącym obszarze albo nowy folder `0NN-nazwa`.

@@ -2,6 +2,8 @@
 
 Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, co się różni.
 
+**Dostęp do plików:** aplikacja na komputer oraz Chrome i Edge na komputerze czytają i zapisują wybrany folder. Safari (także na iPhonie, z ekranu początkowego) i Firefox nie dają stronom dostępu do folderów, więc działa tam tylko tryb pokazowy (SET-01).
+
 | | Mac / Windows (Tauri, przeglądarka) | iPhone (Safari, aplikacja na ekranie początkowym) |
 | --- | --- | --- |
 | Układ | pasek boczny (zmienna szerokość) + lista | ekran „Listy” (= pasek boczny) → lista |
@@ -10,6 +12,8 @@ Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, 
 | Przeciąganie | ruch o 6 px | przytrzymanie `dur-hold`; ruch w bok wcześniej = przesunięcie |
 | Akcje na wierszu | Spacja, Delete, ⋯ po najechaniu, prawy przycisk myszy | przesunięcie w prawo / lewo, ⋯ w edycji |
 | Nowa lista | ⌘⇧N, dwuklik w puste miejsce paska | „Nowa lista”, dwa stuknięcia w puste miejsce ekranu „Listy” |
+| Zmiana nazwy listy | dwuklik w pasku bocznym, pole w nagłówku | przytrzymanie na ekranie „Listy”, pole w nagłówku |
+| Skrót globalny | ⌘⇧Spacja w aplikacji na komputer (TASK-18) | – |
 | Wibracja przy podniesieniu | nie ma czym wibrować | Safari nie udostępnia wibracji stronom; działa w Chrome na Androidzie (SET-06) |
 
 ## Dotyk (iOS Safari / PWA)

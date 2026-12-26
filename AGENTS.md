@@ -57,5 +57,5 @@ Zmiana jest gotowa, gdy:
 - Zmiana danych (plików) ma test cofania: jedno ⌘Z przywraca pliki co do bajtu. Pliki trybu pokazowego czytają funkcje `files`, `external`, `failWrites` z `e2e/helpers.ts`.
 - Przeszła code review całego diffu (dane, ⌘Z, zakres, spójność Mac/iPhone, tokeny, dostępność, martwy kod); każda uwaga jest poprawiona albo odrzucona z powodem.
 - Przed wypchnięciem przechodzi `npm run verify` (svelte-check, testy jednostkowe, e2e); po wypchnięciu CI jest zielone.
-- Specyfikacja (w tym opis widoku w `specs/001-general/design/ui/`) i prototyp opisują to samo co aplikacja.
+- Specyfikacja (w tym opis widoku w `specs/001-general/design/ui/`) opisuje to samo co aplikacja.
 

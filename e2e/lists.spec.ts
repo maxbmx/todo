@@ -252,3 +252,20 @@ test("LIST-10 iPhone: ekran „Listy” ma tytuł, ustawienia u góry i grupy w 
   await page.getByRole("button", { name: "Nowa lista" }).click();
   await expect(cards.nth(1).getByRole("textbox", { name: "Nazwa nowej listy" })).toBeFocused();
 });
+
+test("LIST-03 iPhone: przytrzymanie listy bez ruchu zmienia jej nazwę", async ({ page }) => {
+  test.skip(!isPhone(page), "tylko telefon");
+  await start(page);
+  await home(page);
+  const b = (await rowOf(page, "Praca").boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(500); // dur-hold
+  await page.mouse.up();
+  const field = page.locator(".home [data-lrow] input");
+  await expect(field).toBeFocused();
+  await field.fill("Biuro");
+  await field.press("Enter");
+  await expect(rowOf(page, "Biuro")).toBeVisible();
+  await expect.poll(() => file(page, "praca.md")).toContain("# Biuro");
+});

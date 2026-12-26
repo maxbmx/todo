@@ -28,7 +28,7 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 | Tytuł | – | 32/40, bold |
 | Wybrana lista | tło `bg-active`, semibold | – (każda lista to osobny ekran) |
 | Liczba zadań | 12 px, `muted` | 17 px, `muted` |
-| Ikona | 16–18 px w kolorze listy | pole 32 px |
+| Ikona | 20 px | pole 32 px; Szukaj, Inbox i kosz 24 px |
 | Stopka | „Nowa lista”, „Ustawienia” 28 px | pasek dolny: „Nowa lista” 40 px; „Ustawienia” u góry, 40 × 40 px na `card` (obszar stuknięcia 44 px) |
 
 - Skrót ⌘K przy „Szukaj” widoczny po najechaniu i przy fokusie, 11 px na tle `fill`.
@@ -37,9 +37,9 @@ Przejście do dowolnej listy, wyszukiwania lub kosza jednym kliknięciem; zakła
 - Klik / stuknięcie: otwiera listę (iPhone: przejście na ekran listy).
 - ⌘⇧N / „Nowa lista” / dwuklik (dwa stuknięcia) w puste miejsce: pole nazwy na końcu list, Enter tworzy (LIST-03).
 - ↑ ↓ bez zaznaczonego zadania zmieniają listę (GEN-13).
-- Dwuklik w nazwę (Mac): zmiana nazwy w miejscu.
+- Zmiana nazwy w miejscu (LIST-03): Mac – dwuklik w nazwę, iPhone – przytrzymanie wiersza.
 - Przeciąganie list zmienia kolejność (DND-03); upuszczenie zadania na listę przenosi je (DND-01).
-- Mac: schowany pasek wysuwa się po najechaniu na lewą krawędź (SET-03).
+- Mac: schowany pasek wysuwa się po najechaniu na przycisk w rogu (SET-03).
 
 ## 6. Stany widoku
 - **Domyślny** – lista list z liczbami.

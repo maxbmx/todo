@@ -22,8 +22,9 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | TASK-15 | `e2e/multi.spec.ts`: TASK-15: ⌘ / Ctrl i kliknięcie dodaje i odejmuje jedno zadanie<br>`e2e/multi.spec.ts`: TASK-15 GEN-04 GEN-13: Shift i strzałki, zwykła strzałka, Esc i zmiana listy<br>`e2e/multi.spec.ts`: TASK-15 TASK-11: Backspace, Enter i ⌘↓ przy kilku nic nie robią, prawy przycisk zostawia jedno |
 | TASK-16 | `e2e/multi.spec.ts`: TASK-16: kółko na wykonanym otwiera zaznaczone wykonane, kółko spoza grupy dotyczy jednego |
 | TASK-17 | `e2e/subtasks.spec.ts`: TASK-17 regresja: licznik kolumny i listy liczy też podzadania |
+| TASK-18 | `tests/shortcut.test.ts`: TASK-18 globalny skrót szybkiego dodawania |
 <!-- coverage:end -->
 
 ## Bez testu automatycznego
 
-- TASK-04: S-11 (błąd zapisu) – brak sposobu na wywołanie błędu zapisu w trybie pokazowym; zob. GEN-05.
+Brak (S-11, błąd zapisu, sprawdza GEN-05).

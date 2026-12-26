@@ -18,11 +18,11 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
   - NewSectionButton
 
 ## 4. Wygląd
-- Kolumna: tło `side`, zaokrąglenie `radius-l` (14 px), padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
+- Kolumna: tło `side`, zaokrąglenie `radius-l`, padding 8 px, odstęp kart 8 px. „Bez sekcji”: bez tła, nazwa `text-muted`.
 - Nagłówek kolumny: 18/24 px semibold (Mac i iPhone), długa nazwa ucięta wielokropkiem; liczba zadań `muted`, regular, 14 px (iPhone 17 px).
 - Podzadania wewnątrz karty, wcięte do początku tytułu (TASK-14).
 - Opis na karcie jak w wierszu (TASK-12), ⋯ po najechaniu / zaznaczeniu (TASK-11).
-- Karta: tło `card`, zaokrąglenie `radius-m` (10 px), padding 10 × 12 px (iPhone 12 px), `shadow-card`.
+- Karta: tło `card`, zaokrąglenie `radius-m`, padding 10 × 12 px (iPhone 12 px), `shadow-card`.
 - „+ Dodaj zadanie”: `accent`, 13 px (iPhone 15 px), wysokość 32 px (iPhone 40 px).
 
 ## 5. Interakcje
@@ -40,7 +40,7 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
 ## 7. Animacje
 - Dodanie i zniknięcie karty: GEN-14.
 - Przeciągana kolumna: kopia nagłówka z `shadow-lift`, pionowa linia między kolumnami (DND-02).
-- Rozsuwanie kart i wjazd po upuszczeniu: `dur-anim`, `ease`.
+- Karty i kolumny stoją w trakcie przeciągania; wjazd po upuszczeniu: `dur-anim`, `ease` (DND-07).
 
 ## 8. Responsywność
 - iPhone: przewijanie poziome palcem, przyciąganie „mandatory” do marginesu 16 px (tam, gdzie zaczyna się tytuł listy); koniec tablicy do prawego marginesu, z całym „+ Nowa sekcja”. W „Bez sekcji” do marginesu równają się karty, bo kolumna nie ma tła.

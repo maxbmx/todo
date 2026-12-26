@@ -41,9 +41,9 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Pasek boczny | `src/ui/Sidebar.svelte` | tło `side`; wybrana lista `bg-active` | kolejność: Szukaj, Inbox, listy, Ostatnio usunięte |
 | Uchwyt szerokości paska | `src/ui/SideGrip.svelte` | niewidoczny, 8 px, kursor `col-resize` | przeciąganie, ← →, dwuklik przywraca domyślną (SET-04); `role="separator"` |
 | Ekran „Listy” (iPhone) | `src/ui/PhoneHome.svelte` | tytuł i ustawienia, karty z wierszami 52 px (LIST-10) | ta sama kolejność |
-| Wiersz listy | `src/ui/ListRow.svelte` | znaczek, nazwa, liczba zadań | klik otwiera, dwuklik zmienia nazwę, przeciąganie zmienia kolejność |
+| Wiersz listy | `src/ui/ListRow.svelte` | znaczek, nazwa, liczba zadań | klik otwiera, dwuklik (ekran „Listy”: przytrzymanie) zmienia nazwę, przeciąganie zmienia kolejność |
 | Nowa lista | `src/ui/NewListRow.svelte` | przerywane kółko w `accent` | Enter / klik obok tworzy, Esc anuluje |
-| Widok listy | `src/ui/MainView.svelte` | nagłówek 28/36 (iPhone 32/40) i treść najwyżej `list-w`; tablica na całą szerokość | GEN-12 |
+| Widok listy | `src/ui/MainView.svelte` | nagłówek 28/36 (iPhone 32/40) na całą szerokość, treść listy najwyżej `list-w`; tablica na całą szerokość | GEN-12 |
 | Sekcje na liście | `src/ui/Groups.svelte` | nazwa sekcji 18/24, bez kreski | przeciąganie za nagłówek |
 | Tablica | `src/ui/Board.svelte` | kolumny `col-w`, tło `side`, `radius-l`; nazwa sekcji 18/24 | przeciąganie kart i kolumn |
 | Kolor i ikona listy | `src/ui/LookPicker.svelte` | 8 kolorów, 8 ikon, `shadow-pop` | zamyka klik obok i Esc |

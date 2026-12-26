@@ -15,13 +15,13 @@ Znalezienie zadania w całym folderze w kilka sekund i przejście do niego.
 - MainView w trybie wyszukiwania (iPhone): pole, grupy wyników
 
 ## 4. Wygląd
-- Okno: tło `card`, zaokrąglenie 14 px, `shadow-dlg`.
+- Okno: tło `card`, zaokrąglenie `radius-l`, `shadow-dlg`.
 - Pole: 16/20 px, padding 16 px, linia 0,5 px `sep` pod spodem.
 - Wynik: 14/20 px, padding 8 px, zaokrąglenie `radius-s`; wybrany – tło `bg-selected`; nazwa listy 12/16 px `muted`.
 - Wyniki: maks. 360 px wysokości, przewijane.
 
 ## 5. Interakcje
-- ⌘K / „Szukaj” otwiera z fokusem w polu; wyniki zmieniają się przy każdym znaku (SRCH-02).
+- ⌘K (także / i ⌘F) albo „Szukaj” otwiera z fokusem w polu; wyniki zmieniają się przy każdym znaku (SRCH-02).
 - ↑ ↓ wybierają wynik, Enter otwiera listę zadania i zaznacza je, Esc zamyka (SRCH-01).
 
 ## 6. Stany widoku

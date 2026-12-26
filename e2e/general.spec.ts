@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { lift, external, failWrites, file, isPhone, start, openList, open, task, phoneOnly } from "./helpers";
+import { lift, external, failWrites, file, isPhone, start, openList, open, undo, task, phoneOnly } from "./helpers";
 
 /* Wymagania: specs/001-general/spec.md (001 – zasady wspólne). Nazwa testu zaczyna się od ID wymagań. */
 
@@ -63,6 +63,29 @@ test("GEN-04: klawiatura: strzałki, spacja, ? i N", async ({ page }) => {
   await page.keyboard.press("Escape");
   await page.keyboard.press("n");
   await expect(page.getByRole("textbox", { name: "Tytuł nowego zadania" })).toBeFocused();
+});
+
+test("GEN-04: skróty zamienne: / i ⌘F otwierają wyszukiwanie, ⌘Y ponawia", async ({ page }) => {
+  test.skip(isPhone(page), "klawiatura sprzętowa");
+  await start(page);
+  await openList(page, /^Praca/);
+  const search = page.getByRole("textbox", { name: "Szukaj" });
+  for (const keys of ["/", "Control+f"]) {
+    await page.keyboard.press(keys);
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await page.keyboard.press("Escape");
+    await expect(search).toHaveCount(0);
+  }
+  const before = await file(page, "praca.md");
+  await page.locator(".task", { hasText: "Strategia na 2027" }).click();
+  await page.keyboard.press("Backspace");
+  await expect.poll(() => file(page, "praca.md")).not.toBe(before);
+  const after = await file(page, "praca.md");
+  await undo(page);
+  await expect.poll(() => file(page, "praca.md")).toBe(before);
+  await page.keyboard.press("Control+y");
+  await expect.poll(() => file(page, "praca.md")).toBe(after);
 });
 
 test.describe("iPhone", () => {

@@ -64,3 +64,33 @@ export function badIds(reqs, tests) {
     t.ids.flatMap((id) => (!known.has(id) ? [`${t.file}: „${t.title}” – nieznane wymaganie ${id}`] : known.get(id) ? [`${t.file}: „${t.title}” – wymaganie ${id} jest wycofane`] : [])),
   );
 }
+
+/** Kotwica nagłówka jak na GitHubie. @param {string} h */
+const slug = (h) => h.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, "").trim().replace(/ /g, "-");
+
+/**
+ * Odwołania w dokumentach: linki (z kotwicami), ścieżki plików w `…` i ID wymagań muszą istnieć.
+ * @param {{path: string, text: string}[]} docs @param {Set<string>} ids
+ * @param {(path: string) => string | null} read treść pliku, "" dla folderu, null gdy go nie ma
+ * @returns {string[]}
+ */
+export function docProblems(docs, ids, read) {
+  const out = [];
+  for (const { path, text } of docs) {
+    const prose = text.replace(/```[\s\S]*?```/g, "");
+    for (const [, target] of prose.matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^[a-z]+:/.test(target)) continue;
+      const [file, anchor] = target.split("#");
+      const full = file ? new URL(file, `file:///${path}`).pathname.slice(1) : path;
+      const body = file ? read(decodeURI(full)) : text;
+      if (body === null) out.push(`${path}: link do nieistniejącego pliku ${target}`);
+      else if (anchor && ![...body.matchAll(/^#+ (.+)$/gm)].some((m) => slug(m[1]) === decodeURI(anchor))) out.push(`${path}: brak nagłówka ${target}`);
+    }
+    for (const [, file] of prose.matchAll(/`((?:src|e2e|e2e-ios|tests|scripts|specs|public)\/[\w./-]+\.\w+)`/g)) if (read(file) === null) out.push(`${path}: nie ma pliku ${file}`);
+    for (const id of new Set(prose.match(ID) ?? [])) if (!ids.has(id)) out.push(`${path}: nieznane wymaganie ${id}`);
+  }
+  return out;
+}
+
+/** Każdy plik testów jest opisany w testing.md. @param {string} testing @param {string[]} files nazwy bez rozszerzeń @returns {string[]} */
+export const unlisted = (testing, files) => files.filter((f) => !testing.includes(`\`${f}\``) && !testing.includes(`/${f}.spec.ts\``)).map((f) => `testing.md: brak pliku testów ${f}`);

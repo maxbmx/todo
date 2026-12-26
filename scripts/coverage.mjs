@@ -6,12 +6,13 @@
  *   „Bez testu automatycznego” w tests.md obszaru.
  * - Wymaganie wycofane (`- **NOTE-01** (wycofane RRRR-MM-DD) …`) nie potrzebuje testu, a żaden test nie może mieć jego ID.
  * - Tabela w tests.md (między <!-- coverage:start/end -->) musi być aktualna.
+ * - Linki, pliki i ID wymienione w dokumentach istnieją, a każdy plik testów jest w testing.md.
  * Użycie: node scripts/coverage.mjs        – sprawdza (kod 1 przy błędzie)
  *         node scripts/coverage.mjs --write – przepisuje tabele w tests.md
  */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { areaTable, badIds, gapsIn, requirementsIn, testsIn } from "./coverage-lib.mjs";
+import { areaTable, badIds, docProblems, gapsIn, requirementsIn, testsIn, unlisted } from "./coverage-lib.mjs";
 
 const root = join(import.meta.dirname, "..");
 const write = process.argv.includes("--write");
@@ -45,6 +46,15 @@ for (const area of readdirSync(join(root, "specs")).filter((d) => /^\d{3}-/.test
   }
 }
 problems.push(...badIds(known, tests));
+
+const read = (path) => {
+  const full = join(root, path);
+  return existsSync(full) ? (statSync(full).isDirectory() ? "" : readFileSync(full, "utf8")) : null;
+};
+const docs = [...readdirSync(join(root, "specs"), { recursive: true }).map((f) => `specs/${String(f).replaceAll("\\", "/")}`).filter((f) => f.endsWith(".md") && !f.endsWith("_template.md")), "AGENTS.md", "README.md", "SECURITY.md", ".specify/memory/constitution.md"];
+problems.push(...docProblems(docs.map((path) => ({ path, text: read(path) })), new Set(known.map((r) => r.id)), read));
+const testFiles = [...readdirSync(join(root, "e2e")).filter((f) => f.endsWith(".spec.ts")), ...readdirSync(join(root, "tests")).filter((f) => f.endsWith(".test.ts"))];
+problems.push(...unlisted(read("specs/001-general/testing.md"), testFiles.map((f) => f.split(".")[0])));
 
 if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));

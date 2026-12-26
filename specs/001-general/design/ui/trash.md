@@ -25,7 +25,7 @@ Przywrócenie przypadkowo usuniętego zadania albo listy i trwałe opróżnienie
 
 ## 6. Stany widoku
 - **Pusty** – „Nic tu nie ma.”
-- **Domyślny** – usunięte zadania w grupach.
+- **Domyślny** – usunięte zadania w jednej grupie.
 
 ## 7. Animacje
 - Jak lista zadań.
