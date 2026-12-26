@@ -131,7 +131,8 @@ test("DND-13: przeciągnięcie jednego z zaznaczonych przenosi wszystkie do sekc
   const to = await mid(page, "Pięć");
   await lift(page, await mid(page, "Trzy"), { x: to.x, y: to.y });
   await expect(page.locator(".ghost")).toContainText("Trzy");
-  await expect(page.locator(".ghost")).toContainText("2 zadania");
+  await expect(page.locator(".ghost .count")).toHaveText("2");
+  await expect(page.locator(".ghost .sheet")).toHaveCount(2); // karta z tytułem i jedna pod nią
   await expect(page.locator('[data-dragged="true"]')).toHaveCount(2);
   await expect(page.locator(".block.dragged").first()).toHaveCSS("opacity", "0.4"); // zostają na swoich miejscach
   await expect(task(page, "Dwa").first()).toBeVisible();
@@ -198,7 +199,7 @@ test("DND-13 DND-08: Esc nic nie zmienia, zadanie spoza grupy jedzie samo", asyn
   expect(await picked(page)).toEqual(["Jeden", "Dwa", "Trzy"]);
   const to = (await task(page, "Jeden").boundingBox())!;
   await lift(page, await mid(page, "Pięć"), { x: to.x + 60, y: to.y + 3 });
-  await expect(page.locator(".ghost")).not.toContainText("zadani");
+  await expect(page.locator(".ghost .count, .ghost .sheet")).toHaveCount(0);
   await page.mouse.up();
   await expect.poll(() => titles(page)).toEqual(["Pięć", "Jeden", "Dwa", "Dwa-a", "Trzy", "Cztery"]);
 });
@@ -213,3 +214,24 @@ test("DND-13 regresja: nieudany zapis na inną listę nie gubi zadań", async ({
   await expect(task(page, "Jeden")).toHaveCount(0);
   expect(await file(page, "praca.md")).toBe(PRACA); // plik źródłowy czeka na docelowy
 });
+
+for (const view of ["lista", "tablica"]) {
+  test(`DND-13: plik kart i liczba przy przeciąganiu kilku zadań (${view})`, async ({ page }) => {
+    if (view === "tablica") await board(page);
+    await click(page, "Jeden");
+    await click(page, "Pięć", "Shift");
+    const from = await mid(page, "Trzy");
+    await lift(page, from, { x: from.x + 30, y: from.y + 30 });
+    await expect(page.locator(".ghost .count")).toHaveText("5"); // bez podzadania
+    await expect(page.locator(".ghost .sheet")).toHaveCount(3); // najwyżej trzy karty
+    // tytuł leży na karcie, liczba w rogu na ekranie
+    const ghost = (await page.locator(".ghost").boundingBox())!;
+    const count = (await page.locator(".ghost .count").boundingBox())!;
+    expect(Math.abs(count.x - ghost.x)).toBeLessThan(16);
+    expect(count.x).toBeGreaterThanOrEqual(0);
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(page.locator(".ghost, .sheet")).toHaveCount(0);
+    expect((await file(page, "praca.md")).replace(/^---[\s\S]*?---\n/, "")).toBe(PRACA); // tablica dopisuje tylko view
+  });
+}

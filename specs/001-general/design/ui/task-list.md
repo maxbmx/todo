@@ -74,7 +74,7 @@ Szybkie przeglądanie, dodawanie i odhaczanie zadań jednej listy przy minimalne
 
 ### Zaznaczanie (Mac)
 - Klik w wiersz zaznacza (S-03); ↑ ↓ zmieniają zaznaczenie, a bez zaznaczenia listę (GEN-13); ⌘↑ ⌘↓ przesuwają zadanie.
-- Kilka naraz (Mac i Windows, TASK-15): Shift i klik, ⌘ / Ctrl i klik, Shift i ↑ ↓. Kółko albo Spacja zamyka wszystkie (TASK-16), przeciągnięcie jednego przenosi wszystkie (DND-13), kopia ma dopisek „3 zadania” (12 px, `muted`).
+- Kilka naraz (Mac i Windows, TASK-15): Shift i klik, ⌘ / Ctrl i klik, Shift i ↑ ↓. Kółko albo Spacja zamyka wszystkie (TASK-16), przeciągnięcie jednego przenosi wszystkie (DND-13), kopia to plik kart z liczbą zadań (13 px, `on-accent` na `accent`).
 
 ### Ukończenie zadania (TASK-03)
 - Kółko, Spacja (Mac) albo przesunięcie w prawo (iPhone).

@@ -10,7 +10,6 @@
   import { isDesktop } from "../platform/os";
 
   /** Potwierdzenie usuwania, „Cofnij”, skróty klawiszowe i karta w trakcie przeciągania. */
-  import { taskCount } from "./texts";
   import { motion } from "../app/motion";
   import { reo } from "../app/reo.svelte";
   type Leaving = { x: number; y: number; w: number; ox: number; oy: number; title: string; done: boolean };
@@ -49,6 +48,8 @@
   const button = $derived(confirmTrash ? "Usuń wszystko" : confirmList ? "Usuń listę" : confirmTask?.deleted ? "Usuń na zawsze" : "Usuń zadanie");
   /** Okno potwierdzenia: Enter zatwierdza, Esc anuluje. */
   const focus = (el: HTMLElement) => untrack(() => el.focus());
+  /** DND-13: ile zadań jedzie razem. */
+  const count = $derived(dnd.drag?.ids.length ?? 0);
   const dragged = $derived(store.task(dnd.drag?.id ?? null));
   const draggedList = $derived(reo.kind === "lists" ? store.listOf(reo.key ?? "") : undefined);
   const mod = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl+";
@@ -98,9 +99,10 @@
 
 {#if dnd.drag}
   {#if dragged}
-    <div class="ghost" style:left="{dnd.drag.x}px" style:top="{dnd.drag.y}px" style:width="{dnd.drag.w}px" style:transform-origin="{dnd.drag.ox}px {dnd.drag.oy}px">
+    <div class={["ghost", { many: count > 1 }]} style:left="{dnd.drag.x}px" style:top="{dnd.drag.y}px" style:width="{dnd.drag.w}px" style:transform-origin="{dnd.drag.ox}px {dnd.drag.oy}px">
+      {#each { length: count > 1 ? Math.min(count, 3) : 0 } as _, i}<span class="sheet" style:--n={Math.min(count, 3) - 1 - i}></span>{/each}
       <span class={["check", { done: dragged.done }]}></span><span>{dragged.title}</span>
-      {#if dnd.drag.ids.length > 1}<span class="many">{taskCount(dnd.drag.ids.length)}</span>{/if}
+      {#if count > 1}<span class="count">{count}</span>{/if}
     </div>
   {/if}
 {:else if reo.ghost}
@@ -148,7 +150,11 @@
   .mark.vline { width: var(--stroke-target); margin-left: calc(var(--stroke-target) / -2); background: var(--accent); }
   .mark.frame { border: var(--stroke-target) solid var(--accent); border-radius: var(--radius-m); }
   .ghost.head { font-size: 18px; line-height: 24px; font-weight: 600; }
-  /* DND-13: ile zadań jedzie razem. */
-  .many { flex: none; margin-left: auto; color: var(--muted); font-size: 12px; line-height: 20px; }
+  /* DND-13: kilka zadań to plik kart (najwyżej trzy) z liczbą w rogu. Kartą jest wtedy .sheet, nie sama kopia. */
+  .ghost.many { background: none; box-shadow: none; }
+  .ghost.many > span:not(.sheet, .count) { position: relative; } /* treść nad kartami */
+  .sheet { position: absolute; inset: 0; transform: translate(calc(var(--n) * 4px), calc(var(--n) * 4px)); border: 0.5px solid var(--circle); border-radius: var(--radius-m); background: var(--card); box-shadow: var(--shadow-card); }
+  .sheet:nth-of-type(1) { box-shadow: var(--shadow-lift); }
+  .count { position: absolute; top: -10px; left: -10px; min-width: 22px; padding: 0 6px; border-radius: var(--radius-full); background: var(--accent); color: var(--on-accent); font-size: 13px; line-height: 22px; font-weight: 600; text-align: center; }
   .ghost.out { transform: rotate(0deg); opacity: 0; animation: untilt var(--dur-anim) var(--ease); }
 </style>
