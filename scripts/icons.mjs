@@ -20,6 +20,9 @@ const rounded = square
   .replace(/(<svg[^>]*>)/, `$1<clipPath id="r"><rect width="${size}" height="${size}" rx="${radius}"/></clipPath><g clip-path="url(#r)">`)
   .replace(/<\/svg>\s*$/, "</g></svg>\n");
 writeFileSync(join(root, "public/icon.svg"), rounded);
+// Android może przyciąć ikonę do koła o średnicy 80%: znak jest odrobinę mniejszy, żeby okrąg się w nim zmieścił.
+const margin = size * 0.03;
+const maskable = square.replace(/viewBox="[^"]*"/, `viewBox="${-margin} ${-margin} ${size + 2 * margin} ${size + 2 * margin}" style="background:#fff"`);
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage();
@@ -31,7 +34,7 @@ async function png(svg, px, file) {
 const tmp = mkdtempSync(join(tmpdir(), "ikony-"));
 await png(rounded, 192, join(root, "public/icon-192.png"));
 await png(rounded, 512, join(root, "public/icon-512.png"));
-await png(square, 512, join(root, "public/icon-maskable-512.png"));
+await png(maskable, 512, join(root, "public/icon-maskable-512.png"));
 await png(square, 180, join(root, "public/apple-touch-icon.png"));
 await png(rounded, 1024, join(tmp, "rounded.png"));
 await png(square, 1024, join(tmp, "square.png"));

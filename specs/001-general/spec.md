@@ -30,7 +30,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 - **GEN-14** Nowe zadanie i podzadanie pojawia się w `dur-anim`, a usunięte, przeniesione i ukryte po wykonaniu gaśnie; sąsiednie zadania, nagłówki sekcji i przyciski „Dodaj…” dojeżdżają na nowe miejsca. Tylko po akcji w aplikacji: bez ruchu przy starcie, zmianie listy i widoku, wyszukiwaniu, ⌘Z i zmianie pliku z zewnątrz. Animowane są tylko `transform` i `opacity`; „Ogranicz ruch” = natychmiast.
 - **GEN-15** Obca treść w plikach nie jest wykonywana: podgląd opisu wytwarza tylko stałą listę znaczników i linki `http(s)` / `mailto`, a złośliwie długi tekst nie zawiesza aplikacji (SECURITY.md).
 - **GEN-16** Kolizje z inną aplikacją (Obsidian, iCloud) nie gubią zmian: zmiana zrobiona w trakcie odczytu folderu zostaje, plik zmieniony lub utworzony z zewnątrz jest łączony, a nie nadpisywany ani kasowany. Folder, który nagle jest pusty albo niedostępny, to błąd odczytu; listy zostają na ekranie.
-- **GEN-17** Logo aplikacji ma jedno źródło: `app-icon.svg`. `node scripts/icons.mjs` robi z niego wszystkie ikony, bez zmian w rysunku. Rogi zaokrąglone: karta przeglądarki i ekran startowy (SVG, z PNG w zapasie), aplikacja na Maca i Windows. Pełny kwadrat: iPhone i ikona `maskable`, bo tam rogi przycina system.
+- **GEN-17** Logo aplikacji ma jedno źródło: `app-icon.svg`. `node scripts/icons.mjs` robi z niego wszystkie ikony, bez zmian w rysunku. Rogi zaokrąglone: karta przeglądarki i ekran startowy (SVG, z PNG w zapasie), aplikacja na Maca i Windows. Pełny kwadrat: iPhone i ikona `maskable`, bo tam rogi przycina system; w `maskable` znak jest o 6% mniejszy, żeby okrąg mieścił się w kole, do którego Android przycina ikonę.
 
 ## Kryteria sukcesu
 
