@@ -21,6 +21,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | GEN-14 | `e2e/motion.spec.ts`: GEN-14: dodane zadanie pojawia się, usunięte gaśnie, sąsiednie dojeżdżają; po ruchu wszystko na miejscu<br>`e2e/motion.spec.ts`: GEN-14: bez ruchu przy zmianie listy i zmianie pliku z zewnątrz<br>`e2e/motion.spec.ts`: GEN-14: „Ogranicz ruch”: dodanie i usunięcie natychmiast<br>`e2e/motion.spec.ts`: GEN-14 TASK-02: szybkie dodanie pięciu zadań nie gubi znaków ani fokusu<br>`tests/motion.test.ts`: DND-07 GEN-14 regresja: czas ruchu z CSS niezależnie od zapisu |
 | GEN-15 | `tests/security.test.ts`: GEN-15 obca treść w plikach |
 | GEN-16 | `e2e/integrity.spec.ts`: GEN-16 regresja: odhaczenie w trakcie wolnego odczytu zmian z zewnątrz zostaje<br>`e2e/integrity.spec.ts`: GEN-16 regresja: cofnięcie nowej listy nie kasuje pliku, do którego dopisała coś inna aplikacja<br>`e2e/integrity.spec.ts`: GEN-16 regresja: nowa lista nie nadpisuje pliku, którego aplikacja jeszcze nie wczytała<br>`e2e/integrity.spec.ts`: GEN-16: folder, który nagle jest pusty, to błąd odczytu, a listy zostają na ekranie |
+| GEN-17 | `e2e/general.spec.ts`: GEN-17: ikony strony i manifestu istnieją i mają podane rozmiary<br>`tests/icons.test.ts`: GEN-17 logo |
 <!-- coverage:end -->
 
 ## Bez testu automatycznego

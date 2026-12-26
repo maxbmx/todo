@@ -62,3 +62,4 @@ Tylko obowiązujące ustalenia; zastąpione usuwa się (historia jest w gicie).
 | 2026-12-25 | Edytowane zadanie: białe tło i delikatny cień (`shadow-edit`), czarny tytuł i opis; w ciemnym motywie czarne tło i biały tekst. Największy kontrast, inny wygląd niż niebieskie zaznaczenie |
 | 2026-12-26 | Przeciąganie kilku zadań: plik kart i niebieskie kółko z liczbą zamiast tekstu „3 zadania” |
 | 2026-12-26 | Ekran „Listy” na iPhonie: tytuł i ustawienia u góry, grupy w białych kartach jak w Ustawieniach (LIST-10) |
+| 2026-12-26 | Nowe logo z kropek: niebiesko-zielony okrąg z zielonym znakiem wykonania na białym tle (GEN-17) |

@@ -84,6 +84,7 @@ npm ci
 npm run dev           # http://localhost:1420, z ?demo od razu przykładowe listy
 npm run verify        # typy, testy jednostkowe, pokrycie wymagań, testy w przeglądarkach
 npm run tauri build   # instalator dla bieżącego systemu
+node scripts/icons.mjs  # wszystkie ikony z app-icon.svg
 ```
 
 | Folder | Zawartość |

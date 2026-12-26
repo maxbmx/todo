@@ -8,7 +8,7 @@ Wskazanie folderu z listami przy pierwszym uruchomieniu albo wypróbowanie aplik
 
 ## 3. Hierarchia komponentów
 - Welcome
-  - AppIcon (zaokrąglenie `radius-l`)
+  - AppIcon – `public/icon.svg`, 72 × 72 px, zaokrąglenie `radius-l` (GEN-17)
   - Title „Todo”
   - Lead – opis
   - PrimaryButton „Otwórz folder vaulta…”

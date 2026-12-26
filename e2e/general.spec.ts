@@ -88,6 +88,23 @@ test("GEN-04: skróty zamienne: / i ⌘F otwierają wyszukiwanie, ⌘Y ponawia",
   await expect.poll(() => file(page, "praca.md")).toBe(after);
 });
 
+test("GEN-17: ikony strony i manifestu istnieją i mają podane rozmiary", async ({ page }) => {
+  await start(page);
+  const icons = await page.evaluate(async () => {
+    const manifest = document.querySelector<HTMLLinkElement>("link[rel=manifest]")!.href;
+    const list = ((await (await fetch(manifest)).json()) as { icons: { src: string; sizes: string }[] }).icons.map((i) => ({ src: new URL(i.src, manifest).href, sizes: i.sizes }));
+    for (const l of document.querySelectorAll<HTMLLinkElement>("link[rel=icon], link[rel=apple-touch-icon]")) list.push({ src: l.href, sizes: l.rel === "apple-touch-icon" ? "180x180" : l.sizes.value });
+    return Promise.all(list.map(async (i) => {
+      const img = new Image();
+      img.src = i.src;
+      await img.decode();
+      return { ...i, real: `${img.naturalWidth}x${img.naturalHeight}` };
+    }));
+  });
+  expect(icons).toHaveLength(7);
+  for (const i of icons) if (i.sizes !== "any") expect(i.real, i.src).toBe(i.sizes);
+});
+
 test.describe("iPhone", () => {
   phoneOnly();
 

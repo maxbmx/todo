@@ -27,7 +27,7 @@
 
 <div class="welcome">
   <div class="box">
-    <img src="./icon-192.png" alt="" width="72" height="72" />
+    <img src="./icon.svg" alt="" width="72" height="72" />
     {#if step === "vault"}
       <h1>Todo</h1>
       <p class="muted">Listy zadań w zwykłych plikach Markdown. Wskaż folder z notatkami – na przykład vault Obsidiana w iCloud Drive. Aplikacja zapisuje zadania prosto w nim.</p>
