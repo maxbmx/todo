@@ -207,3 +207,36 @@ test.describe("iPhone", () => {
     await expect(task(page, "Skosić trawę")).toBeVisible();
   });
 });
+
+test("SEC-05 iPhone: regresja: kolumny tablicy przyciągają się do marginesu ekranu", async ({ page }) => {
+  test.skip(!isPhone(page), "tylko telefon");
+  await start(page);
+  await openList(page, /^Praca/);
+  await page.getByRole("button", { name: "Więcej" }).first().click();
+  await page.getByRole("menuitem", { name: /ablic/ }).first().click();
+  const board = page.locator(".board");
+  await expect(board).toBeVisible();
+  const x = async (sel: string) => Math.round((await page.locator(sel).first().boundingBox())!.x);
+  const scroll = (left: number) => board.evaluate((el, l) => el.scrollTo({ left: l }), left);
+  // „Bez sekcji” nie ma tła, więc do marginesu równa się karta, tak jak ikona i tytuł listy
+  await expect.poll(() => x(".col.loose .task")).toBe(16);
+  const cols = page.locator(".col:not(.loose)");
+  const n = await cols.count();
+  expect(n).toBeGreaterThan(1);
+  for (let i = 0; i < n; i++) {
+    const at = async () => Math.round((await cols.nth(i).boundingBox())!.x);
+    // zatrzymanie w pobliżu kolumny: z niedociągnięciem i z przeciągnięciem za daleko
+    for (const off of [-40, 30]) {
+      const here = await at();
+      await scroll((await board.evaluate((el) => el.scrollLeft)) + here - 16 + off);
+      await expect.poll(at).toBe(16);
+    }
+  }
+  // koniec tablicy: „Nowa sekcja” cała na ekranie, z marginesem po prawej
+  await scroll(9999);
+  const width = page.viewportSize()!.width;
+  await expect.poll(async () => { const b = (await page.locator(".newcol").boundingBox())!; return Math.round(b.x + b.width); }).toBe(width - 16);
+  // powrót na początek
+  await scroll(0);
+  await expect.poll(() => x(".col.loose .task")).toBe(16);
+});

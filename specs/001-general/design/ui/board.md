@@ -43,7 +43,7 @@ Ta sama lista pokazana jako kolumny: sekcje to kolumny, zadania to karty. Do pla
 - Rozsuwanie kart i wjazd po upuszczeniu: `dur-anim`, `ease`.
 
 ## 8. Responsywność
-- iPhone: przewijanie poziome palcem, przyciąganie „mandatory” do początku kolumny.
+- iPhone: przewijanie poziome palcem, przyciąganie „mandatory” do marginesu 16 px (tam, gdzie zaczyna się tytuł listy); koniec tablicy do prawego marginesu, z całym „+ Nowa sekcja”. W „Bez sekcji” do marginesu równają się karty, bo kolumna nie ma tła.
 
 ## 9. Dostępność
 - Karty fokusowalne jak wiersze listy; nazwy kolumn to nagłówki h2.

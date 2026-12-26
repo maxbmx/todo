@@ -1,6 +1,6 @@
 // Service worker: aplikacja otwiera się bez sieci. W pamięci są tylko pliki aplikacji, nigdy listy zadań.
 const PREFIX = "todo-shell-";
-const CACHE = `${PREFIX}v51`;
+const CACHE = `${PREFIX}v52`;
 
 self.addEventListener("install", () => self.skipWaiting());
 

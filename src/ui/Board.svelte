@@ -113,10 +113,12 @@
   .add { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border-radius: var(--radius-m); color: var(--blue); font-weight: 500; font-size: 13px; text-align: left; }
   @media (hover: hover) { .add:hover { background: var(--bg-hover); } }
   .newcol { min-height: 44px; border-radius: var(--radius-l); }
-  .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 8px -16px 0; padding: 0 16px 12px; }
+  .phone { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; margin: 8px -16px 0; padding: 0 16px 12px; }
   .phone .col { flex: 0 0 var(--col-w-phone); scroll-snap-align: start; }
+  /* Bez tła do marginesu równa się karta, nie niewidoczna ramka kolumny. */
+  .phone .col.loose { margin-left: -8px; }
   .phone.dragging { scroll-snap-type: none; }
-  .phone .newcol { flex: 0 0 160px; min-height: 52px; }
+  .phone .newcol { flex: 0 0 160px; scroll-snap-align: end; min-height: 52px; }
   .phone .count { font-size: 17px; }
   .phone .add { min-height: 40px; font-size: 15px; }
 </style>
