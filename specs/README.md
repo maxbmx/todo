@@ -13,6 +13,11 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | [007-search](./007-search/spec.md) | Wyszukiwanie | `SRCH-` |
 | [008-notes](./008-notes/spec.md) | Notatki – wycofane | `NOTE-` |
 | [009-settings](./009-settings/spec.md) | Folder, motyw, pasek boczny | `SET-` |
+| [010-sync](./010-sync/spec.md) | Synchronizacja z serwerem i folder na Macu – planowane | `SYNC-` |
+| [011-account](./011-account/spec.md) | Konto, logowanie, 2FA – planowane | `ACC-` |
+| [012-agents](./012-agents/spec.md) | MCP i API dla agentów AI – planowane | `AGT-` |
+| [013-site](./013-site/spec.md) | Strona główna i dwa języki – planowane | `SITE-` |
+| [014-security](./014-security/spec.md) | Bezpieczeństwo i działanie usługi – planowane | `SAFE-` |
 
 ## Gdzie co jest
 
@@ -32,6 +37,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 ## Zasady
 
 - Każde wymaganie ma ID (`TASK-05`) i nigdy nie zmienia numeru; usunięte wymaganie zostaje jako „wycofane”: `- **NOTE-01** (wycofane 2026-12-25) …`. Takie wymaganie nie potrzebuje testu, a żaden test nie może nosić jego ID.
+- Wymaganie zatwierdzone, ale jeszcze niewdrożone: `- **SYNC-01** (planowane, etap 1) …`. Nie opisuje dzisiejszej aplikacji i nie potrzebuje testu. Oznaczenie znika w zmianie, która je wdraża; od tej chwili test jest obowiązkowy.
 - Nazwa testu zaczyna się od ID wymagań, które sprawdza: `TASK-05 iPhone: stuknięcie w inne zadanie…`. Test regresji ma dodatkowo słowo „regresja:”.
 - Każda reguła jest w jednym miejscu; inne dokumenty podają jej ID zamiast ją powtarzać.
 - `npm run verify` sprawdza, że linki, pliki i ID w dokumentach istnieją, a każde wymaganie ma test (`scripts/coverage.mjs`), a wymaganie bez testu automatycznego jest wpisane w swoim `tests.md` w sekcji „Bez testu automatycznego” z powodem.

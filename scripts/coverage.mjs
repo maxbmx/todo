@@ -5,6 +5,7 @@
  *   (e2e/*.spec.ts: test("…"), tests/*.test.ts: describe/it("…")) albo w sekcji
  *   „Bez testu automatycznego” w tests.md obszaru.
  * - Wymaganie wycofane (`- **NOTE-01** (wycofane RRRR-MM-DD) …`) nie potrzebuje testu, a żaden test nie może mieć jego ID.
+ * - Wymaganie planowane (`- **SYNC-01** (planowane, etap 1) …`) nie potrzebuje testu do wdrożenia; wtedy oznaczenie się usuwa.
  * - Tabela w tests.md (między <!-- coverage:start/end -->) musi być aktualna.
  * - Linki, pliki i ID wymienione w dokumentach istnieją, a każdy plik testów jest w testing.md.
  * Użycie: node scripts/coverage.mjs        – sprawdza (kod 1 przy błędzie)
@@ -60,5 +61,6 @@ if (problems.length) {
   console.error(problems.map((p) => `✗ ${p}`).join("\n"));
   process.exit(1);
 }
-const active = known.filter((r) => !r.withdrawn).length;
-console.log(`✓ ${active} wymagań (wycofane: ${known.length - active}), ${tests.length} testów z ID${write ? " – tabele zapisane" : ""}`);
+const planned = known.filter((r) => r.planned).length;
+const active = known.filter((r) => !r.withdrawn && !r.planned).length;
+console.log(`✓ ${active} wymagań (planowane: ${planned}, wycofane: ${known.length - active - planned}), ${tests.length} testów z ID${write ? " – tabele zapisane" : ""}`);

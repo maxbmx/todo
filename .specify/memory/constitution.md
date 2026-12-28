@@ -7,7 +7,8 @@ Zasady, które obowiązują każdą zmianę w tym repozytorium, niezależnie od 
 ### I. Markdown jest źródłem prawdy
 
 Dane użytkownika to zwykłe pliki `.md` w wybranym folderze (np. folder `todo` w vaultcie Obsidiana).
-Aplikacja nigdy nie trzyma zadań w swojej bazie. Pliki są czytelne i edytowalne w każdym edytorze.
+Bez konta zadania są tylko w tym folderze. Z kontem te same pliki są też na serwerze Todo i w pamięci zalogowanych urządzeń; użytkownik może je w każdej chwili pobrać. Serwer może trzymać obok plików dane pomocnicze (wersje, numery zadań), ale treść zadania zawsze da się odczytać z samego pliku.
+Pliki są czytelne i edytowalne w każdym edytorze.
 Aplikacja zachowuje fragmenty, których nie rozumie (frontmatter, daty, tagi, komentarze), i nie nadpisuje pliku, którego nie odczytała.
 
 ### II. Brak cichej utraty danych
@@ -39,7 +40,8 @@ Na `main` trafia tylko kod, dla którego przechodzą `npm test`, `npx svelte-che
 
 ### VII. Prywatność i bezpieczeństwo
 
-Aplikacja ma dostęp tylko do wybranego folderu i nie wysyła treści zadań do żadnej usługi.
+Aplikacja ma dostęp tylko do wybranego folderu. Bez konta nie wysyła treści zadań do żadnej usługi. Z kontem wysyła je wyłącznie na serwer Todo, a narzędziom, które użytkownik sam podłączył, serwer daje tylko to, na co użytkownik pozwolił.
+Konto jest zawsze opcjonalne: tryb bez konta działa w pełni i bez połączeń z siecią.
 W repozytorium nie ma sekretów, danych prywatnych ani nazw aplikacji użytych jako wzorce.
 
 ### VIII. Zgodność ze stylami, bez wyjątków
@@ -50,10 +52,11 @@ Interfejs korzysta wyłącznie z założonych stylów: kontraktu stanów i token
 
 - Rdzeń (`src/core/`) bez zależności od interfejsu; parser i łączenie zmian mają testy jednostkowe.
 - HTML w opisach nie jest wykonywany; linki otwierają się poza aplikacją; brak pobierania zdalnych zasobów.
+- Usługa działa bez stałej obsługi: kopie zapasowe, próby ich odtworzenia, wycofanie nieudanego wdrożenia i alarmy są automatyczne (`specs/014-security/spec.md`).
 - Ruch respektuje „Ogranicz ruch” systemu.
 
 ## Zarządzanie
 
 Konstytucja ma pierwszeństwo przed innymi dokumentami. Zmiana zasady wymaga zgody właściciela produktu, nowej wersji i daty poniżej.
 
-**Wersja**: 1.3.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-25
+**Wersja**: 2.0.0 | **Przyjęta**: 2026-12-23 | **Ostatnia zmiana**: 2026-12-28 (zasady I i VII: opcjonalne konto z serwerem)

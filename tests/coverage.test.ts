@@ -16,6 +16,11 @@ describe("pokrycie wymagań testami", () => {
     const gaps = gapsIn("## Bez testu automatycznego\n\n- SET-02: powód\n");
     expect(areaTable("009", reqs, testsIn("a", 'test("SET-01", 1)'), gaps).problems).toEqual([]);
   });
+  it("planowane nie potrzebuje testu, a bez oznaczenia już tak", () => {
+    const planned = requirementsIn("- **SYNC-01** (planowane, etap 1) Kolejka\n");
+    expect(areaTable("010", planned, [], new Set())).toEqual({ lines: ["| Wymaganie | Testy |", "| --- | --- |", "| SYNC-01 | planowane |"], problems: [] });
+    expect(areaTable("010", requirementsIn("- **SYNC-01** Kolejka\n"), [], new Set()).problems).toHaveLength(1);
+  });
   it("test z ID wycofanym albo nieznanym to błąd", () => {
     expect(badIds(reqs, testsIn("a", 'test("SET-03: stare", 1); it("SET-09: nieznane", 1); test("SET-01: ok", 1)'))).toHaveLength(2);
   });

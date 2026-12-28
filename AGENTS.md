@@ -44,7 +44,8 @@ npm run verify                   # wszystko powyżej, e2e także w Safari
 - Każda zmiana zachowania ma test (Vitest lub e2e); przed wypchnięciem muszą przechodzić testy, svelte-check i e2e.
 - Zmiany trafiają bezpośrednio na `main` (CI: testy, iPhone Safari, GitHub Pages).
 - Nie zapisuj w repozytorium sekretów, danych prywatnych ani nazw aplikacji używanych jako wzorce. Wyjątek za zgodą właściciela: podpis autora w Ustawieniach (SET-07).
-- Teksty interfejsu i dokumentacja po polsku.
+- Teksty interfejsu i dokumentacja po polsku. Angielska wersja interfejsu i strony: SITE-08, SITE-09.
+- Wymagania z oznaczeniem „planowane, etap N” (`specs/README.md`) nie opisują dzisiejszej aplikacji; nie wdrażaj ich bez zadania w `tasks.md` obszaru.
 
 ## Definition of Done
 

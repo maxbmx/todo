@@ -40,7 +40,7 @@ Aplikacja do zadań zapisywanych w plikach Markdown (format Obsidian Tasks) w fo
 
 ## Założenia
 
-- Synchronizacja między urządzeniami należy do iCloud Drive / Obsidian Sync; aplikacja nie ma serwera ani dostępu do sieci.
+- Synchronizacja między urządzeniami należy do iCloud Drive / Obsidian Sync; aplikacja nie ma dziś serwera ani dostępu do sieci. Opcjonalne konto z serwerem jest zaplanowane w [010-sync](../010-sync/spec.md); tryb bez konta zostaje bez zmian.
 - iPhone: Safari nie daje stronom dostępu do folderów, więc na iPhonie (także z ekranu początkowego) działa dziś tylko tryb pokazowy, bez zapisu do plików (SET-01). Wymagania dla iPhone'a opisują interfejs, który obowiązuje już teraz; sposób dostępu do plików nie jest jeszcze wybrany.
 - Mac i Windows: przeglądarka z dostępem do folderów (Chrome, Edge) albo aplikacja; gotowe instalatory powstaną na końcu.
 

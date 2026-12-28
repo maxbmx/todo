@@ -1,6 +1,6 @@
 /** Czyste funkcje pokrycia wymagań testami (bez plików) – używa ich scripts/coverage.mjs i tests/coverage.test.ts. */
 
-const PREFIX = "GEN|TASK|LIST|SEC|DND|UNDO|SRCH|NOTE|SET";
+const PREFIX = "GEN|TASK|LIST|SEC|DND|UNDO|SRCH|NOTE|SET|SYNC|ACC|AGT|SITE|SAFE";
 const ID = new RegExp(`\\b(?:${PREFIX})-\\d{2}\\b`, "g");
 
 /**
@@ -18,12 +18,12 @@ export function testsIn(file, src) {
 }
 
 /**
- * Wymagania ze spec.md: `- **TASK-05** …`; wycofane: `- **NOTE-01** (wycofane 2026-12-25) …`.
+ * Wymagania ze spec.md: `- **TASK-05** …`; wycofane: `- **NOTE-01** (wycofane 2026-12-25) …`; planowane: `- **SYNC-01** (planowane, etap 1) …`.
  * @param {string} spec
- * @returns {{id: string, withdrawn: boolean}[]}
+ * @returns {{id: string, withdrawn: boolean, planned: boolean}[]}
  */
 export function requirementsIn(spec) {
-  return [...spec.matchAll(/^- \*\*([A-Z]+-\d{2})\*\* (.*)$/gm)].map((m) => ({ id: m[1], withdrawn: /^\(wycofane \d{4}-\d{2}-\d{2}\)/.test(m[2]) }));
+  return [...spec.matchAll(/^- \*\*([A-Z]+-\d{2})\*\* (.*)$/gm)].map((m) => ({ id: m[1], withdrawn: /^\(wycofane \d{4}-\d{2}-\d{2}\)/.test(m[2]), planned: /^\(planowane, etap \d\)/.test(m[2]) }));
 }
 
 /** ID z sekcji „Bez testu automatycznego”. @param {string} testsMd @returns {Set<string>} */
@@ -33,8 +33,8 @@ export function gapsIn(testsMd) {
 }
 
 /**
- * Tabela obszaru i braki: aktywne wymaganie potrzebuje testu albo wpisu o braku, wycofane – nie.
- * @param {string} area @param {{id: string, withdrawn: boolean}[]} reqs
+ * Tabela obszaru i braki: aktywne wymaganie potrzebuje testu albo wpisu o braku, wycofane i planowane – nie.
+ * @param {string} area @param {{id: string, withdrawn: boolean, planned: boolean}[]} reqs
  * @param {{file: string, title: string, ids: string[]}[]} tests @param {Set<string>} gaps
  * @returns {{lines: string[], problems: string[]}}
  */
@@ -47,6 +47,10 @@ export function areaTable(area, reqs, tests, gaps) {
       continue;
     }
     const hits = tests.filter((t) => t.ids.includes(r.id));
+    if (!hits.length && r.planned) {
+      lines.push(`| ${r.id} | planowane |`);
+      continue;
+    }
     if (!hits.length && !gaps.has(r.id)) problems.push(`${area}: ${r.id} nie ma testu ani wpisu w „Bez testu automatycznego”`);
     lines.push(`| ${r.id} | ${hits.length ? hits.map((t) => `\`${t.file}\`: ${t.title.replace(/\|/g, "\\|")}`).join("<br>") : "— (zob. niżej)"} |`);
   }
