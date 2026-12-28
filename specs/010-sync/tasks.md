@@ -15,13 +15,13 @@
 
 ## Etap 1a – czynności w rdzeniu
 
-- [ ] T010 Czynności i wykonywanie ich na plikach w `src/core/` (data-model.md)
-- [ ] T011 Nadawanie i odtwarzanie numerów zadań z treści pliku (SYNC-05, SYNC-31)
-- [ ] T012 Zamiana „przed akcją / po akcji” na czynności; sprawdzona na wszystkich akcjach z obecnych testów
-- [ ] T013 Tabela „Równoczesne zmiany” jako testy, każdy wiersz w obu kolejnościach (SYNC-06)
-- [ ] T014 Cofanie przez czynności odwrotne (SYNC-16)
-- [ ] T015 Test losowy: 3 urządzenia, zerwania, ponowienia, złe zegary, odtworzenie z kopii, 10 000 przebiegów (SYNC-04, SYNC-07, SYNC-08, SYNC-29, SYNC-30)
-- [ ] T016 Nazwy plików i odporność na złośliwe pliki (SYNC-32, SAFE-22)
+- [x] T010 Czynności i wykonywanie ich na plikach w `src/core/` (data-model.md)
+- [x] T011 Nadawanie i odtwarzanie numerów zadań z treści pliku (SYNC-05, SYNC-31)
+- [x] T012 Zamiana „przed akcją / po akcji” na czynności; sprawdzona na wszystkich akcjach z obecnych testów
+- [x] T013 Tabela „Równoczesne zmiany” jako testy, każdy wiersz w obu kolejnościach (SYNC-06)
+- [x] T014 Cofanie przez czynności odwrotne (SYNC-16)
+- [x] T015 Test losowy: 3 urządzenia, zerwania, ponowienia, złe zegary, odtworzenie z kopii, 10 000 przebiegów (SYNC-04, SYNC-07, SYNC-08, SYNC-29, SYNC-30)
+- [x] T016 Nazwy plików i odporność na złośliwe pliki (SYNC-32, SAFE-22)
 
 **Bramka 1a:** T015 przechodzi. Bez tego nie powstaje serwer.
 
@@ -29,8 +29,8 @@
 
 - [ ] T020 Szkielet `server/`: środowiska testowe i produkcyjne, testy w CI, przypięte wersje (SAFE-10)
 - [ ] T021 Baza konta: pliki, numery, wersje, zmiany, historia (SYNC-02, SYNC-07, SYNC-11)
-- [ ] T022 Protokół: kolejka, ponowienia, wersja protokołu, powiadomienia (SYNC-04, SYNC-08 do SYNC-10)
-- [ ] T023 Limity i ochrona przed nadużyciami (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
+- [ ] T022 Sprawdzanie kształtu czynności przed `accept` i protokół: kolejka, ponowienia, wersja protokołu, powiadomienia (SYNC-04, SYNC-08 do SYNC-10)
+- [ ] T023 Limity i ochrona przed nadużyciami, także liczby zadań w pliku i czynności w jednej zmianie: 5000 przestawionych zadań to ok. 0,13 s pracy serwera (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
 - [ ] T024 [P] Logowanie: kod e-mail, passkey, 2FA, kody i czas odzyskiwania, ponowne potwierdzenie, powiadomienia (ACC-01 do ACC-07, ACC-13, ACC-14, ACC-18, ACC-19, SAFE-06)
 - [ ] T025 [P] Sesja przypięta do urządzenia, lista urządzeń, wygasanie i wylogowanie (SAFE-05, ACC-08 do ACC-11, ACC-21)
 - [ ] T026 Izolacja kont, szyfrowanie treści, dane w UE, dziennik zdarzeń (SAFE-01, SAFE-02, SAFE-08, SAFE-17)

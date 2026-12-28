@@ -17,15 +17,15 @@ export interface TaskRef {
   notes: string;
 }
 
-const indentWidth = (line: string) => (/^\s*/.exec(line)?.[0].replace(/\t/g, "    ").length ?? 0);
+export const indentWidth = (line: string) => (/^\s*/.exec(line)?.[0].replace(/\t/g, "    ").length ?? 0);
 
-const FENCE = /^\s*(```|~~~)/;
+export const FENCE = /^\s*(```|~~~)/;
 
 /**
  * Koniec bloku zadania w wierszu `index`: wszystko głębiej wcięte do pustej linii. Pusta linia w zamkniętym bloku kodu
  * należy do zadania. `notes` = tylko opis, czyli do pierwszego podzadania albo nagłówka.
  */
-function blockEnd(lines: string[], index: number, notes = false): number {
+export function blockEnd(lines: string[], index: number, notes = false): number {
   const base = indentWidth(lines[index] ?? "");
   let end = index + 1;
   while (end < lines.length) {
@@ -195,7 +195,7 @@ export function updateTask(content: string, ref: TaskRef, task: Task, notes?: st
 const blockRange = (lines: string[], index: number): [number, number] => [index, blockEnd(lines, index)];
 
 /** Zdejmuje z linii wcięcie szerokości `width` (tabulator = 4), zachowując to, co głębsze (nadmiar tabulatora jako spacje). */
-function dedent(line: string, width: number): string {
+export function dedent(line: string, width: number): string {
   let i = 0;
   let w = 0;
   while (i < line.length && w < width && (line[i] === " " || line[i] === "\t")) w += line[i++] === "\t" ? 4 : 1;
