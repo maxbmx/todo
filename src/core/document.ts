@@ -43,6 +43,35 @@ export function blockEnd(lines: string[], index: number, notes = false): number 
   return end;
 }
 
+/**
+ * Które linie są w bloku kodu, więc nie są zadaniami ani sekcjami. Blok w opisie zadania musi się w nim zamknąć;
+ * niezamknięty to zwykły tekst i nie ukrywa zadań pod spodem. Blok poza zadaniem trwa do zamknięcia albo końca pliku.
+ */
+function codeLines(lines: string[]): boolean[] {
+  const code = lines.map(() => false);
+  let owners: number[] = []; // wcięcia zadań, w których bloku jesteśmy
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i] ?? "";
+    if (!l.trim()) {
+      owners = [];
+      continue;
+    }
+    const width = indentWidth(l);
+    owners = owners.filter((o) => o < width);
+    if (FENCE.test(l)) {
+      const mark = l.trim().slice(0, 3);
+      const owner = owners[owners.length - 1] ?? -1;
+      let end = i + 1;
+      while (end < lines.length && !lines[end]!.trim().startsWith(mark) && (!lines[end]!.trim() || indentWidth(lines[end]!) > owner)) end++;
+      const closed = end < lines.length && lines[end]!.trim().startsWith(mark) && indentWidth(lines[end]!) > owner;
+      if (!closed && owner >= 0) continue;
+      code.fill(true, i, end + 1);
+      i = end;
+    } else if (parseTask(l)) owners.push(width);
+  }
+  return code;
+}
+
 /** Linie opisu pod zadaniem w wierszu `index`. */
 const noteRange = (lines: string[], index: number): [number, number] => [index + 1, blockEnd(lines, index, true)];
 
@@ -114,10 +143,9 @@ export const sectionsOf = (content: string): Section[] => headingsIn(splitLines(
 /** Nagłówki sekcji; linie „## …” w blokach kodu to nie sekcje. */
 function headingsIn(lines: string[]): Section[] {
   const out: Section[] = [];
-  let inCode = false;
+  const code = codeLines(lines);
   lines.forEach((line, index) => {
-    if (FENCE.test(line)) inCode = !inCode;
-    const title = inCode ? null : sectionTitle(line);
+    const title = code[index] ? null : sectionTitle(line);
     if (title) out.push({ title, line: index });
   });
   return out;
@@ -126,11 +154,10 @@ function headingsIn(lines: string[]): Section[] {
 export function tasksIn(file: TodoFile): TaskRef[] {
   const refs: TaskRef[] = [];
   let section = "";
-  let inCode = false;
   const lines = splitLines(file.content);
+  const code = codeLines(lines);
   lines.forEach((raw, line) => {
-    if (FENCE.test(raw)) inCode = !inCode;
-    if (inCode) return; // linie w blokach kodu to nie zadania
+    if (code[line]) return; // linie w blokach kodu to nie zadania
     const title = sectionTitle(raw);
     if (title) return void (section = title);
     const task = parseTask(raw);

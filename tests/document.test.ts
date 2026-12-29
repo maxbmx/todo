@@ -159,3 +159,19 @@ describe("TASK-01 GEN-08 round-trip pól, których MVP nie pokazuje", () => {
     expect(out.match(/Podlać/g)?.length).toBe(1);
   });
 });
+
+describe("TASK-01 TASK-12 regresja: niezamknięty blok kodu w opisie nie ukrywa zadań pod spodem", () => {
+  const parts = (content: string) => [tasksIn({ path: "a.md", content }).map((r) => r.task.text), sectionsOf(content).map((s) => s.title)];
+
+  it("zadania, podzadania i sekcje pod niezamkniętym blokiem zostają", () => {
+    expect(parts("# D\n\n- [ ] A\n  ```\n  kod\n- [ ] B\n\n## S\n\n- [ ] C\n")).toEqual([["A", "B", "C"], ["S"]]);
+    expect(parts("- [ ] A\n    - [ ] A1\n      ~~~\n    - [ ] A2\n- [ ] B\n")).toEqual([["A", "A1", "A2", "B"], []]);
+    expect(parts("- [ ] A\n  ```\n- [ ] B\n  ```\n- [ ] C\n")).toEqual([["A", "B", "C"], []]);
+  });
+
+  it("zamknięty blok dalej jest kodem, także z pustą linią i innym znacznikiem w środku", () => {
+    expect(parts("- [ ] A\n  ```\n  - [ ] x\n\n  ~~~\n  ## y\n  ```\n- [ ] B\n")).toEqual([["A", "B"], []]);
+    expect(parts("```\n- [ ] x\n## y\n```\n- [ ] B\n")).toEqual([["B"], []]);
+    expect(parts("- [ ] A\n\n```\n- [ ] x\n")).toEqual([["A"], []]);
+  });
+});

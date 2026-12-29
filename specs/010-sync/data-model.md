@@ -45,7 +45,7 @@ Każde konto ma osobną bazę. Zmiany jednego konta są wykonywane po kolei.
 | `text` | linie, które nie są zadaniami ani sekcjami (odstępy, zwykły tekst): plik przed i po, z numerami przy zadaniach |
 
 - **Miejsce** to lista, sekcja, zadanie nadrzędne oraz numery sąsiednich zadań, a nie numer linii. Gdy sąsiadów już nie ma, zadanie trafia na koniec sekcji.
-- Tytuł to zawsze jedna linia. Konto usuwa z czynności końce linii, wcina opis i zamyka w nim otwarty blok kodu, więc czynność nie doda innych zadań, sekcji ani nagłówków (AGT-12).
+- Tytuł to zawsze jedna linia. Konto usuwa z czynności końce linii, i wcina opis, więc czynność nie doda innych zadań, sekcji ani nagłówków (AGT-12).
 - Podzadania mają jeden poziom: zadanie z podzadaniami przeniesione pod inne trafia tam razem z nimi, jedno pod drugim.
 - Czynność na zadaniu, które ktoś usunął na stałe, przywraca je, jeśli zmienia treść, status albo dodaje podzadanie. Inaczej jest pomijana.
 - Konto zna same nazwy plików, bez folderu. Folder dodaje aplikacja przy zapisie (SYNC-32).

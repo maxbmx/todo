@@ -577,9 +577,6 @@ function cleanBody(lines: string[]): string[] {
     if (!l.trim() && !(open && fences % 2 === 0)) continue;
     out.push(!l.trim() || /^\s/.test(l) ? l : `  ${l}`);
   }
-  // Niezamknięty blok kodu ukryłby wszystkie zadania pod spodem.
-  const last = lines.filter((l) => FENCE.test(l)).pop();
-  if (last && fences % 2) out.push((/^\s*/.exec(last)?.[0] || "  ") + last.trim().slice(0, 3));
   return out;
 }
 

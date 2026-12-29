@@ -433,3 +433,14 @@ test("TASK-05 iPhone: regresja: stuknięcie palcem w tytuł i notatki w trakcie 
     await expect(title).toHaveCount(0);
   }
 });
+
+test("TASK-01 TASK-12 regresja: niezamknięty blok kodu w opisie nie ukrywa zadań pod spodem", async ({ page }) => {
+  await start(page);
+  await external(page, "dom.md", "# Dom\n\n- [ ] Pierwsze\n  ```\n- [ ] Drugie\n\n## Ogród\n\n- [ ] Trzecie\n");
+  await openList(page, /^Dom/);
+  await expect(task(page, "Pierwsze")).toBeVisible();
+  await expect(task(page, "Drugie")).toBeVisible();
+  await expect(task(page, "Trzecie")).toBeVisible();
+  await task(page, "Drugie").locator(".check").click();
+  await expect.poll(() => file(page, "dom.md")).toMatch(/^# Dom\n\n- \[ \] Pierwsze\n  ```\n- \[x\] Drugie ✅ [\d-]+\n\n## Ogród\n\n- \[ \] Trzecie\n$/);
+});
