@@ -62,7 +62,7 @@
 | Wartość | Decyzja | Wymaganie |
 | --- | --- | --- |
 | Historia wersji | 90 dni | SYNC-11 |
-| Limity konta | 1 MB na plik, 1000 plików, 100 MB łącznie, bez historii | SYNC-12 |
+| Limity konta | 1 MB na plik, 1000 plików, 10 MB łącznie, bez historii | SYNC-12 |
 | Zaufane urządzenie bez używania | wylogowanie po 90 dniach | ACC-09 |
 | Cudze urządzenie | wylogowanie po 12 godzinach | ACC-10 |
 | Odzyskanie konta bez składników | po 72 godzinach | ACC-07 |
