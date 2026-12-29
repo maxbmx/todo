@@ -34,6 +34,25 @@ describe("SYNC-32 nazwy plików", () => {
   });
 });
 
+test("SYNC-02 plik z innymi albo mieszanymi końcami linii i znakiem BOM wraca co do bajtu, także po zmianie i cofnięciu", () => {
+  const contents = ["\ufeff# A\r\n\n- [ ] x\r\n- [ ] y\n", "# A\r\n- [ ] x\r\n", "# A\n- [ ] x\n", "- [ ] x\r- [ ] y\n", "", "\r\n", "\n\r\n\n"];
+  for (const from of contents) {
+    for (const to of contents.filter((c) => c !== from)) {
+      const s = setup({ "a.md": from });
+      const [a, b] = s.devices as [(typeof s.devices)[0], (typeof s.devices)[0]];
+      expect(b.contents).toEqual({ "a.md": from });
+      a.save({ "a.md": to }, s.now());
+      s.send(a);
+      s.pull();
+      expect(b.contents, JSON.stringify([from, to])).toEqual({ "a.md": to });
+      a.undo();
+      s.send(a);
+      s.pull();
+      expect(b.contents, JSON.stringify([to, from])).toEqual({ "a.md": from });
+    }
+  }
+});
+
 describe("SAFE-22 złośliwe dane", () => {
   const send = (ops: Op[]) => {
     const s = setup({ "dom.md": "# Dom\n\n- [ ] Pierwsze\n- [ ] Drugie\n\n## Sekcja\n\n- [ ] Trzecie\n" });

@@ -24,6 +24,8 @@ export interface ListFile {
   path: string;
   eol: string;
   parts: Part[];
+  /** Treść, której nie da się złożyć z linii i jednego końca linii (plik z mieszanymi). Pierwsza zmiana pliku ją ujednolica, tak jak w aplikacji. */
+  raw?: string;
 }
 /** Linia pliku z numerem zadania albo sekcji; "" = zwykła linia. */
 export interface Token {
@@ -55,7 +57,8 @@ export function parseFile(num: string, path: string, content: string, numAt: (li
     } else part.items.push(line);
     i++;
   }
-  return { num, path, eol: eolOf(content), parts };
+  const eol = eolOf(content);
+  return { num, path, eol, parts, ...(lines.join(eol) !== content && { raw: content }) };
 }
 
 export function tokensOf(file: ListFile): Token[] {
@@ -73,15 +76,18 @@ export function tokensOf(file: ListFile): Token[] {
   return out;
 }
 
-export const fileText = (file: ListFile): string => tokensOf(file).map((t) => t.line).join(file.eol);
+export const fileText = (file: ListFile): string => file.raw ?? tokensOf(file).map((t) => t.line).join(file.eol);
 
 /** Zadania pliku razem z podzadaniami, w kolejności z pliku. */
 export function nodesOf(file: ListFile): { node: TaskNode; part: Part; parent: TaskNode | null }[] {
   return file.parts.flatMap((part) => part.items.filter(isTask).flatMap((node) => [{ node, part, parent: null }, ...node.subs.map((s) => ({ node: s, part, parent: node }))]));
 }
 
+/** Kopia do zmiany. */
 export const cloneFile = (f: ListFile): ListFile => ({
-  ...f,
+  num: f.num,
+  path: f.path,
+  eol: f.raw === undefined ? f.eol : eolOf(f.raw),
   parts: f.parts.map((p) => ({ ...p, items: p.items.map((i) => (isTask(i) ? cloneTask(i) : i)) })),
 });
 export const cloneTask = (t: TaskNode): TaskNode => ({ ...t, body: [...t.body], subs: t.subs.map(cloneTask) });

@@ -6,7 +6,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | Wymaganie | Testy |
 | --- | --- |
 | SYNC-01 | planowane |
-| SYNC-02 | planowane |
+| SYNC-02 | `tests/filename.test.ts`: SYNC-02 plik z innymi albo mieszanymi końcami linii i znakiem BOM wraca co do bajtu, także po zmianie i cofnięciu |
 | SYNC-03 | planowane |
 | SYNC-04 | planowane |
 | SYNC-05 | `tests/actions.test.ts`: SYNC-05 SYNC-07 każda akcja aplikacji zamieniona na czynności daje te same pliki co do bajtu<br>`tests/actions.test.ts`: SYNC-05 akcja nie zmienia numerów zadań, których treść się nie zmieniła<br>`tests/concurrent.test.ts`: SYNC-05 spośród 50 zadań o tym samym tytule odhacza się dokładnie wskazane |

@@ -6,7 +6,7 @@
  */
 import { diff3Merge } from "node-diff3";
 import { fieldsOf, type Change, type Op, type Place } from "./change";
-import { FENCE, renameTitle, sectionTitle } from "./document";
+import { eolOf, FENCE, renameTitle, sectionTitle, splitLines } from "./document";
 import { freeName, isSafeName, nameKey } from "./filename";
 import { INDEX_NUM, type Files } from "./align";
 import { INDEX_FILE } from "./index-file";
@@ -190,7 +190,7 @@ class Run {
       case "task.edit": return this.taskEdit(o);
       case "task.notes": return this.taskNotes(o.num, o.from, o.to);
       case "task.purge": return this.taskPurge(o.num);
-      case "text": return this.text(o.list, o.from, o.to);
+      case "text": return this.text(o.list, o.from, o.to, o.raw);
     }
   }
 
@@ -320,7 +320,7 @@ class Run {
     const prev = s.file.parts[s.index - 1]!;
     const rest = s.part.items.filter((i) => !isTask(i) || !stay.has(i));
     while (prev.items.length && prev.items[prev.items.length - 1] === "" && rest[0] === "") rest.shift();
-    prev.items.push(...rest);
+    prev.items = prev.items.concat(rest);
     if (stay.size) {
       if (prev.items[prev.items.length - 1] !== "") prev.items.push("");
       s.part.items = ["", ...stay, ""];
@@ -366,7 +366,7 @@ class Run {
       const flat = [node, ...node.subs.splice(0)];
       const pad = padOf((row[at - 1] ?? row[at])?.line ?? "") || (/^\s+$/.test(place.pad) ? place.pad : "    ");
       flat.forEach((n) => repad(n, pad));
-      row.splice(at, 0, ...flat);
+      this.find(top.num)!.node.subs = [...row.slice(0, at), ...flat, ...row.slice(at)];
       const home = this.find(top.num)!;
       for (const n of flat) this.came(home.file, home.part, home.node, n);
       return;
@@ -496,7 +496,7 @@ class Run {
 
   // ——— zwykły tekst ———
   /** Puste linie i tekst między zadaniami: porównanie trzech wersji, w którym zadania rozpoznaje numer, a nie treść. */
-  private text(num: string, from: Token[], to: Token[]): void {
+  private text(num: string, from: Token[], to: Token[], raw?: string): void {
     const f = this.files.get(num);
     if (!f) return;
     const cur = tokensOf(f);
@@ -508,10 +508,10 @@ class Run {
     let out: Token[] = to;
     if (!equal) {
       if (this.change.undo) return;
-      const merged: string[] = [];
+      let merged: string[] = [];
       for (const r of diff3Merge(to.map(key), from.map(key), cur.map(key), { excludeFalseConflicts: true })) {
-        if (r.ok) merged.push(...r.ok);
-        else merged.push(...r.conflict.b, ...r.conflict.a.filter((k) => k.startsWith("=") && k.trim() !== "=" && !r.conflict.o.includes(k) && !r.conflict.b.includes(k)));
+        if (r.ok) merged = merged.concat(r.ok);
+        else merged = merged.concat(r.conflict.b, r.conflict.a.filter((k) => k.startsWith("=") && k.trim() !== "=" && !r.conflict.o.includes(k) && !r.conflict.b.includes(k)));
       }
       const once = new Set<string>();
       out = merged.flatMap((k) => {
@@ -525,6 +525,7 @@ class Run {
     const next = parseFile(f.num, f.path, out.map((t) => t.line).join(f.eol), (l) => out[l]?.num ?? "");
     const kept = tokensOf(next).filter((t) => t.num).length;
     if (kept !== have.size || !sameHomes(f, next)) return; // układ zadań ma pierwszeństwo przed odstępami
+    if (raw !== undefined && splitLines(raw).join(f.eol) === fileText(next)) Object.assign(next, { raw, eol: eolOf(raw) });
     this.files.set(num, next);
     this.homes.delete(num);
     this.fresh.add(num);
@@ -555,7 +556,7 @@ class Run {
 /** Żadna linia z czynności nie zawiera końca linii, więc tytuł nie doda zadania ani sekcji. */
 function oneLine(op: Op): Op {
   if (op.op === "list.order") return op;
-  return JSON.parse(JSON.stringify(op), (_, v: unknown) => (typeof v === "string" && v !== "\n" && v !== "\r\n" ? v.replace(/[\r\n]+$/, "").replace(/[\r\n]+/g, " ") : v)) as Op;
+  return JSON.parse(JSON.stringify(op), (k, v: unknown) => (typeof v === "string" && k !== "raw" && k !== "eol" ? v.replace(/\n/g, " ") : v)) as Op;
 }
 
 const sorted = (o: object) => Object.entries(o).filter(([, v]) => v !== undefined).sort(([a], [b]) => (a < b ? -1 : 1));

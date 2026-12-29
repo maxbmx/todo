@@ -76,8 +76,6 @@ export function align(before: Files, after: Record<string, string>, newNum: () =
   const byPath = new Map([...before.values()].map((f) => [f.path, f]));
   const moved = renamed(before, after);
   const out: Files = new Map();
-  const olds: Entity[] = [];
-  const news: Entity[] = [];
   const drafts: { num: string; path: string; content: string; nums: Map<number, string> }[] = [];
   const touched = new Set<string>();
 
@@ -93,8 +91,8 @@ export function align(before: Files, after: Record<string, string>, newNum: () =
     drafts.push({ num, path, content, nums });
     out.set(num, parseFile(num, path, content, (l) => String(l)));
   }
-  for (const f of before.values()) if (!touched.has(f.num)) olds.push(...entities(f));
-  for (const d of drafts) news.push(...entities(out.get(d.num)!));
+  const olds = [...before.values()].filter((f) => !touched.has(f.num)).flatMap(entities);
+  const news = drafts.flatMap((d) => entities(out.get(d.num)!));
 
   const free = new Set(olds);
   const open = new Set(news);

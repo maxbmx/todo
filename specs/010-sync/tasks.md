@@ -27,10 +27,10 @@
 
 ## Etap 1b – serwer i konto w przeglądarce
 
-- [ ] T020 Szkielet `server/`: środowiska testowe i produkcyjne, testy w CI, przypięte wersje (SAFE-10)
-- [ ] T021 Baza konta: pliki, numery, wersje, zmiany, historia (SYNC-02, SYNC-07, SYNC-11)
+- [ ] T020 (w toku) Szkielet `server/`: środowiska testowe i produkcyjne, testy w CI, przypięte wersje (SAFE-10)
+- [ ] T021 (w toku; zostaje przerzedzanie historii) Baza konta: pliki, numery, wersje, zmiany, historia (SYNC-02, SYNC-07, SYNC-11)
 - [ ] T022 Sprawdzanie kształtu czynności przed `accept` i protokół: kolejka, ponowienia, wersja protokołu, powiadomienia (SYNC-04, SYNC-08 do SYNC-10)
-- [ ] T023 Limity i ochrona przed nadużyciami, także liczby zadań w pliku i czynności w jednej zmianie: 5000 przestawionych zadań to ok. 0,13 s pracy serwera (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
+- [ ] T023 Limity i ochrona przed nadużyciami, także liczby zadań w pliku i czynności w jednej zmianie: w zmianie najwyżej 10 000 czynności, w żądaniu 50 zmian i 8 MB (zrobione); urządzenie samo zatrzymuje zmianę ponad limit (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
 - [ ] T024 [P] Logowanie: kod e-mail, passkey, 2FA, kody i czas odzyskiwania, ponowne potwierdzenie, powiadomienia (ACC-01 do ACC-07, ACC-13, ACC-14, ACC-18, ACC-19, SAFE-06)
 - [ ] T025 [P] Sesja przypięta do urządzenia, lista urządzeń, wygasanie i wylogowanie (SAFE-05, ACC-08 do ACC-11, ACC-21)
 - [ ] T026 Izolacja kont, szyfrowanie treści, dane w UE, dziennik zdarzeń (SAFE-01, SAFE-02, SAFE-08, SAFE-17)

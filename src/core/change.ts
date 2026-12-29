@@ -37,7 +37,7 @@ export type Op =
   | { op: "task.edit"; num: string; fields: EditField[]; from: string; line: string }
   | { op: "task.notes"; num: string; from: string[]; to: string[] }
   | { op: "task.purge"; num: string }
-  | { op: "text"; list: string; from: Token[]; to: Token[] };
+  | { op: "text"; list: string; from: Token[]; to: Token[]; raw?: string };
 
 export interface Change {
   protocol: number;
@@ -181,7 +181,7 @@ export function deriveOps(before: Files, after: Files): Op[] {
     if (!old.has(num)) ops.push({ op: "task.add", num, place: s.place, line: s.node.line.trimStart(), body: innerBody(s.node) });
     else if (taskMoved.has(num)) ops.push({ op: "task.move", num, place: s.place });
   }
-  ops.push(...edits);
+  for (const e of edits) ops.push(e);
 
   // Usunięcia: podzadania przed zadaniem, zadania przed sekcją, sekcje przed listą.
   for (const num of [...old.keys()].reverse()) if (!now.has(num)) ops.push({ op: "task.purge", num });
@@ -195,7 +195,9 @@ export function deriveOps(before: Files, after: Files): Op[] {
   for (const f of after.values()) {
     const got = mid.files.get(f.num);
     if (f.num === INDEX_NUM || !got || fileText(got) === fileText(f)) continue;
-    ops.push({ op: "text", list: f.num, from: tokensOf(got), to: tokensOf(f) });
+    const to = tokensOf(f);
+    const raw = to.map((t) => t.line).join(got.eol) === fileText(f) ? {} : { raw: fileText(f) }; // inne albo mieszane końce linii
+    ops.push({ op: "text", list: f.num, from: tokensOf(got), to, ...raw });
   }
   return ops;
 }
