@@ -93,6 +93,7 @@ node scripts/icons.mjs  # wszystkie ikony z app-icon.svg
 | `src/vault/` | dostęp do folderu: komputer, przeglądarka, tryb pokazowy |
 | `src/app/`, `src/ui/` | stan aplikacji i przeciąganie, komponenty i style |
 | `src/platform/`, `src-tauri/` | funkcje systemu, powłoka aplikacji na komputer |
+| `server/` | serwer konta z synchronizacją, w budowie, jeszcze nieużywany przez aplikację |
 | `tests/`, `e2e/`, `e2e-ios/` | testy: jednostkowe, w przeglądarkach, na symulatorze iPhone'a |
 | `specs/` | specyfikacja: każde wymaganie ma numer i test |
 
@@ -101,5 +102,9 @@ Każda zmiana zaczyna się od specyfikacji: zasady w [AGENTS.md](AGENTS.md), map
 ## Bezpieczeństwo
 
 Aplikacja nie łączy się z żadnym serwerem i ma dostęp tylko do wskazanego folderu. Szczegóły i zgłaszanie problemów: [SECURITY.md](SECURITY.md).
+
+## Licencja
+
+[FSL-1.1-MIT](LICENSE.md): kod można czytać, zmieniać i używać, także w firmie, ale nie w produkcie lub usłudze konkurującej z Todo. Każda wersja po 2 latach przechodzi na licencję MIT.
 
 Autor: Maksymilian Śleziak, Ageno

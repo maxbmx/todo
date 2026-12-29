@@ -2,6 +2,7 @@
   "name": "todo-server",
   "private": true,
   "version": "0.0.0",
+  "license": "FSL-1.1-MIT",
   "type": "module",
   "scripts": {
     "dev": "wrangler dev --local",
