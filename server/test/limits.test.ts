@@ -27,6 +27,7 @@ describe("SAFE-22 złośliwe pliki o największym rozmiarze", () => {
       const base = env.ACCOUNT.getByName(name);
       device.save({ "a.md": content }, Date.now());
       const body = JSON.stringify({ epoch: 0, v: 0, sentAt: Date.now(), changes: device.queue.map(({ dev: _, ...c }) => c) });
+      await base.sync("A", "{}"); // rozruch środowiska i nowego konta nie jest częścią żądania
       const start = Date.now();
       const r = (await base.sync("A", body)) as SyncAnswer;
       const ms = Date.now() - start;
