@@ -10,7 +10,7 @@
 - [x] T004 Właściciel zatwierdził specyfikacje i wartości (lista na końcu)
 - [ ] T005 [P] Próba A na Macu: próbna wersja, noc pracy, wynik w `specs/010-sync/research.md`
 - [ ] T006 [P] Próba B na Macu: niepobrany plik i kopia konfliktowa iCloud, wynik w `specs/010-sync/research.md`
-- [ ] T007 Domena (ostateczna, bo przypisują się do niej passkeye, ACC-19) i konto Cloudflare z 2FA na kluczu sprzętowym (właściciel, SAFE-18); adresy według SAFE-04
+- [x] T007 Domena `todo.sleziak.com` (ACC-19, adresy według SAFE-04) i konto Cloudflare z 2FA (właściciel, potwierdzone 2026-12-29). Klucz sprzętowy (SAFE-18) sprawdzamy przed pierwszym prawdziwym kontem
 - [ ] T008 Licencja repozytorium przed publikacją kodu serwera (właściciel)
 
 ## Etap 1a – czynności w rdzeniu

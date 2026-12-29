@@ -28,7 +28,7 @@
 - **ACC-16** (planowane, etap 4) Logowanie Google i Apple; drugi składnik jak w ACC-03. Konta łączą się po e-mailu dopiero po zalogowaniu dotychczasowym sposobem.
 - **ACC-17** (planowane, etap 4) Nietypowe logowanie (nowy kraj, nieznane urządzenie) wymaga ponownego potwierdzenia. Nie blokuje konta automatycznie.
 - **ACC-18** (planowane, etap 1) Utrata skrzynki e-mail: zalogowany passkeyem użytkownik zmienia adres w Ustawieniach; stary adres dostaje powiadomienie i przez 7 dni może zmianę cofnąć. Bez e-maila, passkeya, kodu odzyskiwania i zalogowanego urządzenia konta nie da się odzyskać; aplikacja mówi o tym przy zakładaniu konta. Pomoc techniczna nie odzyskuje kont ręcznie.
-- **ACC-19** (planowane, etap 1) Passkeye są przypisane do domeny głównej produktu, wspólnej dla logowania i aplikacji. Domenę wybiera się przed pierwszym prawdziwym kontem, bo jej zmiana unieważnia passkeye.
+- **ACC-19** (planowane, etap 1) Passkeye są przypisane do domeny głównej produktu, wspólnej dla logowania i aplikacji: `todo.sleziak.com`, nie całej `sleziak.com`. Domenę wybiera się przed pierwszym prawdziwym kontem, bo jej zmiana unieważnia passkeye.
 - **ACC-20** (planowane, etap 1) Cudze nieudane próby nie odcinają właściciela: limit kodów e-mail nie blokuje passkeya ani zalogowanych urządzeń.
 - **ACC-21** (planowane, etap 1) Logowanie przekazuje sesję aplikacji jednorazowym kodem ważnym 60 s i związanym z kluczem urządzenia. Przechwycony adres powrotu nie wystarcza do zalogowania.
 
