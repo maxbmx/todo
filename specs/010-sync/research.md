@@ -7,7 +7,7 @@
 | Co wysyła aplikacja | Czynności na numerach zadań | Łączenie po treści (`src/core/merge.ts`) robi duplikaty; zob. niżej | Całe pliki; CRDT, bo plik zmieniony w Obsidianie i tak trzeba porównywać |
 | Gdzie są numery | Tylko na serwerze i w pamięci urządzeń | Pliki zostają czyste | Znacznik `^id` przy każdym zadaniu: widoczny w edytorach |
 | Hosting | Cloudflare: Workers, Durable Objects z SQLite, D1 | Brak serwera do utrzymania, osobna baza na konto, zmiany konta po kolei | Kontener na VPS: aktualizacje i kopie po naszej stronie |
-| Logowanie | Własne, na bibliotece Better Auth | Decyzja właściciela produktu | Zewnętrzna usługa logowania |
+| Logowanie | Własne; SimpleWebAuthn i otpauth, reszta w `server/src/auth.ts` | Decyzja właściciela produktu | Zewnętrzna usługa logowania; Better Auth (drugi składnik wymusza tylko po haśle, a haseł nie ma, sprawdzone 2026-12-29) |
 | iPhone | Najpierw strona na ekranie początkowym, aplikacja w Tauri przed betą | Ten sam kod, szybki start | Tylko strona: Safari nie gwarantuje trwałości danych |
 
 ### Próba łączenia po treści (2026-12-28)

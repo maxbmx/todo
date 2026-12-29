@@ -130,6 +130,10 @@ export class AccountBase extends DurableObject<Env> {
     const { dev } = ws.deserializeAttachment() as { dev: string };
     ws.send(JSON.stringify(typeof message === "string" ? this.sync(dev, message) : { ok: false, reason: "request" }));
   }
+  /** Wylogowane urządzenie traci połączenie od razu (ACC-08). */
+  kick(dev: string): void {
+    for (const ws of this.ctx.getWebSockets(dev)) ws.close(4001, "session");
+  }
   /** Pozostałe urządzenia dostają samą nową wersję i pobierają zmiany (SYNC-09). */
   private tell(from: string): void {
     for (const ws of this.ctx.getWebSockets()) {

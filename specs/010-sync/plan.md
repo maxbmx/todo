@@ -11,7 +11,7 @@ Nowy tryb obok „komputer”, „przeglądarka” i „demo”: konto. Aplikacj
 | Część | Wybór |
 | --- | --- |
 | Serwer | TypeScript, Cloudflare Workers; jeden Durable Object z SQLite na konto; WebSocket z hibernacją |
-| Konta i sesje | D1, Better Auth |
+| Konta i sesje | D1; SimpleWebAuthn (klucze dostępu) i otpauth (kody z aplikacji) |
 | Kopie zapasowe | R2, zaszyfrowane |
 | Wspólny kod | `src/core/` używany przez aplikację i serwer, bez zależności od interfejsu |
 | Pamięć urządzenia | IndexedDB; na Macu dane aplikacji Tauri |

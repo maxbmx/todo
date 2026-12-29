@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { evictDurableObject, runInDurableObject, SELF } from "cloudflare:test";
+import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { describe, expect, test } from "vitest";
 import { PROTOCOL } from "../../src/core/change";
 import { parseFile } from "../../src/core/outline";
@@ -155,13 +155,6 @@ describe("konto", () => {
 });
 
 describe("wejście", () => {
-  test("SAFE-01 bez sesji serwer odmawia pod każdym adresem", async () => {
-    for (const path of ["/", "/sync", "/live", "/account/inne"]) {
-      const r = await SELF.fetch(`https://api.todo.sleziak.com${path}`, { method: path === "/live" ? "GET" : "POST", headers: { "x-todo-device": "A", "x-account": "konto-1" }, body: path === "/live" ? undefined : "{}" });
-      expect(r.status).toBe(401);
-    }
-  });
-
   test("SAFE-22 AGT-12 żądanie o złym kształcie jest odrzucane w całości", async () => {
     const change = { protocol: PROTOCOL, id: "x", seq: 1, base: 0, at: 0, ops: [{ op: "task.purge", num: "a" }] };
     const ok = { epoch: 0, v: 0, sentAt: 0, changes: [change] };

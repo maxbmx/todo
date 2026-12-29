@@ -10,7 +10,7 @@
 
 ## Wymagania
 
-- **ACC-01** (planowane, etap 1) Logowanie kodem e-mail: 6 cyfr, ważny 10 minut, jednorazowy, najwyżej 5 prób. Nowy kod unieważnia poprzedni.
+- **ACC-01** (planowane, etap 1) Logowanie kodem e-mail: 6 cyfr, ważny 10 minut, jednorazowy, najwyżej 5 prób. Nowy kod unieważnia poprzedni w tym samym logowaniu; kod działa tylko tam, gdzie o niego poproszono, więc cudze prośby nie psują mojego (ACC-20).
 - **ACC-02** (planowane, etap 1) Logowanie passkeyem z potwierdzeniem użytkownika (Face ID, Touch ID, PIN) spełnia oba składniki.
 - **ACC-03** (planowane, etap 1) Po kodzie e-mail na nowym urządzeniu wymagany jest drugi składnik: passkey, kod z aplikacji uwierzytelniającej albo jednorazowy kod odzyskiwania (ACC-06). Konto bez drugiego składnika nie ma dostępu do zadań, dopóki go nie doda.
 - **ACC-04** (planowane, etap 1) Nie ma haseł ani kodów SMS.
