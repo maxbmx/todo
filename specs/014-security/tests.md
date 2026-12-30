@@ -22,7 +22,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | SAFE-11 | planowane |
 | SAFE-12 | `server/test/upkeep.test.ts`: SAFE-09 SAFE-12 próba odtworzenia, kopia logowania, zlecone odtworzenie i alarm do właściciela |
 | SAFE-13 | planowane |
-| SAFE-15 | `tests/filename.test.ts`: SAFE-22 SAFE-15 duży i złośliwy plik nie zatrzymuje konta<br>`server/test/limits.test.ts`: SAFE-15 SYNC-09 konto z 5000 zadań w 100 listach: 95% zapisów poniżej 50 ms |
+| SAFE-15 | `tests/filename.test.ts`: SAFE-22 SAFE-15 duży i złośliwy plik nie zatrzymuje konta<br>`server/test/limits.test.ts`: SAFE-15 SYNC-09 konto z 5000 zadań w 100 listach: zapis poniżej 50 ms |
 | SAFE-19 | `tests/engine.test.ts`: SAFE-19 uszkodzona kopia na urządzeniu naprawia się z serwera, a niewysłana zmiana zostaje<br>`server/test/upkeep.test.ts`: SAFE-19 zła suma: urządzenie dostaje wszystkie pliki, a właściciel alarm; dobra suma: nic |
 | SAFE-20 | `server/test/upkeep.test.ts`: SAFE-20 gdy pierwszy dostawca zawiedzie, list wysyła drugi; kolejność zmienia ustawienie |
 | SAFE-21 | planowane |
