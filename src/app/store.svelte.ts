@@ -203,7 +203,7 @@ class Store {
       this.welcomeDone = true;
     } else {
       const saved = await kv.get<SavedVault>(KEY_VAULT);
-      account.gone = () => void this.closeAccount();
+      account.gone = () => void this.opening.then(() => this.closeAccount());
       const vault = account.enabled ? ((await account.fromLogin()) ?? (saved?.kind === "account" ? await account.restore(saved) : null)) : null;
       if (vault) await this.openAccount(vault);
       else {
@@ -242,8 +242,11 @@ class Store {
     return true;
   }
 
+  /** Trwające otwieranie konta: wylogowanie, które przyjdzie w trakcie, musi na nie poczekać. */
+  private opening: Promise<void> = Promise.resolve();
   private async openAccount(vault: Vault): Promise<void> {
-    await this.open(vault, !account.shared); // z cudzego urządzenia nic nie zapamiętujemy (SYNC-15)
+    this.opening = this.open(vault, !account.shared); // z cudzego urządzenia nic nie zapamiętujemy (SYNC-15)
+    await this.opening;
     this.welcomeDone = true;
   }
 

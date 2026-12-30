@@ -35,6 +35,7 @@ Zasada nadrzędna: gdy wynik jest niepewny, zadanie zostaje i jest komunikat. Le
 | Tryb prywatny | Działa jak cudze urządzenie albo mówi, że nie może zapisać | SYNC-33, SYNC-15 |
 | iPhone: praca w karcie Safari, potem dodanie do ekranu początkowego | Nowe logowanie; karta mówi o niewysłanych zmianach | SYNC-14 |
 | Safari skasowało dane (**ręcznie**) | Ponowne logowanie, dane z serwera, brak uszkodzonego stanu | SYNC-14 |
+| Skradziony laptop z niewysłanymi zmianami, zdalne wylogowanie, laptop łączy się po miesiącach | Zadania i kolejka znikają z dysku, także z drugiej karty | ACC-08 |
 | Nowa wersja aplikacji, a potem jej wycofanie | Kopia i kolejka działają w obu | SYNC-10, SAFE-11 |
 | Dwa konta na zmianę na jednym komputerze | Zadania i kolejki się nie mieszają | SYNC-27 |
 | Cudzy komputer: zamknięcie karty, „Wstecz”, przywrócenie sesji przeglądarki | Żadnych zadań na ekranie ani w pamięci | SYNC-15, ACC-10 |

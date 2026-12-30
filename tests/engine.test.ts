@@ -188,11 +188,11 @@ describe("silnik synchronizacji", () => {
 
   test("SYNC-28 dwie karty mają wspólną kolejkę: zmiana z jednej jest od razu w drugiej, nic się nie gubi ani nie podwaja", async () => {
     const { server, make } = await start();
-    const listeners: ((w: "lists" | "files") => void)[] = [];
+    const listeners: ((w: "lists" | "files" | "gone") => void)[] = [];
     let lock: Promise<void> = Promise.resolve();
     let busy = 0;
     const tab = (): Tabs => {
-      let mine: (w: "lists" | "files") => void = () => undefined;
+      let mine: (w: "lists" | "files" | "gone") => void = () => undefined;
       return {
         post: (w) => listeners.filter((l) => l !== mine).forEach((l) => l(w)), on: (fn) => { listeners.push((mine = fn)); }, close: () => undefined,
         alone: (run) => (lock = lock.catch(() => undefined).then(async () => { expect(++busy).toBe(1); try { await run(); } finally { busy--; } })),

@@ -2,9 +2,9 @@
 import type { Change } from "../core/change";
 import type { SyncAnswer } from "./wire";
 
-/** Rozmowa się nie udała: brak sieci albo odpowiedź nie od Todo (SYNC-34), koniec sesji, za stara aplikacja. */
+/** Rozmowa się nie udała: brak sieci albo odpowiedź nie od Todo (SYNC-34), koniec sesji, zdalne wylogowanie, za stara aplikacja. */
 export class Ended extends Error {
-  constructor(readonly reason: "offline" | "session" | "update") {
+  constructor(readonly reason: "offline" | "session" | "wiped" | "update") {
     super(reason);
   }
 }
@@ -54,6 +54,7 @@ export class Api implements Link {
       const r = await this.send("POST", path, body, { "content-type": "application/json", "x-todo-proof": await this.proof("POST", path, body) });
       if (r.status >= 500) throw new Ended("offline");
       if (r.status !== 401) return r.data;
+      if (r.data.reason === "wiped") throw new Ended("wiped"); // mówi to tylko serwer i tylko o tej jednej sesji
       // Znacznik czasu wygasa po 5 minutach: druga próba z nowym rozstrzyga, czy to naprawdę koniec sesji.
       if (!first || used === this.nonce) throw new Ended("session");
     }

@@ -30,7 +30,7 @@ export function browserTabs(name: string): Tabs {
   const channel = "BroadcastChannel" in window ? new BroadcastChannel(name) : null;
   return {
     post: (what) => channel?.postMessage(what),
-    on: (fn) => { if (channel) channel.onmessage = (e: MessageEvent<"lists" | "files">) => fn(e.data); },
+    on: (fn) => { if (channel) channel.onmessage = (e: MessageEvent<"lists" | "files" | "gone">) => fn(e.data); },
     // Bez blokad (stare przeglądarki) dwie karty mogą wysłać to samo: serwer i tak wykona to raz (SYNC-04).
     alone: (run) => (navigator.locks ? navigator.locks.request(name, run) as Promise<void> : run()),
     close: () => channel?.close(),

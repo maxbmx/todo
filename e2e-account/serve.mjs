@@ -1,7 +1,7 @@
 // Trzy adresy (aplikacja, logowanie, API) jak na produkcji, na jednym komputerze. Wszystkie trafiają do jednego serwera,
 // a on rozpoznaje je po nagłówku Host, tak samo jak w Cloudflare.
 import { spawn } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -13,7 +13,7 @@ const child = spawn(join(root, "server/node_modules/.bin/wrangler"), ["dev", "--
 child.on("exit", (code) => process.exit(code ?? 1));
 for (const s of ["SIGINT", "SIGTERM", "exit"]) process.on(s, () => { child.kill(); if (s !== "exit") process.exit(0); });
 
-const init = { method: "POST", body: JSON.stringify({ sql: readFileSync(join(root, "server/migrations/0001_auth.sql"), "utf8") }) };
+const init = { method: "POST", body: JSON.stringify({ sql: readdirSync(join(root, "server/migrations")).sort().map((f) => readFileSync(join(root, "server/migrations", f), "utf8")).join("\n") }) };
 for (let i = 0; ; i++) {
   const ok = await fetch(`http://127.0.0.1:${INNER}/__test/init`, init).then((r) => r.ok, () => false);
   if (ok) break;

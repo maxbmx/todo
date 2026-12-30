@@ -135,8 +135,7 @@ test("ACC-08 ACC-13: ustawienia pokazują urządzenia, a ważna zmiana prosi o k
   await dialog.getByRole("button", { name: /Urządzenia/ }).click();
   await dialog.getByRole("button", { name: /^Wyloguj [^w]/ }).click();
   await expect(dialog.getByText("Pozostałe")).toHaveCount(0);
-  await b.page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect(b.page.locator(".sync")).toHaveText(/Sesja wygasła/, { timeout: 10_000 });
+  await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible({ timeout: 10_000 });
 });
 
 test("ACC-11 SYNC-27: wylogowanie ostrzega o niewysłanych zmianach i niczego nie zostawia na urządzeniu", async ({ browser, contextOptions }) => {
@@ -173,6 +172,51 @@ test("ACC-10 SYNC-15: „To nie moje urządzenie” nie zapisuje zadań na dysku
   expect((await leftovers(b.page)).join()).not.toMatch(/Prywatne|Z cudzego|example\.com/);
   await b.page.reload();
   await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible();
+});
+
+test("ACC-08 zdalne wylogowanie usuwa zadania z ekranu i z dysku, w każdej karcie, a na koncie zostają", async ({ browser, contextOptions }) => {
+  const { a, b } = await two(browser, contextOptions);
+  await inbox(a.page);
+  await add(a.page, "Tajne z laptopa");
+  await inbox(b.page);
+  await expect(task(b.page, "Tajne z laptopa")).toBeVisible();
+  const second = await b.context.newPage();
+  await second.goto(b.page.url());
+  await ready(second);
+  await inbox(second);
+  await expect(task(second, "Tajne z laptopa")).toBeVisible();
+  await settings(a.page);
+  const dialog = a.page.getByRole("dialog", { name: "Ustawienia" });
+  await dialog.getByRole("button", { name: /Urządzenia/ }).click();
+  await dialog.getByRole("button", { name: /^Wyloguj [^w]/ }).click();
+  for (const p of [b.page, second]) {
+    await expect(p.getByRole("button", { name: "Zaloguj się" })).toBeVisible();
+    await expect(p.getByText("To urządzenie zostało wylogowane")).toBeVisible();
+    await expect(p.getByText("Tajne z laptopa")).toHaveCount(0);
+  }
+  expect((await leftovers(b.page)).join()).not.toMatch(/Tajne|example\.com/);
+  await b.page.reload();
+  await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible();
+  await a.page.reload();
+  await ready(a.page);
+  await inbox(a.page);
+  await expect(task(a.page, "Tajne z laptopa")).toBeVisible();
+});
+
+test("ACC-08 ACC-11 laptop bez sieci czyści się po połączeniu, razem z niewysłanymi zmianami", async ({ browser, contextOptions }) => {
+  const { a, b } = await two(browser, contextOptions);
+  await inbox(b.page);
+  await b.context.setOffline(true);
+  await add(b.page, "Niewysłane");
+  await settings(a.page);
+  const dialog = a.page.getByRole("dialog", { name: "Ustawienia" });
+  await dialog.getByRole("button", { name: /Urządzenia/ }).click();
+  await dialog.getByRole("button", { name: /^Wyloguj [^w]/ }).click();
+  await expect(dialog.getByRole("button", { name: /^Wyloguj [^w]/ })).toHaveCount(0);
+  await expect(task(b.page, "Niewysłane")).toBeVisible();
+  await b.context.setOffline(false);
+  await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible({ timeout: 40_000 });
+  expect((await leftovers(b.page)).join()).not.toMatch(/Niewysłane|example\.com/);
 });
 
 test("ACC-10 regresja: koniec sesji na cudzym urządzeniu zabiera zadania z ekranu", async ({ browser, contextOptions }) => {

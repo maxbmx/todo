@@ -191,7 +191,7 @@ describe("odzyskiwanie", () => {
     const a = new Authenticator();
     expect((await b.page("/setup/passkey", { passkey: await a.create((await b.page("/setup/passkey/options")).data, LOGIN) })).ok).toBe(true);
     await b.enter(await b.page("/setup/saved"));
-    expect((await old.api("/me")).reason).toBe("session");
+    expect((await old.api("/me")).reason).toBe("wiped");
     expect(w.kicked).toHaveLength(1);
     const c = await browser();
     await c.begin();
@@ -303,8 +303,23 @@ describe("sesja", () => {
     expect((await c.api("/me")).ok).toBe(true);
     await b.api("/logout", { dev });
     expect(await closed).toBe(4001);
-    expect((await c.api("/me")).reason).toBe("session");
+    expect((await c.api("/me")).reason).toBe("wiped");
     expect((await b.api("/me")).ok).toBe(true);
+  });
+});
+
+describe("zdalne wylogowanie", () => {
+  test("ACC-08 ACC-11 urządzenie ma się wyczyścić tylko po zdalnym wylogowaniu, nie po wygaśnięciu", async () => {
+    const [b, c, email] = [await browser(), await browser(), mailbox()];
+    const { auth } = await b.signUp(email);
+    await c.begin();
+    await c.enter(await c.page("/passkey", { passkey: await auth.get((await c.page("/passkey/options")).data, LOGIN) }));
+    await b.api("/logout", { dev: "others" });
+    expect((await c.api("/sync", { epoch: 0, v: 0, sentAt: 0, changes: [] })).reason).toBe("wiped");
+    w.now += IDLE_MS + 1;
+    await new Auth(w.config).clean();
+    expect((await b.api("/me")).reason).toBe("session"); // wygasła sama: zadania i kolejka zostają
+    expect((await c.api("/me")).reason).toBe("wiped"); // laptop włączony po miesiącach nadal się wyczyści
   });
 });
 
@@ -356,7 +371,7 @@ describe("zmiany zabezpieczeń", () => {
     expect((await b.api("/me")).data.email).toBe(next);
     expect((await b.page("/email/undo", { token })).ok).toBe(true);
     expect((await b.page("/email/undo", { token })).ok).toBe(false);
-    expect((await b.api("/me")).reason).toBe("session");
+    expect((await b.api("/me")).reason).toBe("wiped");
     await b.begin();
     expect((await b.mailCode(email)).data.next).toBe("second");
   });

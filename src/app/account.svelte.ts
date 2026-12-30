@@ -38,7 +38,8 @@ class AccountState {
   private local: Local | null = null;
   private watchers = new Set<() => void>();
   private stop: (() => void) | null = null;
-  /** Koniec sesji na cudzym urządzeniu: aplikacja ma wrócić do ekranu startowego. */
+  private leaving = false;
+  /** Zdalne wylogowanie albo koniec sesji na cudzym urządzeniu: aplikacja ma wrócić do ekranu startowego. */
   gone: () => void = () => undefined;
 
   // ——— logowanie ———
@@ -83,7 +84,8 @@ class AccountState {
     const local = shared ? new MemoryLocal() : new IdbLocal(name);
     const engine = new Engine(local, api, shared ? undefined : browserTabs(name), (files) => {
       this.info = engine.info;
-      if (shared && engine.info.state === "session") return void this.leave().then(this.gone);
+      const wiped = engine.info.state === "wiped";
+      if (wiped || (shared && engine.info.state === "session")) return void this.away(wiped ? "To urządzenie zostało wylogowane, a zadania z niego usunięte. Są nadal na koncie." : "Sesja wygasła. Zaloguj się ponownie.");
       if (files) for (const w of this.watchers) w();
     });
     await engine.open().catch((e: unknown) => { engine.close(); throw e; });
@@ -119,7 +121,7 @@ class AccountState {
       if (ended || calling || hangUp || !visible() || engine.info.state === "session") return;
       calling = true;
       try {
-        const stop = await api.live(() => { delay = 1000; void engine.sync(); }, () => { hangUp = null; again(); });
+        const stop = await api.live(() => { delay = 1000; void engine.sync(); }, () => { hangUp = null; again(); void engine.sync(); });
         if (ended) stop(); else hangUp = stop;
       } catch {
         again();
@@ -136,7 +138,7 @@ class AccountState {
     window.addEventListener("online", wake);
     document.addEventListener("visibilitychange", wake);
     void engine.sync().then(call);
-    const end = this.shared ? setTimeout(() => void this.leave().then(this.gone), SHARED_MS) : undefined;
+    const end = this.shared ? setTimeout(() => void this.away("Sesja wygasła. Zaloguj się ponownie."), SHARED_MS) : undefined;
     this.stop = () => {
       ended = true;
       clearInterval(poll);
@@ -169,8 +171,18 @@ class AccountState {
     await this.leave();
     return true;
   }
+  /** Koniec z zewnątrz: najpierw znika kopia z dysku, potem ekran. */
+  private async away(why: string): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    await this.leave().catch(() => undefined);
+    this.leaving = false;
+    this.problem = why;
+    this.gone();
+  }
   private async leave(): Promise<void> {
-    const { local } = this;
+    const { local, engine } = this;
+    engine?.farewell();
     this.close();
     await local?.clear();
     await forgetDeviceKey();

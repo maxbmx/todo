@@ -10,7 +10,7 @@ import { Ended, type Link } from "./link";
 import type { Local } from "./local";
 import { randomNum, sumOf, unpack, type SyncReply, type WireFile } from "./wire";
 
-export type SyncState = "ok" | "waiting" | "offline" | "error" | "session" | "update";
+export type SyncState = "ok" | "waiting" | "offline" | "error" | "session" | "wiped" | "update";
 export interface SyncInfo {
   state: SyncState;
   /** Ile zmian czeka na wysłanie i ilu serwer nie przyjął. */
@@ -31,8 +31,8 @@ const MAX_BYTES = 7_000_000;
 
 /** Kanał między kartami tej samej przeglądarki. */
 export interface Tabs {
-  post(what: "lists" | "files"): void;
-  on(fn: (what: "lists" | "files") => void): void;
+  post(what: "lists" | "files" | "gone"): void;
+  on(fn: (what: "lists" | "files" | "gone") => void): void;
   /** Jedna karta naraz. */
   alone(run: () => Promise<void>): Promise<void>;
   close(): void;
@@ -46,7 +46,7 @@ export class Engine {
   private tail: Promise<unknown> = Promise.resolve();
   private wire = new Map<string, WireFile>();
   private parsed: Files = new Map();
-  private trouble: "" | "offline" | "session" | "update" = "";
+  private trouble: "" | "offline" | "session" | "wiped" | "update" = "";
   private running: Promise<void> | null = null;
   private again = false;
   private closed = false;
@@ -54,7 +54,11 @@ export class Engine {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private local: Local, private link: Link, private tabs: Tabs = oneTab(), private onChange: (files: boolean) => void = () => undefined, private now = () => Date.now()) {
-    tabs.on((what) => void this.queueUp(() => this.reload(what === "files")));
+    tabs.on((what) => {
+      if (what !== "gone") return void this.queueUp(() => this.reload(what === "files"));
+      this.trouble = "wiped"; // inna karta wylogowała to urządzenie
+      this.report();
+    });
   }
 
   /** Wczytuje kopię z urządzenia; nowe urządzenie czeka na pierwszą odpowiedź serwera. */
@@ -67,6 +71,11 @@ export class Engine {
   }
   get contents(): Record<string, string> {
     return this.device.contents;
+  }
+
+  /** Mówi pozostałym kartom, że konta na tym urządzeniu już nie ma. */
+  farewell(): void {
+    this.tabs.post("gone");
   }
 
   file(path: string): ListFile | undefined {
@@ -148,7 +157,7 @@ export class Engine {
     const l = this.device.lists;
     const oldest = l.queue[0]?.at ?? 0;
     const late = l.queue.length > 0 && this.now() - oldest >= SHOW_WAITING_MS;
-    const state: SyncState = this.trouble === "session" || this.trouble === "update" ? this.trouble : l.refused.length ? "error" : this.trouble ? "offline" : late ? "waiting" : "ok";
+    const state: SyncState = this.trouble === "session" || this.trouble === "wiped" || this.trouble === "update" ? this.trouble : l.refused.length ? "error" : this.trouble ? "offline" : late ? "waiting" : "ok";
     this.info = { state, pending: l.queue.length, refused: l.refused.length, reason: l.refused[0]?.reason ?? "", synced: this.info.synced };
     clearTimeout(this.timer);
     if (l.queue.length && !late && !this.closed) this.timer = setTimeout(() => this.report(), SHOW_WAITING_MS - (this.now() - oldest) + 10);

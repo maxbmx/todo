@@ -34,6 +34,7 @@ Zalogowanie bez hasła, zabezpieczenie konta i widoczny stan synchronizacji.
 - **Brak sieci**: „Brak sieci. 1 zmiana na tym urządzeniu”.
 - **Błąd**: „Nie wysłano: 1 zmiana”, „Pokaż”; w Ustawieniach powód, „Spróbuj ponownie” i „Odrzuć i przywróć wersję z konta”.
 - **Koniec sesji**: „Sesja wygasła”, „Zaloguj się”; zadania zostają na urządzeniu.
+- **Wylogowano zdalnie**: ekran startowy z „To urządzenie zostało wylogowane, a zadania z niego usunięte. Są nadal na koncie.”
 
 ## 7. Animacje
 - Brak.

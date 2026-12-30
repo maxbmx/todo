@@ -7,7 +7,7 @@ export const pack = async (dump: string): Promise<ArrayBuffer> => (await stream(
 export const unpack = async (data: ArrayBuffer): Promise<string> => (await stream(data, new DecompressionStream("gzip"))).text();
 
 /** Tabele logowania: szyfrowane kluczem głównym, bo są wspólne dla wszystkich. */
-const AUTH = ["users", "allowed", "passkeys", "totp", "recovery", "sessions", "resets", "undo_email"];
+const AUTH = ["users", "allowed", "passkeys", "totp", "recovery", "sessions", "resets", "undo_email", "wiped"];
 export async function backupAuth(env: Env, now: number, seal: (s: string) => Promise<string>): Promise<void> {
   const out: Record<string, unknown[]> = {};
   for (const t of AUTH) out[t] = (await env.DB.prepare(`SELECT * FROM ${t}`).all()).results;

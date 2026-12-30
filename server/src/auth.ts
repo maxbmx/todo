@@ -21,6 +21,8 @@ export const FLOW_MS = 30 * MIN;
 export const HANDOFF_MS = MIN;
 export const IDLE_MS = 90 * DAY;
 export const SHARED_MS = DAY / 2;
+/** Tak długo żyje ciasteczko, więc tak długo pamiętamy, że urządzenie ma się wyczyścić. */
+const WIPED_MS = 400 * DAY;
 export const FRESH_MS = 5 * MIN;
 export const RESET_MS = 3 * DAY;
 export const UNDO_MS = 7 * DAY;
@@ -44,7 +46,7 @@ export interface Config {
   now: () => number;
 }
 export interface Visitor { ip: string; country: string; name: string }
-export type Reason = "flow" | "human" | "code" | "tries" | "wait" | "factor" | "key" | "session" | "confirm" | "last-factor" | "email" | "request";
+export type Reason = "flow" | "human" | "code" | "tries" | "wait" | "factor" | "key" | "session" | "wiped" | "confirm" | "last-factor" | "email" | "request";
 export class Refused extends Error {
   constructor(readonly reason: Reason, readonly left?: number) {
     super(reason);
@@ -253,6 +255,7 @@ export class Auth {
       this.q("DELETE FROM undo_email WHERE until <= ?", now),
       this.q("DELETE FROM sessions WHERE (shared = 1 AND created <= ?) OR used <= ?", now - SHARED_MS, now - IDLE_MS),
       this.q("DELETE FROM events WHERE at <= ?", now - 365 * DAY),
+      this.q("DELETE FROM wiped WHERE at <= ?", now - WIPED_MS),
     ]);
   }
 
@@ -301,8 +304,8 @@ export class Auth {
   private async wipeAfterReset(user: string): Promise<void> {
     const r = await this.one("DELETE FROM resets WHERE user = ? AND started <= ? RETURNING user", user, this.c.now() - RESET_MS);
     if (!r) return;
-    const old = (await this.q("SELECT dev FROM sessions WHERE user = ?", user).all<{ dev: string }>()).results;
-    await this.c.db.batch(["passkeys", "totp", "recovery", "sessions"].map((t) => this.q(`DELETE FROM ${t} WHERE user = ?`, user)));
+    const old = await this.endSessions(user);
+    await this.c.db.batch(["passkeys", "totp", "recovery"].map((t) => this.q(`DELETE FROM ${t} WHERE user = ?`, user)));
     for (const s of old) await this.kick(user, s.dev);
     await this.event("reset-done", user, null);
     this.tell(user, "Konto zostało odzyskane po 72 godzinach. Poprzednie klucze dostępu, kody i urządzenia już nie działają.");
@@ -347,6 +350,7 @@ export class Auth {
   async session(cookie: string | null, proof: string | null, method: string, url: string, body: string): Promise<Session> {
     const now = this.c.now();
     const s = cookie ? await this.one<Session>("SELECT s.*, u.email FROM sessions s JOIN users u ON u.id = s.user WHERE s.id = ?", await sha(cookie)) : null;
+    if (!s && cookie && (await this.one("SELECT 1 FROM wiped WHERE id = ?", await sha(cookie)))) return no("wiped");
     if (!s || (s.shared ? s.created + SHARED_MS <= now : s.used + IDLE_MS <= now)) return no("session");
     if (!(await signed(this.c.pepper, JSON.parse(s.jwk), proof, method, url, body, now))) {
       await this.event("bad-proof", s.user, s.dev);
@@ -361,10 +365,18 @@ export class Auth {
     const reset = await this.one<{ started: number }>("SELECT started FROM resets WHERE user = ?", s.user);
     return { email: s.email, dev: s.dev, devices, passkeys, factors: await this.factors(s.user), reset: reset ? reset.started + RESET_MS : null };
   }
+  /** Kończy sesje i zapamiętuje, że te urządzenia mają usunąć zadania, gdy się odezwą (ACC-08). Jedna transakcja: nie ma sesji zakończonej bez śladu. */
+  private async endSessions(user: string, which = "?2 = ?2", dev = ""): Promise<{ dev: string }[]> {
+    const [, ended] = await this.c.db.batch<{ dev: string }>([
+      this.q(`INSERT OR IGNORE INTO wiped SELECT id, ?3 FROM sessions WHERE user = ?1 AND ${which}`, user, dev, this.c.now()),
+      this.q(`DELETE FROM sessions WHERE user = ?1 AND ${which} RETURNING dev`, user, dev),
+    ]);
+    return ended!.results;
+  }
   async logout(s: Session, dev: unknown): Promise<void> {
     const which = dev === "others" ? "dev <> ?2" : "dev = ?2";
-    const { results } = await this.q(`DELETE FROM sessions WHERE user = ?1 AND ${which} RETURNING dev`, s.user, dev === "others" || dev === undefined ? s.dev : String(dev)).all<{ dev: string }>();
-    for (const r of results) {
+    const gone = await this.endSessions(s.user, which, dev === "others" || dev === undefined ? s.dev : String(dev));
+    for (const r of gone) {
       await this.event("logout", s.user, r.dev);
       await this.kick(s.user, r.dev);
     }
@@ -479,8 +491,7 @@ export class Auth {
     // Kto zmienił adres, mógł od razu dodać własny klucz: klucze młodsze niż ta zmiana znikają, o ile zostaje inny składnik.
     const since = u.until - UNDO_MS;
     await this.q("DELETE FROM passkeys WHERE user = ?1 AND created >= ?2 AND (EXISTS (SELECT 1 FROM passkeys WHERE user = ?1 AND created < ?2) OR EXISTS (SELECT 1 FROM totp WHERE user = ?1))", u.user, since).run();
-    const { results } = await this.q("DELETE FROM sessions WHERE user = ? RETURNING dev", u.user).all<{ dev: string }>();
-    for (const r of results) await this.kick(u.user, r.dev);
+    for (const r of await this.endSessions(u.user)) await this.kick(u.user, r.dev);
     await this.event("email-undo", u.user, null);
     this.tell(u.user, "Cofnięto zmianę adresu e-mail, usunięto klucze dostępu dodane po niej i wylogowano wszystkie urządzenia. Sprawdź w Ustawieniach pozostałe klucze i utwórz nowe kody odzyskiwania.");
   }

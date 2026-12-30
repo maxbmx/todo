@@ -17,10 +17,10 @@
 - **ACC-05** Odpowiedź na podany e-mail jest taka sama, gdy konto istnieje, nie istnieje albo nie ma go na liście dopuszczonych. Do bety rejestracja jest zamknięta: tylko adres właściciela i adresy z listy.
 - **ACC-06** Przy włączaniu 2FA użytkownik dostaje 10 jednorazowych kodów odzyskiwania. Serwer trzyma tylko ich skróty; nowy zestaw unieważnia stary.
 - **ACC-07** Kto stracił wszystkie składniki, odzyskuje konto przez e-mail po 72 godzinach. Zalogowane urządzenia i e-mail dostają powiadomienie od razu i po każdej dobie; każde zalogowane urządzenie może to zatrzymać po potwierdzeniu drugim składnikiem, więc złodziej odblokowanego telefonu nie zablokuje właściciela.
-- **ACC-08** Ustawienia pokazują urządzenia i sesje (nazwa, ostatnie użycie, przybliżony kraj). Wylogowanie jednego lub wszystkich działa najpóźniej po minucie, także na otwartym połączeniu. Stałe połączenie trwa najwyżej godzinę i jest wtedy sprawdzane od nowa.
+- **ACC-08** Ustawienia pokazują urządzenia i sesje (nazwa, ostatnie użycie, przybliżony kraj). Wylogowanie jednego lub wszystkich działa najpóźniej po minucie, także na otwartym połączeniu. Stałe połączenie trwa najwyżej godzinę i jest wtedy sprawdzane od nowa. Zdalnie wylogowane urządzenie usuwa zadania i niewysłane zmiany: od razu, a gdy jest bez sieci, po połączeniu. Tak samo po odzyskaniu konta i po cofnięciu zmiany adresu.
 - **ACC-09** Zaufane urządzenie zostaje zalogowane, dopóki jest używane; po 90 dniach bez używania sesja wygasa. Aplikacja offline otwiera się bez logowania.
 - **ACC-10** „To nie moje urządzenie” kończy sesję po zamknięciu karty, najpóźniej po 12 godzinach, i zabiera zadania z ekranu (SYNC-15).
-- **ACC-11** Wygaśnięcie sesji nie usuwa kolejki niewysłanych zmian. Ręczne wylogowanie z niewysłanymi zmianami ostrzega, podaje ich liczbę i proponuje najpierw wysłać.
+- **ACC-11** Wygaśnięcie sesji nie usuwa kolejki niewysłanych zmian; zdalne wylogowanie usuwa (ACC-08). Ręczne wylogowanie z niewysłanymi zmianami ostrzega, podaje ich liczbę i proponuje najpierw wysłać.
 - **ACC-12** (planowane, etap 2) Aplikacja na komputer loguje się przez przeglądarkę systemową, a token trzyma w systemowym magazynie haseł.
 - **ACC-13** Ponowne potwierdzenie drugim składnikiem, jeśli ostatnie jest starsze niż 5 minut: zmiana e-maila lub 2FA, nowe kody odzyskiwania, token API, eksport wszystkich danych, usunięcie konta.
 - **ACC-14** E-mail o każdym logowaniu na nowym urządzeniu i o każdej zmianie zabezpieczeń, z drogą do wylogowania wszystkich urządzeń.

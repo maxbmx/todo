@@ -10,7 +10,7 @@ type Body = Record<string, unknown>;
 type Extra = Record<string, string>;
 
 const json = (data: unknown, status = 200, extra: Extra = {}) => new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json", ...BASE, ...extra } });
-const STATUS: Partial<Record<Refused["reason"], number>> = { session: 401, confirm: 403, wait: 429, tries: 429 };
+const STATUS: Partial<Record<Refused["reason"], number>> = { session: 401, wiped: 401, confirm: 403, wait: 429, tries: 429 };
 
 /** Czyta treść najwyżej do limitu, także gdy nagłówek z długością kłamie albo go nie ma. */
 async function read(request: Request, max: number): Promise<string | null> {

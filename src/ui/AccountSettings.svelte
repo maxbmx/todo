@@ -124,7 +124,7 @@
       </div>
     {/if}
     {@render problem()}
-    <p class="note">Wylogowanie działa od razu. Urządzenie nieużywane przez 90 dni wyloguje się samo.</p>
+    <p class="note">Wylogowanie usuwa z urządzenia zadania, także zmiany jeszcze niewysłane: od razu, a gdy jest bez internetu, po połączeniu. Urządzenie nieużywane przez 90 dni wyloguje się samo.</p>
   {:else}<p class="note">Lista urządzeń wymaga połączenia z internetem.</p>{/if}
 {:else if page === "confirm"}
   <p class="lead">Przy zmianach zabezpieczeń pytamy jeszcze raz, czy to Ty.</p>
