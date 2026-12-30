@@ -95,7 +95,7 @@
         <button class="btn primary big" disabled={busy}>Wyślij kod</button>
       </form>
       <button class="btn big blue" disabled={busy} onclick={passkey}>Użyj klucza dostępu</button>
-      <p class="small">Klucz dostępu to Face ID, Touch ID albo PIN urządzenia.</p>
+      <p class="small">Klucz dostępu to Face ID, Touch ID albo PIN urządzenia. Zastępuje kod i drugi składnik.</p>
       <div class="row card"><span><span>To nie moje urządzenie</span><small>Wyloguje po zamknięciu karty, bez zapisu zadań</small></span><Switch label="To nie moje urządzenie" checked={shared} onchange={setShared} /></div>
     {:else if view === "code"}
       {@render back("start")}
@@ -170,7 +170,7 @@
       <button class="btn primary big" disabled={busy} onclick={() => run(async () => { await page.call("/email/undo", { token: undo }); go("done"); })}>Cofnij zmianę</button>
     {:else if view === "done"}
       <h1>Gotowe</h1>
-      <p>Poprzedni adres wrócił, a wszystkie urządzenia są wylogowane. Zaloguj się w Todo tym adresem.</p>
+      <p>Poprzedni adres wrócił, a wszystkie urządzenia są wylogowane. Zaloguj się w Todo tym adresem, sprawdź klucze dostępu w Zabezpieczeniach i utwórz nowe kody odzyskiwania.</p>
     {:else}
       <img src="./icon.svg" alt="" width="72" height="72" />
       <h1>Zacznij w Todo</h1>

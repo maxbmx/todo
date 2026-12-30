@@ -11,6 +11,8 @@ import type { SavedVault, Vault } from "../vault/types";
 
 const ORIGIN = (import.meta.env.VITE_API_ORIGIN as string | undefined) ?? "";
 const POLL_MS = 30_000;
+/** Na cudzym urządzeniu zadania znikają z karty po tym czasie, także bez sieci (ACC-10). */
+const SHARED_MS = 12 * 3_600_000;
 
 export interface Me {
   email: string;
@@ -36,6 +38,8 @@ class AccountState {
   private local: Local | null = null;
   private watchers = new Set<() => void>();
   private stop: (() => void) | null = null;
+  /** Koniec sesji na cudzym urządzeniu: aplikacja ma wrócić do ekranu startowego. */
+  gone: () => void = () => undefined;
 
   // ——— logowanie ———
   /** Przechodzi na stronę logowania. Klucz urządzenia powstaje tutaj, więc sesję odbierze tylko ta przeglądarka (ACC-21). */
@@ -79,6 +83,7 @@ class AccountState {
     const local = shared ? new MemoryLocal() : new IdbLocal(name);
     const engine = new Engine(local, api, shared ? undefined : browserTabs(name), (files) => {
       this.info = engine.info;
+      if (shared && engine.info.state === "session") return void this.leave().then(this.gone);
       if (files) for (const w of this.watchers) w();
     });
     await engine.open().catch((e: unknown) => { engine.close(); throw e; });
@@ -131,9 +136,11 @@ class AccountState {
     window.addEventListener("online", wake);
     document.addEventListener("visibilitychange", wake);
     void engine.sync().then(call);
+    const end = this.shared ? setTimeout(() => void this.leave().then(this.gone), SHARED_MS) : undefined;
     this.stop = () => {
       ended = true;
       clearInterval(poll);
+      clearTimeout(end);
       clearTimeout(timer);
       window.removeEventListener("online", wake);
       document.removeEventListener("visibilitychange", wake);
@@ -159,12 +166,16 @@ class AccountState {
       if (engine.info.pending || engine.info.refused) return false;
     }
     await api.call("/logout").catch(() => undefined); // bez sieci sesja i tak jest bezużyteczna: klucz znika niżej
+    await this.leave();
+    return true;
+  }
+  private async leave(): Promise<void> {
+    const { local } = this;
     this.close();
-    await local.clear();
+    await local?.clear();
     await forgetDeviceKey();
     this.id = this.email = "";
     this.shared = false;
-    return true;
   }
 
   // ——— synchronizacja ———

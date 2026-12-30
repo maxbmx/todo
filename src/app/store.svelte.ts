@@ -203,6 +203,7 @@ class Store {
       this.welcomeDone = true;
     } else {
       const saved = await kv.get<SavedVault>(KEY_VAULT);
+      account.gone = () => void this.closeAccount();
       const vault = account.enabled ? ((await account.fromLogin()) ?? (saved?.kind === "account" ? await account.restore(saved) : null)) : null;
       if (vault) await this.openAccount(vault);
       else {

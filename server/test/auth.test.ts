@@ -3,6 +3,7 @@ import { SELF } from "cloudflare:test";
 import { beforeEach, describe, expect, test } from "vitest";
 import { Auth, CODE_MS, IDLE_MS, RESET_MS, SHARED_MS } from "../src/auth";
 import { API, APP, Authenticator, Browser, LOGIN, totp, world, type World } from "./auth-helpers";
+import { network } from "../src/http";
 
 let w: World;
 let n = 0;
@@ -136,6 +137,14 @@ describe("logowanie", () => {
     await c.begin();
     expect((await c.page("/passkey", { passkey: await auth.get((await c.page("/passkey/options")).data, LOGIN) })).ok).toBe(true);
     expect((await b.api("/me")).ok).toBe(true);
+  });
+
+  test("SAFE-07 limit liczy sieć /64, więc zmiana adresu IPv6 go nie omija", () => {
+    expect(network("1.2.3.4")).toBe("1.2.3.4");
+    expect(network("2001:db8:1:2:aaaa::1")).toBe(network("2001:0DB8:1:2:bbbb:0:0:2"));
+    expect(network("2001:db8::1")).toBe(network("2001:db8:0:0:ffff:1:2:3"));
+    expect(network("2001:db8:1:2::1")).not.toBe(network("2001:db8:1:3::1"));
+    expect(network("::1")).toBe("0:0:0:0::/64");
   });
 
   test("ACC-05 regresja: właściciel dostaje kod od razu, bez czekania na dopisanie do listy; obcy nie", async () => {
@@ -350,6 +359,22 @@ describe("zmiany zabezpieczeń", () => {
     expect((await b.api("/me")).reason).toBe("session");
     await b.begin();
     expect((await b.mailCode(email)).data.next).toBe("second");
+  });
+
+  test("ACC-18 cofnięcie zmiany adresu usuwa klucz, który złodziej dodał po niej, ale nie klucz właściciela", async () => {
+    const [b, email, thief] = [await browser(), mailbox(), new Authenticator()];
+    const { auth } = await b.signUp(email);
+    w.now += 1000;
+    await b.api("/email/start", { email: mailbox() });
+    await b.api("/email", { code: w.lastCode() });
+    const token = /#cofnij=([\w-]+)/.exec(w.mail.find((m) => m.to === email && m.text.includes("#cofnij="))!.text)![1];
+    w.now += 1000;
+    expect((await b.api("/passkey", { passkey: await thief.create((await b.api("/passkey/options")).data, APP) })).ok).toBe(true);
+    expect((await b.page("/email/undo", { token })).ok).toBe(true);
+    const c = await browser();
+    await c.begin();
+    expect((await c.page("/passkey", { passkey: await thief.get((await c.page("/passkey/options")).data, LOGIN) })).ok).toBe(false);
+    expect((await c.page("/passkey", { passkey: await auth.get((await c.page("/passkey/options")).data, LOGIN) })).ok).toBe(true);
   });
 
   test("ACC-05 ACC-18 zajęty adres dostaje tę samą odpowiedź i nie da się go przejąć", async () => {

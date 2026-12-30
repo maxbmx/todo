@@ -37,7 +37,7 @@ export interface Config {
   /** Adres właściciela: ma dostęp bez listy dopuszczonych (ACC-05). */
   owner?: string;
   /** Turnstile (SAFE-06). */
-  human: (answer: string, ip: string) => Promise<boolean>;
+  human: (answer: string) => Promise<boolean>;
   later: (work: Promise<unknown>) => void;
   /** Baza konta; w produkcji zawsze w jurysdykcji UE (SAFE-17). */
   base: (user: string) => DurableObjectStub<AccountBase>;
@@ -105,7 +105,7 @@ export class Auth {
   async sendCode(id: unknown, email: unknown, human: unknown, who: Visitor): Promise<void> {
     const f = await this.flow(id, "start", "code");
     const to = cleanEmail(email) ?? no("email");
-    if (!(await this.c.human(String(human ?? ""), who.ip))) no("human");
+    if (!(await this.c.human(String(human ?? "")))) no("human");
     const [byIp, byMail] = [await this.limit(`code-ip:${who.ip}`, 20, 60 * MIN), await this.limit(`code:${to}`, CODES_PER_HOUR, 60 * MIN)];
     if (!byIp || !byMail) no("wait");
     const known = (await this.one("SELECT 1 FROM users WHERE email = ?1 UNION SELECT 1 FROM allowed WHERE email = ?1", to)) || to === this.c.owner;
@@ -473,12 +473,15 @@ export class Auth {
   }
   /** Cofnięcie ze starego adresu: wraca adres, a wszystkie urządzenia się wylogowują. */
   async emailUndo(t: unknown): Promise<void> {
-    const u = typeof t === "string" ? await this.one<{ user: string; email: string }>("DELETE FROM undo_email WHERE token = ? AND until > ? RETURNING user, email", await sha(t), this.c.now()) : null;
+    const u = typeof t === "string" ? await this.one<{ user: string; email: string; until: number }>("DELETE FROM undo_email WHERE token = ? AND until > ? RETURNING user, email, until", await sha(t), this.c.now()) : null;
     if (!u) return no("flow");
     await this.q("UPDATE users SET email = ? WHERE id = ?", u.email, u.user).run().catch(() => no("email"));
+    // Kto zmienił adres, mógł od razu dodać własny klucz: klucze młodsze niż ta zmiana znikają, o ile zostaje inny składnik.
+    const since = u.until - UNDO_MS;
+    await this.q("DELETE FROM passkeys WHERE user = ?1 AND created >= ?2 AND (EXISTS (SELECT 1 FROM passkeys WHERE user = ?1 AND created < ?2) OR EXISTS (SELECT 1 FROM totp WHERE user = ?1))", u.user, since).run();
     const { results } = await this.q("DELETE FROM sessions WHERE user = ? RETURNING dev", u.user).all<{ dev: string }>();
     for (const r of results) await this.kick(u.user, r.dev);
     await this.event("email-undo", u.user, null);
-    this.tell(u.user, "Cofnięto zmianę adresu e-mail i wylogowano wszystkie urządzenia.");
+    this.tell(u.user, "Cofnięto zmianę adresu e-mail, usunięto klucze dostępu dodane po niej i wylogowano wszystkie urządzenia. Sprawdź w Ustawieniach pozostałe klucze i utwórz nowe kody odzyskiwania.");
   }
 }

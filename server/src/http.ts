@@ -39,7 +39,16 @@ export function deviceName(ua: string): string {
   const app = pick([[/Edg/, "Edge"], [/Firefox|FxiOS/, "Firefox"], [/Chrome|CriOS/, "Chrome"], [/Safari/, "Safari"]]);
   return app ? `${os}, ${app}` : os;
 }
-const visitor = (r: Request): Visitor => ({ ip: r.headers.get("cf-connecting-ip") ?? "", country: String(r.cf?.country ?? ""), name: deviceName(r.headers.get("user-agent") ?? "") });
+/** Limity liczą sieć, a nie pojedynczy adres IPv6: jeden dostawca daje każdemu miliardy adresów (blok /64). */
+export function network(ip: string): string {
+  if (!ip.includes(":")) return ip;
+  const [head = "", tail] = ip.toLowerCase().split("::");
+  const a = head ? head.split(":") : [];
+  const b = tail ? tail.split(":") : [];
+  const all = tail === undefined ? a : [...a, ...Array<string>(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b];
+  return `${all.slice(0, 4).map((x) => x.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+const visitor = (r: Request): Visitor => ({ ip: network(r.headers.get("cf-connecting-ip") ?? ""), country: String(r.cf?.country ?? ""), name: deviceName(r.headers.get("user-agent") ?? "") });
 
 export async function handle(request: Request, env: Env, config: Config): Promise<Response> {
   const url = new URL(request.url);

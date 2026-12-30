@@ -48,5 +48,9 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-30 | Drugie wdrożenie serwera kończyło się błędem, bo skrypt zakładał wysyłkę e-maili ponownie | SAFE-10 | `tests/deploy.test.ts` „SAFE-10 regresja: …” |
 | 2026-12-30 | Właściciel nie dostawał kodu do logowania, dopóki praca co godzinę nie dopisała go do listy; próby w tym czasie włączały blokadę | ACC-05, SAFE-07 | `server/test/auth.test.ts` „ACC-05 regresja: …” |
 | 2026-12-30 | „Todo nie uruchomiło się”, gdy Cloudflare dokleiło do strony skrypt statystyk, a CSP go zablokowało | GEN-10, SAFE-03 | `e2e/general.spec.ts` „GEN-10 regresja: …”, `e2e-account/account.spec.ts` „SAFE-03 regresja: …” |
+| 2026-12-30 | Po końcu sesji na cudzym komputerze zadania zostawały na ekranie otwartej karty | ACC-10, SYNC-15 | `e2e-account/account.spec.ts` „ACC-10 regresja: …” |
+| 2026-12-30 | Stałe połączenie nie sprawdzało, czy sesja w międzyczasie wygasła | ACC-08 | `server/test/account.test.ts` „ACC-08 stałe połączenie…” |
+| 2026-12-30 | Limity prób dało się obejść zmianą adresu IPv6 w jednej sieci | SAFE-07 | `server/test/auth.test.ts` „SAFE-07 limit liczy sieć…” |
+| 2026-12-30 | Cofnięcie zmiany adresu e-mail zostawiało klucz dostępu dodany przez złodzieja | ACC-18 | `server/test/auth.test.ts` „ACC-18 cofnięcie…” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji albo menu; ⌘Z / ⌘⇧Z po każdej z nich.

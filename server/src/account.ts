@@ -29,6 +29,8 @@ export type SyncAnswer = SyncReply | { ok: false; reason: "request" | "protocol"
 
 const DAY = 86_400_000;
 export const TRASH_MS = 30 * DAY;
+/** Po tym czasie stałe połączenie trzeba otworzyć od nowa, więc sesja jest sprawdzana także przy karcie otwartej całymi dniami. */
+export const LIVE_MS = 3_600_000;
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 export class AccountBase extends DurableObject<Env> {
@@ -221,12 +223,19 @@ export class AccountBase extends DurableObject<Env> {
     if (!dev || request.headers.get("upgrade") !== "websocket") return new Response(null, { status: 400 });
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [dev]);
-    server.serializeAttachment({ dev });
+    server.serializeAttachment({ dev, until: Date.now() + LIVE_MS });
     return new Response(null, { status: 101, webSocket: client });
   }
   override webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): void {
-    const { dev } = ws.deserializeAttachment() as { dev: string };
-    ws.send(JSON.stringify(typeof message === "string" ? this.sync(dev, message) : { ok: false, reason: "request" }));
+    const dev = this.live(ws);
+    if (dev !== null) ws.send(JSON.stringify(typeof message === "string" ? this.sync(dev, message) : { ok: false, reason: "request" }));
+  }
+  /** Urządzenie po drugiej stronie albo null, gdy połączenie jest za stare i właśnie zostało zamknięte. */
+  private live(ws: WebSocket): string | null {
+    const { dev, until } = ws.deserializeAttachment() as { dev: string; until: number };
+    if (Date.now() < until) return dev;
+    ws.close(4000, "renew");
+    return null;
   }
   /** Wylogowane urządzenie traci połączenie od razu (ACC-08). */
   kick(dev: string): void {
@@ -235,8 +244,8 @@ export class AccountBase extends DurableObject<Env> {
   /** Pozostałe urządzenia dostają samą nową wersję i pobierają zmiany (SYNC-09). */
   private tell(from: string): void {
     for (const ws of this.ctx.getWebSockets()) {
-      const { dev } = ws.deserializeAttachment() as { dev: string };
-      if (dev !== from) ws.send(JSON.stringify({ changed: this.account.data.state.v }));
+      const dev = this.live(ws);
+      if (dev !== null && dev !== from) ws.send(JSON.stringify({ changed: this.account.data.state.v }));
     }
   }
 }

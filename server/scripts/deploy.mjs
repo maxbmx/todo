@@ -28,11 +28,13 @@ async function api(path, { method = "GET", body, headers = {}, ok404 = false, ok
   if (!r.ok || !a.success) fail(`Cloudflare odmówił: ${method} ${path.replace(/[0-9a-f]{32}/g, "…")} (${r.status}): ${(a.errors ?? []).map((e) => e.message).join("; ") || "brak opisu"}. Sprawdź uprawnienia tokenu w server/README.md.`);
   return a.result;
 }
+// Obcy kod z npm (Vite i wtyczki) nie dostaje tokenu ani klucza głównego (SAFE-10).
+const { CLOUDFLARE_API_TOKEN: _token, MASTER_KEY: _key, RESEND_KEY: _resend, OWNER_EMAIL: _owner, ...clean } = env;
 const run = (cmd, args, extra = {}) => {
-  const r = spawnSync(cmd, args, { stdio: "inherit", ...extra, env: { ...env, WRANGLER_SEND_METRICS: "false", CI: "1", ...extra.env } });
+  const r = spawnSync(cmd, args, { stdio: "inherit", ...extra, env: { ...clean, WRANGLER_SEND_METRICS: "false", CI: "1", ...extra.env } });
   return r.status === 0;
 };
-const wrangler = (...args) => run(join(dir, "node_modules/.bin/wrangler"), args, { cwd: dir, env: { CLOUDFLARE_ACCOUNT_ID: account } });
+const wrangler = (...args) => run(join(dir, "node_modules/.bin/wrangler"), args, { cwd: dir, env: { CLOUDFLARE_ACCOUNT_ID: account, CLOUDFLARE_API_TOKEN: env.CLOUDFLARE_API_TOKEN } });
 
 const base = parseJsonc(readFileSync(join(dir, "wrangler.jsonc"), "utf8"));
 const host = base.vars.RP_ID;

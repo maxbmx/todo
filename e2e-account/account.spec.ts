@@ -175,6 +175,21 @@ test("ACC-10 SYNC-15: „To nie moje urządzenie” nie zapisuje zadań na dysku
   await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible();
 });
 
+test("ACC-10 regresja: koniec sesji na cudzym urządzeniu zabiera zadania z ekranu", async ({ browser, contextOptions }) => {
+  const [a, b] = [await device(browser, contextOptions), await device(browser, contextOptions)];
+  await signUp(a, mailbox());
+  await add(a.page, "Prywatne");
+  await shareKey(a, b);
+  await signIn(b, true);
+  await inbox(b.page);
+  await expect(task(b.page, "Prywatne")).toBeVisible();
+  await b.context.clearCookies(); // sesja nie działa
+  await add(a.page, "Nowe");
+  await b.page.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(b.page.getByRole("button", { name: "Zaloguj się" })).toBeVisible();
+  await expect(b.page.getByText("Prywatne")).toHaveCount(0);
+});
+
 test("SYNC-27 ACC-11: inna osoba na tym samym komputerze nie widzi moich zadań ani ich nie wysyła", async ({ browser, contextOptions }) => {
   const d = await device(browser, contextOptions);
   const [me, other] = [mailbox(), mailbox()];

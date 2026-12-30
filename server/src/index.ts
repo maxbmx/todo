@@ -13,16 +13,16 @@ function configOf(env: Env, ctx: ExecutionContext): Config | null {
   if (!send) return null;
   return {
     db: env.DB, pepper: env.PEPPER, key: env.MASTER_KEY, rpID: env.RP_ID, login: env.LOGIN_ORIGIN, app: env.APP_ORIGIN, send, owner: cleanEmail(env.OWNER_EMAIL) ?? undefined,
-    human: (answer, ip) => turnstile(env.TURNSTILE_SECRET!, new URL(env.LOGIN_ORIGIN).hostname, answer, ip),
+    human: (answer) => turnstile(env.TURNSTILE_SECRET!, new URL(env.LOGIN_ORIGIN).hostname, answer),
     later: (work) => ctx.waitUntil(work),
     base: (user) => env.ACCOUNT.jurisdiction("eu").getByName(user),
     now: () => Date.now(),
   };
 }
 
-async function turnstile(secret: string, host: string, response: string, remoteip: string): Promise<boolean> {
+async function turnstile(secret: string, host: string, response: string): Promise<boolean> {
   if (!response || response.length > 2048) return false;
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ secret, response, remoteip }) });
+  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ secret, response }) });
   const a = (await r.json()) as { success?: boolean; hostname?: string };
   return a.success === true && a.hostname === host;
 }

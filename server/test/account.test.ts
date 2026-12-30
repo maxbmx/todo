@@ -2,6 +2,7 @@ import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { describe, expect, test } from "vitest";
 import { PROTOCOL } from "../../src/core/change";
 import { isRequest } from "../src/check";
+import { LIVE_MS } from "../src/account";
 import { FILE_BYTES } from "../src/limits";
 import { AccountKey } from "../src/vaultkey";
 import { Client, MASTER, open, pair, swap } from "./client";
@@ -106,6 +107,25 @@ describe("konto", () => {
     await a.sync();
     expect(await got).toEqual({ changed: a.device.base });
     ws.close();
+  });
+
+  test("ACC-08 stałe połączenie po godzinie zamyka się zamiast wysłać cokolwiek, więc sesja jest sprawdzana od nowa", async () => {
+    const { base, a } = await pair();
+    const ws = (await base.fetch("https://x/live", { headers: { upgrade: "websocket", "x-todo-device": "B" } })).webSocket!;
+    ws.accept();
+    const got: unknown[] = [];
+    ws.addEventListener("message", (e) => got.push(e.data));
+    const closed = new Promise<number>((r) => ws.addEventListener("close", (e) => r(e.code)));
+    await runInDurableObject(base, (_, ctx) => {
+      const [s] = ctx.getWebSockets("B");
+      const saved = s!.deserializeAttachment() as { until: number };
+      expect(saved.until - Date.now()).toBeLessThanOrEqual(LIVE_MS);
+      s!.serializeAttachment({ ...saved, until: Date.now() - 1 });
+    });
+    a.save(swap("Pranie", "Nowe"));
+    await a.sync();
+    expect(await closed).toBe(4000);
+    expect(got).toEqual([]);
   });
 });
 
