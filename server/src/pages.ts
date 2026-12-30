@@ -23,6 +23,7 @@ export async function page(request: Request, env: Env): Promise<Response | null>
     : "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
   headers.set("permissions-policy", `camera=(), microphone=(), geolocation=(), payment=(), publickey-credentials-get=(self), publickey-credentials-create=(self)`);
   if (/^\/assets\//.test(path) && r.ok) headers.set("cache-control", "public, max-age=31536000, immutable");
-  else headers.set("cache-control", "no-cache");
+  // `no-transform`: Cloudflare nie dokleja do strony własnych skryptów, np. statystyk (SAFE-03).
+  else headers.set("cache-control", "no-cache, no-transform");
   return new Response(r.body, { status: r.status, headers });
 }

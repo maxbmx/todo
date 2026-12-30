@@ -47,5 +47,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-28 | Niezamknięty blok kodu w opisie ukrywał wszystkie zadania i sekcje pod spodem (w pliku zostawały) | TASK-01, TASK-12 | `tests/document.test.ts`, `e2e/tasks.spec.ts` „TASK-01 TASK-12 regresja: …” |
 | 2026-12-30 | Drugie wdrożenie serwera kończyło się błędem, bo skrypt zakładał wysyłkę e-maili ponownie | SAFE-10 | `tests/deploy.test.ts` „SAFE-10 regresja: …” |
 | 2026-12-30 | Właściciel nie dostawał kodu do logowania, dopóki praca co godzinę nie dopisała go do listy; próby w tym czasie włączały blokadę | ACC-05, SAFE-07 | `server/test/auth.test.ts` „ACC-05 regresja: …” |
+| 2026-12-30 | „Todo nie uruchomiło się”, gdy Cloudflare dokleiło do strony skrypt statystyk, a CSP go zablokowało | GEN-10, SAFE-03 | `e2e/general.spec.ts` „GEN-10 regresja: …”, `e2e-account/account.spec.ts` „SAFE-03 regresja: …” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji albo menu; ⌘Z / ⌘⇧Z po każdej z nich.

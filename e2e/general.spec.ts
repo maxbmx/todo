@@ -18,6 +18,21 @@ test("GEN-11: wczytywanie pokazuje szkielet ekranu, potem aplikację", async ({ 
   expect(errors).toEqual([]);
 });
 
+test("GEN-10 regresja: zablokowany obcy skrypt nie jest awarią, a brak własnego pliku jest", async ({ page }) => {
+  const add = (src: string) => page.route(/\/\?demo$/, async (route) => {
+    const r = await route.fetch();
+    await route.fulfill({ response: r, body: (await r.text()).replace("</body>", `<script src="${src}"></script></body>`) });
+  }, { times: 1 });
+  await add("https://statystyki.example.com/beacon.min.js");
+  await start(page);
+  await page.waitForLoadState("load");
+  await expect(page.locator("#boot-error")).toHaveCount(0);
+  await page.route(/brak-pliku/, (r) => r.abort());
+  await add("./brak-pliku.js");
+  await page.goto("./?demo");
+  await expect(page.locator("#boot-error")).toContainText("brak-pliku.js");
+});
+
 test("GEN-12: treść listy najwyżej 720 px od lewej, nagłówek i tablica na całą szerokość; puste miejsce obok listy działa", async ({ page }) => {
   test.skip(isPhone(page), "tylko komputer");
   await page.setViewportSize({ width: 2200, height: 900 });

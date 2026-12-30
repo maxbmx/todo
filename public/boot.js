@@ -10,9 +10,16 @@
     }
     el.textContent = "Todo nie uruchomiło się:\n" + msg;
   }
+  // Obcy plik (dodatek w przeglądarce, skrypt doklejony po drodze) nie należy do aplikacji, więc jego brak nie jest awarią.
+  function own(address) {
+    try { return new URL(address, location.href).host === location.host; } catch (_) { return true; }
+  }
   window.addEventListener("error", function (e) {
     var t = e.target;
-    if (t && t !== window && (t.src || t.href)) return show("nie wczytano pliku: " + (t.src || t.href));
+    if (t && t !== window && (t.src || t.href)) {
+      if (own(t.src || t.href)) show("nie wczytano pliku: " + (t.src || t.href));
+      return;
+    }
     if (!window.__appStarted) show(e.message + (e.filename ? "\n" + e.filename + ":" + e.lineno : ""));
   }, true);
   window.addEventListener("unhandledrejection", function (e) {

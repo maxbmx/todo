@@ -7,7 +7,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | --- | --- |
 | SAFE-01 | `server/test/auth.test.ts`: SAFE-01 cudzego konta nie da się wskazać w żądaniu |
 | SAFE-02 | `server/test/upkeep.test.ts`: SAFE-02 SAFE-08 w bazie konta i w kopii nie ma treści, nazw plików ani notatek<br>`server/test/upkeep.test.ts`: SAFE-02 klucz główny da się wymienić: stary otwiera, nowy zapisuje, potem stary jest zbędny |
-| SAFE-03 | `e2e-account/account.spec.ts`: SAFE-03 SAFE-04: aplikacja i logowanie nie ładują niczego z obcych adresów, a błędów CSP nie ma |
+| SAFE-03 | `e2e-account/account.spec.ts`: SAFE-03 regresja: serwer zabrania doklejania skryptów do stron po drodze<br>`e2e-account/account.spec.ts`: SAFE-03 SAFE-04: aplikacja i logowanie nie ładują niczego z obcych adresów, a błędów CSP nie ma |
 | SAFE-04 | `e2e-account/account.spec.ts`: SAFE-03 SAFE-04: aplikacja i logowanie nie ładują niczego z obcych adresów, a błędów CSP nie ma<br>`tests/deploy.test.ts`: SAFE-04 SAFE-17 trzy osobne adresy, bez adresu workers.dev, kopie w UE<br>`server/test/auth.test.ts`: SAFE-04 każdy adres przyjmuje tylko swoje strony i swoje ścieżki |
 | SAFE-05 | `server/test/auth.test.ts`: SAFE-05 samo ciasteczko nie wystarcza; podpis innego klucza, innej treści, innego adresu i stary są odrzucane<br>`server/test/auth.test.ts`: SAFE-05 ciasteczko jest przypisane do jednego adresu i niewidoczne dla skryptów<br>`server/test/auth.test.ts`: SAFE-05 bez sekretów serwer jest zamknięty |
 | SAFE-06 | `server/test/auth.test.ts`: SAFE-06 SAFE-07 bez Turnstile i ponad limit kod nie wychodzi |

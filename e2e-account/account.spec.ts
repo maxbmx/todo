@@ -214,6 +214,10 @@ test("ACC-07 ACC-18: komunikaty odzyskiwania i niepełnego adresu", async ({ bro
   await expect(b.page.getByRole("heading", { name: "Zacznij w Todo" })).toBeVisible();
 });
 
+test("SAFE-03 regresja: serwer zabrania doklejania skryptów do stron po drodze", async ({ request }) => {
+  for (const port of [4181, 4182]) expect((await request.get(`http://localhost:${port}/`)).headers()["cache-control"]).toBe("no-cache, no-transform");
+});
+
 test("SAFE-03 SAFE-04: aplikacja i logowanie nie ładują niczego z obcych adresów, a błędów CSP nie ma", async ({ browser, contextOptions }) => {
   const d = await device(browser, contextOptions);
   const outside: string[] = [];
