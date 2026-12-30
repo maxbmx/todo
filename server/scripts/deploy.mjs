@@ -9,7 +9,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { missing, parseJsonc, plan } from "./deploy-lib.mjs";
+import { missing, parseJsonc, plan, sendingMissing } from "./deploy-lib.mjs";
 
 const dir = join(import.meta.dirname, "..");
 const root = join(dir, "..");
@@ -21,9 +21,9 @@ const fail = (s) => { console.error(`✗ ${s}`); process.exit(1); };
 const lack = missing(env);
 if (lack.length) fail(lack.join("\n✗ "));
 
-async function api(path, { method = "GET", body, headers = {}, ok404 = false } = {}) {
+async function api(path, { method = "GET", body, headers = {}, ok404 = false, ok409 = false } = {}) {
   const r = await fetch(API + path, { method, headers: { authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, "content-type": "application/json", ...headers }, body: body && JSON.stringify(body) });
-  if (ok404 && r.status === 404) return null;
+  if ((ok404 && r.status === 404) || (ok409 && r.status === 409)) return null; // 409: już jest
   const a = await r.json().catch(() => ({}));
   if (!r.ok || !a.success) fail(`Cloudflare odmówił: ${method} ${path.replace(/[0-9a-f]{32}/g, "…")} (${r.status}): ${(a.errors ?? []).map((e) => e.message).join("; ") || "brak opisu"}. Sprawdź uprawnienia tokenu w server/README.md.`);
   return a.result;
@@ -57,10 +57,9 @@ if (!widget) {
   say("zakładam Turnstile dla strony logowania");
   widget = await api(`/accounts/${account}/challenges/widgets`, { method: "POST", body: { name: "todo", domains: [login], mode: "managed" } });
 } else widget = await api(`/accounts/${account}/challenges/widgets/${widget.sitekey}`);
-const sending = (await api(`/zones/${zone.id}/email/sending/subdomains`)).find((s) => s.name === host);
-if (!sending?.email_sending_enabled) {
+if (sendingMissing(await api(`/zones/${zone.id}/email/sending/subdomains`), host)) {
   say(`włączam wysyłkę e-maili z ${host}`);
-  await api(`/zones/${zone.id}/email/sending/subdomains`, { method: "POST", body: { name: host } });
+  await api(`/zones/${zone.id}/email/sending/subdomains`, { method: "POST", body: { name: host }, ok409: true });
 }
 
 const known = await api(`/accounts/${account}/workers/scripts/${base.name}/secrets`, { ok404: true });

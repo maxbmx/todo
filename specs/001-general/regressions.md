@@ -45,5 +45,6 @@ Każdy zgłoszony błąd dostaje test odtwarzający dokładnie zgłoszony scenar
 | 2026-12-25 | Linki nie otwierały się w aplikacji na komputer (brak dozwolonych adresów) | GEN-15 | `tests/security.test.ts` |
 | 2026-12-26 | iPhone: kolumny tablicy przyciągały się do krawędzi ekranu zamiast do marginesu | SEC-05 | `e2e/sections.spec.ts` „SEC-05 iPhone: regresja: …” |
 | 2026-12-28 | Niezamknięty blok kodu w opisie ukrywał wszystkie zadania i sekcje pod spodem (w pliku zostawały) | TASK-01, TASK-12 | `tests/document.test.ts`, `e2e/tasks.spec.ts` „TASK-01 TASK-12 regresja: …” |
+| 2026-12-30 | Drugie wdrożenie serwera kończyło się błędem, bo skrypt zakładał wysyłkę e-maili ponownie | SAFE-10 | `tests/deploy.test.ts` „SAFE-10 regresja: …” |
 
 Kombinacje sprawdzane zawsze po zmianie historii / komunikatów / przeciągania: akcja z komunikatem → inna akcja → „Cofnij”; przeciągnięcie wykonanego zadania; przeciągnięcie przy otwartej edycji albo menu; ⌘Z / ⌘⇧Z po każdej z nich.

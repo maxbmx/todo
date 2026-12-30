@@ -20,3 +20,6 @@ export function plan(base, database) {
     secrets: { required: ["PEPPER", "MASTER_KEY", "TURNSTILE_SECRET", "OWNER_EMAIL"] },
   };
 }
+
+/** Czy trzeba założyć wysyłkę e-maili: liczy się samo istnienie domeny, bo drugie założenie kończy się błędem 409. */
+export const sendingMissing = (domains, host) => !(domains ?? []).some((d) => d.name === host);

@@ -13,7 +13,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | SAFE-06 | `server/test/auth.test.ts`: SAFE-06 SAFE-07 bez Turnstile i ponad limit kod nie wychodzi |
 | SAFE-07 | `server/test/auth.test.ts`: SAFE-06 SAFE-07 bez Turnstile i ponad limit kod nie wychodzi<br>`server/test/auth.test.ts`: SAFE-07 za duże i uszkodzone żądanie jest odrzucane |
 | SAFE-08 | `server/test/auth.test.ts`: ACC-06 SAFE-08 baza nie zawiera kodów, tokenów ani sekretów w czytelnej postaci<br>`server/test/upkeep.test.ts`: SAFE-02 SAFE-08 w bazie konta i w kopii nie ma treści, nazw plików ani notatek |
-| SAFE-10 | `tests/deploy.test.ts`: SAFE-10 bez kompletu sekretów nie ma wdrożenia, a komunikat nie zawiera ich wartości |
+| SAFE-10 | `tests/deploy.test.ts`: SAFE-10 regresja: drugie wdrożenie nie zakłada wysyłki e-maili ponownie<br>`tests/deploy.test.ts`: SAFE-10 bez kompletu sekretów nie ma wdrożenia, a komunikat nie zawiera ich wartości |
 | SAFE-14 | planowane |
 | SAFE-16 | planowane |
 | SAFE-17 | `tests/deploy.test.ts`: SAFE-04 SAFE-17 trzy osobne adresy, bez adresu workers.dev, kopie w UE |

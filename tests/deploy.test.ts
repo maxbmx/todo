@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import source from "../server/wrangler.jsonc?raw";
-import { missing, parseJsonc, plan } from "../server/scripts/deploy-lib.mjs";
+import { missing, parseJsonc, plan, sendingMissing } from "../server/scripts/deploy-lib.mjs";
 
 const key = (n: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(n)));
 
@@ -14,6 +14,12 @@ describe("wdrożenie serwera", () => {
     expect(c.d1_databases[0]).toMatchObject({ database_id: "db-1", binding: "DB" });
     expect(c.r2_buckets[0].jurisdiction).toBe("eu");
     expect(c.secrets.required).toContain("MASTER_KEY");
+  });
+  test("SAFE-10 regresja: drugie wdrożenie nie zakłada wysyłki e-maili ponownie", () => {
+    expect(sendingMissing([], "todo.example.com")).toBe(true);
+    expect(sendingMissing(null, "todo.example.com")).toBe(true);
+    expect(sendingMissing([{ name: "example.com" }], "todo.example.com")).toBe(true);
+    expect(sendingMissing([{ name: "todo.example.com" }], "todo.example.com")).toBe(false);
   });
   test("SAFE-10 bez kompletu sekretów nie ma wdrożenia, a komunikat nie zawiera ich wartości", () => {
     const good = { CLOUDFLARE_API_TOKEN: "t", OWNER_EMAIL: "a@example.com", MASTER_KEY: key(1) };
