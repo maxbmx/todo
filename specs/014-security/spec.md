@@ -12,7 +12,7 @@ Cel: OWASP ASVS 5.0, pełny poziom 2 i wybrane wymagania poziomu 3. Usługa dzia
 - **SAFE-04** Osobne adresy mają strona główna (`todo.sleziak.com`), logowanie (`login.todo.sleziak.com`), aplikacja (`app.todo.sleziak.com`) i API (`api.todo.sleziak.com`). Ciasteczka są przypisane do jednego adresu (`__Host-`), więc inne strony w `sleziak.com` ich nie widzą ani nie podmienią. Błąd w jednym nie daje dostępu do sesji w drugim.
 - **SAFE-05** Sesja jest w ciasteczku `Secure`, `HttpOnly`, `SameSite`, przypisanym do jednego adresu. Żądania i otwarcie stałego połączenia podpisuje klucz urządzenia, którego nie da się odczytać z przeglądarki; samo skradzione ciasteczko nie wystarcza.
 - **SAFE-06** Cloudflare Turnstile chroni logowanie, rejestrację i wysyłkę kodu. Jego skrypt działa tylko pod adresem logowania. Wynik sprawdza serwer.
-- **SAFE-07** Limity prób i wysyłki kodów na adres e-mail, adres sieciowy i konto; limity żądań i rozmiaru na każdym adresie API.
+- **SAFE-07** Limity prób i wysyłki kodów na adres e-mail (10 kodów na godzinę), adres sieciowy i konto; limity żądań i rozmiaru na każdym adresie API.
 - **SAFE-08** Dziennik zdarzeń bezpieczeństwa: logowania, zmiany zabezpieczeń, tokeny, odmowy dostępu. Żaden dziennik nie zawiera treści zadań, kodów ani tokenów; sprawdza to test.
 - **SAFE-10** (planowane, etap 1) Zależności przypięte, skan podatności i sekretów w CI, najmniejsze uprawnienia. Na produkcję trafia tylko kod po zielonych testach. Aplikacje i ich aktualizacje są podpisane.
 - **SAFE-14** (planowane, etap 4) Niezależny test penetracyjny przed otwarciem rejestracji; wszystkie poważne uwagi poprawione i sprawdzone ponownie.

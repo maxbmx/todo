@@ -138,6 +138,15 @@ describe("logowanie", () => {
     expect((await b.api("/me")).ok).toBe(true);
   });
 
+  test("ACC-05 regresja: właściciel dostaje kod od razu, bez czekania na dopisanie do listy; obcy nie", async () => {
+    const [b, owner] = [await browser(), mailbox()];
+    w.config.owner = owner;
+    await b.begin();
+    await b.page("/code", { email: mailbox(), human: "ok" });
+    expect(w.mail).toEqual([]);
+    expect((await b.mailCode(owner)).data).toEqual({ next: "setup" });
+  });
+
   test("SAFE-06 SAFE-07 bez Turnstile i ponad limit kod nie wychodzi", async () => {
     const [b, email] = [await browser(), mailbox()];
     await w.allow(email);
@@ -145,9 +154,9 @@ describe("logowanie", () => {
     w.human = false;
     expect(await b.page("/code", { email })).toEqual({ ok: false, reason: "human" });
     w.human = true;
-    for (let i = 0; i < 5; i++) expect((await b.page("/code", { email, human: "ok" })).ok).toBe(true);
+    for (let i = 0; i < 10; i++) expect((await b.page("/code", { email, human: "ok" })).ok).toBe(true);
     expect(await b.page("/code", { email, human: "ok" })).toEqual({ ok: false, reason: "wait" });
-    expect(w.mail).toHaveLength(5);
+    expect(w.mail).toHaveLength(10);
     w.now += 3_600_000;
     await b.begin();
     expect((await b.page("/code", { email, human: "ok" })).ok).toBe(true);

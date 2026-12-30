@@ -166,7 +166,7 @@ describe("kopie zapasowe", () => {
   test("SAFE-09 SAFE-12 próba odtworzenia, kopia logowania, zlecone odtworzenie i alarm do właściciela", async () => {
     const w = await world();
     w.config.base = (user) => env.ACCOUNT.getByName(user);
-    const mine = { ...env, OWNER_EMAIL: "Wlasciciel@example.com" } as Env;
+    w.config.owner = "wlasciciel@example.com";
     await env.DB.prepare("INSERT INTO users VALUES ('u1', 'x@example.com', 0)").run();
     const base = env.ACCOUNT.getByName("u1");
     const a = new Client("A", base);
@@ -174,15 +174,14 @@ describe("kopie zapasowe", () => {
     a.save((f) => ({ ...f, "a.md": "- [ ] x\n" }));
     await a.sync();
     const monday = new Date("2027-01-04T02:17:00Z");
-    await hourly(mine, w.config, monday);
+    await hourly(env, w.config, monday);
     expect(w.mail).toEqual([]);
-    expect(await env.DB.prepare("SELECT email FROM allowed").first("email")).toBe("wlasciciel@example.com");
     const auth = JSON.parse(await decrypt(w.config.key, await unpack(await (await env.BACKUPS!.get("auth/2027-01-04"))!.arrayBuffer()), "auth-backup"));
     expect(auth.users).toHaveLength(1);
 
     const today = new Date().toISOString().slice(0, 10);
     await env.DB.batch([env.DB.prepare("INSERT INTO restores VALUES ('u1', ?, NULL)").bind(today), env.DB.prepare("INSERT INTO restores VALUES ('u1', '2020-01-01', NULL)"), env.DB.prepare("INSERT INTO problems VALUES (1, 'sprzątanie i kopia konta', 'Error')")]);
-    await hourly(mine, w.config, new Date("2027-01-04T05:17:00Z"));
+    await hourly(env, w.config, new Date("2027-01-04T05:17:00Z"));
     expect((await env.DB.prepare("SELECT result FROM restores ORDER BY day DESC").all()).results).toEqual([{ result: "ok, plików: 2" }, { result: "nie udało się" }]);
     expect(w.mail).toHaveLength(1);
     expect(w.mail[0]!.to).toBe("wlasciciel@example.com");

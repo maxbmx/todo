@@ -14,7 +14,7 @@
 - **ACC-02** Logowanie passkeyem z potwierdzeniem użytkownika (Face ID, Touch ID, PIN) spełnia oba składniki.
 - **ACC-03** Po kodzie e-mail na nowym urządzeniu wymagany jest drugi składnik: passkey, kod z aplikacji uwierzytelniającej albo jednorazowy kod odzyskiwania (ACC-06). Konto bez drugiego składnika nie ma dostępu do zadań, dopóki go nie doda.
 - **ACC-04** Nie ma haseł ani kodów SMS.
-- **ACC-05** Odpowiedź na podany e-mail jest taka sama, gdy konto istnieje, nie istnieje albo nie ma go na liście dopuszczonych. Do bety rejestracja jest zamknięta: tylko adresy z listy.
+- **ACC-05** Odpowiedź na podany e-mail jest taka sama, gdy konto istnieje, nie istnieje albo nie ma go na liście dopuszczonych. Do bety rejestracja jest zamknięta: tylko adres właściciela i adresy z listy.
 - **ACC-06** Przy włączaniu 2FA użytkownik dostaje 10 jednorazowych kodów odzyskiwania. Serwer trzyma tylko ich skróty; nowy zestaw unieważnia stary.
 - **ACC-07** Kto stracił wszystkie składniki, odzyskuje konto przez e-mail po 72 godzinach. Zalogowane urządzenia i e-mail dostają powiadomienie od razu i po każdej dobie; każde zalogowane urządzenie może to zatrzymać po potwierdzeniu drugim składnikiem, więc złodziej odblokowanego telefonu nie zablokuje właściciela.
 - **ACC-08** Ustawienia pokazują urządzenia i sesje (nazwa, ostatnie użycie, przybliżony kraj). Wylogowanie jednego lub wszystkich działa najpóźniej po minucie, także na otwartym połączeniu.

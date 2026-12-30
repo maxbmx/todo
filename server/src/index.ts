@@ -1,5 +1,5 @@
 /** Wejście do serwera. */
-import type { Config } from "./auth";
+import { cleanEmail, type Config } from "./auth";
 import { handle } from "./http";
 import { page } from "./pages";
 import { mailer } from "./mail";
@@ -12,7 +12,7 @@ function configOf(env: Env, ctx: ExecutionContext): Config | null {
   const send = mailer(env);
   if (!send) return null;
   return {
-    db: env.DB, pepper: env.PEPPER, key: env.MASTER_KEY, rpID: env.RP_ID, login: env.LOGIN_ORIGIN, app: env.APP_ORIGIN, send,
+    db: env.DB, pepper: env.PEPPER, key: env.MASTER_KEY, rpID: env.RP_ID, login: env.LOGIN_ORIGIN, app: env.APP_ORIGIN, send, owner: cleanEmail(env.OWNER_EMAIL) ?? undefined,
     human: (answer, ip) => turnstile(env.TURNSTILE_SECRET!, new URL(env.LOGIN_ORIGIN).hostname, answer, ip),
     later: (work) => ctx.waitUntil(work),
     base: (user) => env.ACCOUNT.jurisdiction("eu").getByName(user),

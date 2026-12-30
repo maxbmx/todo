@@ -14,6 +14,8 @@ import type { AccountBase } from "./account";
 const MIN = 60_000;
 const DAY = 86_400_000;
 export const CODE_MS = 10 * MIN;
+/** Tyle kodów na godzinę wysyłamy na jeden adres (SAFE-07). */
+export const CODES_PER_HOUR = 10;
 export const CODE_TRIES = 5;
 export const FLOW_MS = 30 * MIN;
 export const HANDOFF_MS = MIN;
@@ -32,6 +34,8 @@ export interface Config {
   login: string;
   app: string;
   send: Send;
+  /** Adres właściciela: ma dostęp bez listy dopuszczonych (ACC-05). */
+  owner?: string;
   /** Turnstile (SAFE-06). */
   human: (answer: string, ip: string) => Promise<boolean>;
   later: (work: Promise<unknown>) => void;
@@ -102,9 +106,9 @@ export class Auth {
     const f = await this.flow(id, "start", "code");
     const to = cleanEmail(email) ?? no("email");
     if (!(await this.c.human(String(human ?? ""), who.ip))) no("human");
-    const [byIp, byMail] = [await this.limit(`code-ip:${who.ip}`, 20, 60 * MIN), await this.limit(`code:${to}`, 5, 60 * MIN)];
+    const [byIp, byMail] = [await this.limit(`code-ip:${who.ip}`, 20, 60 * MIN), await this.limit(`code:${to}`, CODES_PER_HOUR, 60 * MIN)];
     if (!byIp || !byMail) no("wait");
-    const known = await this.one("SELECT 1 FROM users WHERE email = ?1 UNION SELECT 1 FROM allowed WHERE email = ?1", to);
+    const known = (await this.one("SELECT 1 FROM users WHERE email = ?1 UNION SELECT 1 FROM allowed WHERE email = ?1", to)) || to === this.c.owner;
     const code = digits();
     await this.q("UPDATE flows SET stage = 'code', email = ?, code = ?, code_until = ?, tries = 0 WHERE id = ?", to, await seal(this.c.pepper, `code:${f.id}:${known ? code : token()}`), this.c.now() + CODE_MS, f.id).run();
     if (known) this.c.later(this.c.send(letters.code(to, code, f.agent, f.country)));

@@ -6,8 +6,7 @@ import { encrypt } from "./crypto";
 export async function hourly(env: Env, config: Config, now: Date): Promise<void> {
   const auth = new Auth(config);
   const jobs: [string, () => Promise<string | null | void>][] = [["przypomnienia", () => auth.remind()], ["sprzątanie", () => auth.clean()]];
-  const owner = env.OWNER_EMAIL?.trim().toLowerCase();
-  if (owner) jobs.push(["dostęp właściciela", async () => void (await env.DB.prepare("INSERT OR IGNORE INTO allowed VALUES (?)").bind(owner).run())]);
+  const owner = config.owner;
   if (env.BACKUPS) {
     jobs.push(["odtworzenie z kopii", () => runRestores(env, config.base)]);
     if (now.getUTCHours() === 2) {
