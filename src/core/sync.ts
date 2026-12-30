@@ -101,23 +101,68 @@ export interface Reply {
   v: number;
   files: Files;
   last: number;
+  /** Rozpatrzone, ale nieprzyjęte (np. ponad limit). */
+  refused?: { id: string; reason: string }[];
 }
+
+/** Wszystko, co urządzenie pamięta o swoich zmianach; pliki z serwera są obok. */
+export interface Lists {
+  epoch: number;
+  /** Ostatnia znana wersja konta. */
+  base: number;
+  seq: number;
+  queue: Change[];
+  acked: Change[];
+  /** Zmiany nieprzyjęte przez serwer: zostają na ekranie i na urządzeniu jako błąd (SYNC-08). */
+  refused: { change: Change; reason: string }[];
+}
+export const emptyLists = (): Lists => ({ epoch: 0, base: 0, seq: 0, queue: [], acked: [], refused: [] });
+
+/**
+ * Listy po odpowiedzi serwera; null, gdy odpowiedź jest starsza niż to, co już wiemy.
+ * Czysta funkcja, bo wykonuje się w transakcji pamięci urządzenia, wspólnej dla wszystkich kart (SYNC-28).
+ */
+export function settle(l: Lists, r: Omit<Reply, "files">, now: number): Lists | null {
+  if (r.epoch === l.epoch && r.v < l.base) return null;
+  let { queue, acked, seq } = l;
+  if (r.epoch !== l.epoch) {
+    // Numery kolejne od nowa: gdy kopia była starsza niż 7 dni, części zmian już nie ma i zostałaby luka nie do przejścia.
+    // Pierwsze połączenie nowego urządzenia to też nowa epoka, ale bez zmian do ponowienia.
+    queue = [...acked, ...queue].filter((c) => c.seq > r.last).map((c, i) => ({ ...c, seq: r.last + 1 + i }));
+    seq = r.last + queue.length;
+    acked = [];
+  }
+  const why = new Map((r.refused ?? []).map((x) => [x.id, x.reason]));
+  const done = queue.filter((c) => c.seq <= r.last);
+  const kept = [...acked, ...done.filter((c) => !why.has(c.id))];
+  while (kept[0] && now - kept[0].at > KEEP_ACKED_MS) kept.shift();
+  return {
+    epoch: r.epoch, base: r.v, seq: Math.max(seq, r.last), acked: kept,
+    queue: queue.filter((c) => c.seq > r.last),
+    refused: [...l.refused, ...done.filter((c) => why.has(c.id)).map((change) => ({ change, reason: why.get(change.id)! }))],
+  };
+}
+
+interface Step { back: Op[]; again: Op[]; base: number; at: number }
+/** Tyle ostatnich akcji cofa ⌘Z. */
+const UNDO_STEPS = 100;
 
 /** Urządzenie: ostatnia kopia z serwera, kolejka niewysłanych zmian i to, co widzi użytkownik. */
 export class Device {
-  epoch = 0;
-  base = 0;
-  seq = 0;
+  lists = emptyLists();
   /** Różnica zegarów zmierzona przy połączeniu: czas serwera minus czas urządzenia. */
   offset = 0;
-  private server: Files = new Map();
+  server: Files = new Map();
   private view: State = emptyState();
-  queue: Change[] = [];
-  acked: Change[] = [];
-  private undoStack: { ops: Op[]; base: number; at: number }[] = [];
+  private done: Step[] = [];
+  private undone: Step[] = [];
 
   constructor(readonly dev: string, private newNum: () => string) {}
 
+  get epoch() { return this.lists.epoch; }
+  get base() { return this.lists.base; }
+  get queue() { return this.lists.queue; }
+  get acked() { return this.lists.acked; }
   get files(): Files {
     return this.view.files;
   }
@@ -125,26 +170,36 @@ export class Device {
     return Object.fromEntries([...this.files.values()].map((f) => [f.path, fileText(f)]));
   }
 
-  /** Akcja użytkownika: nowe treści plików. Zwraca false, gdy nic się nie zmieniło. */
-  save(after: Record<string, string>, at: number): boolean {
+  /** Akcja użytkownika: nowe treści plików. Zwraca null, gdy nic się nie zmieniło. */
+  save(after: Record<string, string>, at: number): Change | null {
     const before = this.files;
     const next = align(before, after, this.newNum);
     const ops = deriveOps(before, next);
-    if (!ops.length) return false;
-    this.undoStack.push({ ops: inverseOps(before, next), base: this.base, at });
-    this.push({ ops, base: this.base, at });
-    return true;
+    if (!ops.length) return null;
+    this.done.push({ back: inverseOps(before, next), again: ops, base: this.base, at });
+    if (this.done.length > UNDO_STEPS) this.done.shift();
+    this.undone = [];
+    return this.push({ ops, base: this.base, at });
   }
   /** ⌘Z: cofa ostatnią własną zmianę z tego urządzenia. */
-  undo(): boolean {
-    const last = this.undoStack.pop();
-    if (last) this.push({ ...last, undo: true });
-    return !!last;
+  undo(): Change | null {
+    const last = this.done.pop();
+    if (!last) return null;
+    this.undone.push(last);
+    return this.push({ ops: last.back, base: last.base, at: last.at, undo: true });
   }
-  private push(c: Pick<Change, "ops" | "base" | "at" | "undo">): void {
-    const change: Change = { protocol: PROTOCOL, id: this.newNum(), dev: this.dev, seq: ++this.seq, ...c };
-    this.queue.push(change);
+  /** ⌘⇧Z: ponawia cofniętą zmianę, też tylko tam, gdzie nikt inny nic nie zmienił. */
+  redo(at: number): Change | null {
+    const last = this.undone.pop();
+    if (!last) return null;
+    this.done.push({ ...last, base: this.base, at });
+    return this.push({ ops: last.again, base: this.base, at, undo: true });
+  }
+  private push(c: Pick<Change, "ops" | "base" | "at" | "undo">): Change {
+    const change: Change = { protocol: PROTOCOL, id: this.newNum(), dev: this.dev, seq: ++this.lists.seq, ...c };
+    this.lists.queue.push(change);
     applyOps(this.view, change);
+    return change;
   }
 
   /** Zmiany do wysłania, z czasem poprawionym o różnicę zegarów. */
@@ -154,21 +209,16 @@ export class Device {
 
   /** Stan z serwera. Po zmianie epoki wraca do kolejki wszystko, czego serwer już nie pamięta (SYNC-29). */
   receive(r: Reply, now: number): void {
-    if (r.epoch === this.epoch && r.v < this.base) return; // spóźniona odpowiedź
-    if (r.epoch !== this.epoch) {
-      // Numery kolejne od nowa: gdy kopia była starsza niż 7 dni, części zmian już nie ma i zostałaby luka nie do przejścia.
-      this.queue = [...this.acked, ...this.queue].filter((c) => c.seq > r.last).map((c, i) => ({ ...c, seq: r.last + 1 + i }));
-      this.seq = r.last + this.queue.length;
-      this.acked = [];
-      this.epoch = r.epoch;
-    }
-    this.acked.push(...this.queue.filter((c) => c.seq <= r.last));
-    this.queue = this.queue.filter((c) => c.seq > r.last);
-    while (this.acked[0] && now - this.acked[0].at > KEEP_ACKED_MS) this.acked.shift();
-    this.server = r.files;
-    this.base = r.v;
-    this.view = { ...emptyState(), files: new Map(this.server) };
-    for (const c of this.queue) applyOps(this.view, c);
+    const lists = settle(this.lists, r, now);
+    if (lists) this.load(lists, r.files);
+  }
+  /** Przyjmuje stan z pamięci urządzenia i układa na nim zmiany, których serwer jeszcze nie ma. */
+  load(lists: Lists, server: Files): void {
+    this.lists = lists;
+    this.server = server;
+    this.view = { ...emptyState(), files: new Map(server) };
+    for (const { change } of lists.refused) applyOps(this.view, change);
+    for (const c of lists.queue) applyOps(this.view, c);
   }
 }
 

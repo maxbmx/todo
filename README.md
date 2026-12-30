@@ -1,6 +1,6 @@
 # Todo
 
-Szybkie listy zadań w zwykłych plikach Markdown, w Twoim folderze z notatkami – tak jak w Obsidianie. Bez konta, serwera i śledzenia.
+Szybkie listy zadań w zwykłych plikach Markdown, w Twoim folderze z notatkami – tak jak w Obsidianie. Bez śledzenia, a konto i serwer nie są potrzebne.
 
 **[Otwórz w przeglądarce](https://maxbmx.github.io/todo/)** · [przykładowe listy](https://maxbmx.github.io/todo/?demo) (nic nie jest zapisywane)
 
@@ -93,7 +93,7 @@ node scripts/icons.mjs  # wszystkie ikony z app-icon.svg
 | `src/vault/` | dostęp do folderu: komputer, przeglądarka, tryb pokazowy |
 | `src/app/`, `src/ui/` | stan aplikacji i przeciąganie, komponenty i style |
 | `src/platform/`, `src-tauri/` | funkcje systemu, powłoka aplikacji na komputer |
-| `server/` | serwer konta z synchronizacją, w budowie, jeszcze nieużywany przez aplikację |
+| `server/` | serwer konta z synchronizacją (nieobowiązkowy, przed pierwszym uruchomieniem): [server/README.md](server/README.md) |
 | `tests/`, `e2e/`, `e2e-ios/` | testy: jednostkowe, w przeglądarkach, na symulatorze iPhone'a |
 | `specs/` | specyfikacja: każde wymaganie ma numer i test |
 
@@ -101,7 +101,7 @@ Każda zmiana zaczyna się od specyfikacji: zasady w [AGENTS.md](AGENTS.md), map
 
 ## Bezpieczeństwo
 
-Aplikacja nie łączy się z żadnym serwerem i ma dostęp tylko do wskazanego folderu. Szczegóły i zgłaszanie problemów: [SECURITY.md](SECURITY.md).
+Bez konta aplikacja nie łączy się z żadnym serwerem i ma dostęp tylko do wskazanego folderu. Szczegóły i zgłaszanie problemów: [SECURITY.md](SECURITY.md).
 
 ## Licencja
 

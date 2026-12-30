@@ -50,4 +50,10 @@ Jeden komponent = jeden wygląd i jedno zachowanie na Macu i iPhonie. Tokeny: [t
 | Wyszukiwanie (Mac) | `src/ui/SearchModal.svelte` | tło `card`, `shadow-dlg`, pod spodem `scrim` | ↑ ↓ Enter Esc |
 | Ustawienia | `src/ui/Settings.svelte` | okno 480 px (iPhone: cały ekran), grupy `card` | Esc, „Gotowe” |
 | Ekran startowy | `src/ui/Welcome.svelte` | treść maks. 420 px | wybór folderu |
+| Logowanie | `src/ui/Login.svelte` | treść maks. 420 px na `bg-2`, grupy `card`, przyciski 48 px | osobny adres i osobny build; kroki: e-mail, kod, drugi składnik, zabezpieczenie konta |
+| Konto w Ustawieniach | `src/ui/AccountSettings.svelte` | grupy `card` jak w Ustawieniach | podstrony: zabezpieczenia, urządzenia, potwierdzenie, wylogowanie (ACC-08, ACC-11, ACC-13) |
+| Stan synchronizacji | `src/ui/SyncLine.svelte` | jedna linia, 12 px `muted` (iPhone 15 px), problem `red` z ikoną | niewidoczny, gdy wszystko jest wysłane (SYNC-13); `role="status"` |
+| Pole kodu | `src/ui/CodeField.svelte` | 56 px, `card`, cyfry 28 px z odstępem, błąd: ramka `red` | podpowiedź kodu z systemu |
+| Kody odzyskiwania | `src/ui/RecoveryCodes.svelte` | `card`, dwie kolumny, pismo o stałej szerokości | „Kopiuj”, „Zapisz plik” |
+| Połączenie aplikacji z kodami | `src/ui/TotpSetup.svelte` | kod QR 180 px, zawsze ciemny na jasnym (inaczej część aparatów go nie czyta) | przycisk otwierający aplikację, klucz do przepisania |
 | Potwierdzenie, komunikat, skróty, kopia przeciąganego zadania | `src/ui/Overlays.svelte` | okno `shadow-dlg`; komunikat tło `toast`, „Cofnij” w `toast-action` | „Cofnij” cofa tylko swoją zmianę (UNDO-04) |

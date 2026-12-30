@@ -11,7 +11,7 @@ Folder z listami, motyw, dźwięki i wibracje oraz informacja o autorze (SET-01,
 ## 3. Hierarchia komponentów
 - Settings
   - Bar: tytuł „Ustawienia” / „Otwórz folder”, „Gotowe”
-  - Section „Folder z listami”: nazwa folderu, ścieżka, „Otwórz inny folder ›”
+  - Section „Folder z listami”: nazwa folderu, ścieżka, „Otwórz inny folder ›”; po zalogowaniu zamiast niej grupa konta ([account.md](./account.md))
   - Section „Wygląd”: przełącznik Jak system / Jasny / Ciemny
   - Section „Dźwięki” / „Dźwięki i wibracje”: Switch „Dźwięki”, Switch „Wibracje” (tylko gdzie działają)
   - Note: jak aplikacja zapisuje pliki

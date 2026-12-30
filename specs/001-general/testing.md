@@ -7,6 +7,8 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 3. `node scripts/coverage.mjs` – każde wymaganie (`GEN-01`, `TASK-05`…) ma test albo wpis „Bez testu automatycznego” w `tests.md` swojego obszaru, a linki, pliki i ID wymienione w dokumentach istnieją i każdy plik testów jest w tabeli niżej,
 4. `playwright` – e2e na Macu (Chrome) i iPhonie (Chrome); CI dodatkowo Safari (WebKit).
 
+Tryb konta: `npm run e2e:account` (prawdziwy serwer, aplikacja i strona logowania pod trzema adresami; tylko Chrome, bo programowy klucz dostępu ma tylko on) i `npm test` w `server/`.
+
 ## Pliki testów
 
 | Obszar | e2e | Jednostkowe |
@@ -19,7 +21,9 @@ Każda zmiana ma testy ze wszystkich czterech rodzajów, które jej dotyczą. Pr
 | 006 Kosz i cofanie | `e2e/trash-undo.spec.ts` | `document`, `task` |
 | 007 Wyszukiwanie | `e2e/search.spec.ts` | `merge` |
 | 009 Ustawienia | `e2e/settings.spec.ts` | `version`, `sound` |
-| 010 Synchronizacja | – (etap 1b) | `actions`, `concurrent`, `sync-random`, `filename` |
+| 010 Synchronizacja | `e2e-account/account.spec.ts` | `actions`, `concurrent`, `sync-random`, `filename`, `engine`, `server/test/account`, `server/test/upkeep`, `server/test/limits` |
+| 011 Konto | `e2e-account/account.spec.ts` | `server/test/auth` |
+| 014 Bezpieczeństwo | `e2e-account/account.spec.ts` | `deploy`, `server/test/auth`, `server/test/upkeep`, `server/test/limits` |
 
 Wspólne funkcje e2e: `e2e/helpers.ts`, także dostęp do plików trybu pokazowego: `files`, `file`, `external` (zmiana z zewnątrz), `failWrites` (błąd zapisu), `undo`, `redo`. Testy tylko na telefon są w bloku `test.describe("iPhone", …)` z `phoneOnly()`.
 

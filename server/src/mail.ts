@@ -13,3 +13,32 @@ export const letters = {
   newEmail: (to: string, code: string): Letter => ({ to, subject: `${code} to kod zmiany adresu w Todo`, text: `Kod: ${code}\n\nWpisz go w Todo, żeby używać tego adresu do logowania. Jest ważny 10 minut.${foot}` }),
   oldEmail: (to: string, link: string): Letter => ({ to, subject: "Zmieniono adres e-mail konta Todo", text: `Ten adres nie służy już do logowania do Todo.\n\nJeśli to nie Ty, cofnij zmianę w ciągu 7 dni: ${link}${foot}` }),
 };
+
+/**
+ * Dwaj dostawcy: Cloudflare i Resend. MAIL_FIRST wybiera pierwszego bez wdrożenia, a gdy zawiedzie, próbuje drugi (SAFE-20).
+ * Null, gdy żaden nie jest skonfigurowany.
+ */
+export function mailer(env: Env): Send | null {
+  const from = env.MAIL_FROM;
+  const ways: Partial<Record<"cloudflare" | "resend", Send>> = {
+    ...(env.EMAIL && from && { cloudflare: async (l: Letter) => void (await env.EMAIL!.send({ from: { email: from, name: "Todo" }, to: l.to, subject: l.subject, text: l.text })) }),
+    ...(env.RESEND_KEY && from && {
+      resend: async (l: Letter) => {
+        const r = await fetch("https://api.resend.com/emails", { method: "POST", headers: { authorization: `Bearer ${env.RESEND_KEY}`, "content-type": "application/json" }, body: JSON.stringify({ from: `Todo <${from}>`, to: [l.to], subject: l.subject, text: l.text }) });
+        if (!r.ok) throw new Error(`resend ${r.status}`);
+      },
+    }),
+  };
+  const order = (env.MAIL_FIRST === "resend" ? ["resend", "cloudflare"] : ["cloudflare", "resend"]).flatMap((k) => ways[k as "resend"] ?? []);
+  if (!order.length) return null;
+  return async (letter) => {
+    for (const [i, send] of order.entries()) {
+      try {
+        return await send(letter);
+      } catch (e) {
+        console.error("e-mail nie wyszedł", i, e instanceof Error ? e.name : ""); // bez adresu i treści
+        if (i === order.length - 1) throw e;
+      }
+    }
+  };
+}

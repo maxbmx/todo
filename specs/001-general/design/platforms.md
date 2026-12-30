@@ -2,7 +2,9 @@
 
 Każda zmiana obowiązuje na wszystkich platformach. Ten plik opisuje tylko to, co się różni.
 
-**Dostęp do plików:** aplikacja na komputer oraz Chrome i Edge na komputerze czytają i zapisują wybrany folder. Safari (także na iPhonie, z ekranu początkowego) i Firefox nie dają stronom dostępu do folderów, więc działa tam tylko tryb pokazowy (SET-01).
+**Dostęp do plików:** aplikacja na komputer oraz Chrome i Edge na komputerze czytają i zapisują wybrany folder. Safari (także na iPhonie, z ekranu początkowego) i Firefox nie dają stronom dostępu do folderów, więc bez konta działa tam tylko tryb pokazowy (SET-01).
+
+**Konto (nieobowiązkowe):** działa w każdej przeglądarce, także bez sieci; kopia zadań i kolejka zmian są w pamięci przeglądarki, osobno dla każdego konta. Na iPhonie Safari i aplikacja z ekranu początkowego mają osobną pamięć i osobne logowanie (SYNC-14). Synchronizacja folderu na Macu: etap 2. Ekrany: [ui/account.md](./ui/account.md).
 
 | | Mac / Windows (Tauri, przeglądarka) | iPhone (Safari, aplikacja na ekranie początkowym) |
 | --- | --- | --- |

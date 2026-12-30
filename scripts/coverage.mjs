@@ -2,7 +2,7 @@
 /*
  * Pokrycie wymagań testami (specs/README.md).
  * - Każde ID wymagania (`**TASK-05**` w specs/0NN-nazwa/spec.md) musi występować w nazwie testu
- *   (e2e/*.spec.ts: test("…"), tests/*.test.ts: describe/it("…")) albo w sekcji
+ *   (e2e i e2e-account: test("…"), tests i server/test: describe/it("…")) albo w sekcji
  *   „Bez testu automatycznego” w tests.md obszaru.
  * - Wymaganie wycofane (`- **NOTE-01** (wycofane RRRR-MM-DD) …`) nie potrzebuje testu, a żaden test nie może mieć jego ID.
  * - Wymaganie planowane (`- **SYNC-01** (planowane, etap 1) …`) nie potrzebuje testu do wdrożenia; wtedy oznaczenie się usuwa.
@@ -19,7 +19,7 @@ const root = join(import.meta.dirname, "..");
 const write = process.argv.includes("--write");
 
 const tests = [];
-for (const [dir, re] of [["e2e", /\.spec\.ts$/], ["tests", /\.test\.ts$/]]) {
+for (const [dir, re] of [["e2e", /\.spec\.ts$/], ["e2e-account", /\.spec\.ts$/], ["tests", /\.test\.ts$/], ["server/test", /\.test\.ts$/]]) {
   for (const f of readdirSync(join(root, dir)).filter((n) => re.test(n) && n !== "coverage.test.ts").sort()) tests.push(...testsIn(`${dir}/${f}`, readFileSync(join(root, dir, f), "utf8")));
 }
 

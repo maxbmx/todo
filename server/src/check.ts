@@ -45,13 +45,13 @@ const change = shape({
   seq: (v) => int(v) && v !== 0,
   base: int,
   at: (v) => typeof v === "number" && Number.isFinite(v),
-  jumped: maybe(oneOf(true)),
-  undo: maybe(oneOf(true)),
+  jumped: maybe(oneOf(true, false)),
+  undo: maybe(oneOf(true, false)),
   ops: (v) => Array.isArray(v) && v.every(op),
 });
 
 /** Zmiana z urządzenia. Nie ma w niej numeru urządzenia: ten pochodzi z sesji (SAFE-01). */
-export type SentChange = Omit<Change, "dev"> & { jumped?: true };
+export type SentChange = Omit<Change, "dev">;
 export interface SyncRequest {
   /** Epoka i wersja konta, które zna urządzenie. */
   epoch: number;
@@ -59,7 +59,9 @@ export interface SyncRequest {
   /** Zegar urządzenia w chwili wysyłki: z niego serwer liczy różnicę zegarów (SYNC-06). */
   sentAt: number;
   changes: SentChange[];
+  /** Suma kontrolna plików, które urządzenie ma w wersji `v` (SAFE-19). */
+  sum?: string;
 }
-const request = shape({ epoch: int, v: int, sentAt: (v) => typeof v === "number" && Number.isFinite(v), changes: (v) => Array.isArray(v) && v.length <= CHANGES_PER_REQUEST && v.every(change) });
+const request = shape({ epoch: int, v: int, sentAt: (v) => typeof v === "number" && Number.isFinite(v), changes: (v) => Array.isArray(v) && v.length <= CHANGES_PER_REQUEST && v.every(change), sum: maybe((v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v)) });
 
 export const isRequest = (v: unknown): v is SyncRequest => request(v);

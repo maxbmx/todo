@@ -69,6 +69,7 @@ async function login(request: Request, url: URL, env: Env, auth: Auth): Promise<
   const b = parse(text);
   const f = b.flow;
   const routes: Record<string, () => Promise<unknown>> = {
+    "/api/shared": () => auth.setShared(f, b.shared),
     "/api/code": async () => void (await auth.sendCode(f, b.email, b.human, visitor(request))),
     "/api/code/check": () => auth.checkCode(f, b.code),
     "/api/passkey/options": () => auth.passkeyOptions(f),
@@ -105,11 +106,11 @@ async function account(request: Request, url: URL, auth: Auth, config: Config, e
     const b = parse(text);
     const key = deviceKey(b.key);
     if (!key || !(await signed(config.pepper, key, proof, method, signedUrl, text, config.now()))) throw new Refused("session");
-    return done(await auth.begin(key, b.shared === true, visitor(request)));
+    return done(await auth.begin(key, visitor(request)));
   }
   if (path === "/session") {
     const s = await auth.exchange(parse(text).code, proof, signedUrl, text, visitor(request));
-    return done(null, { "set-cookie": `${COOKIE}=${s.cookie}; Path=/; Secure; HttpOnly; SameSite=Strict${s.shared ? "" : "; Max-Age=34560000"}` });
+    return done({ account: s.account, email: s.email, shared: s.shared }, { "set-cookie": `${COOKIE}=${s.cookie}; Path=/; Secure; HttpOnly; SameSite=Strict${s.shared ? "" : "; Max-Age=34560000"}` });
   }
 
   const cookie = /(?:^|;\s*)__Host-todo=([\w-]+)/.exec(request.headers.get("cookie") ?? "")?.[1] ?? null;

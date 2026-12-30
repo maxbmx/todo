@@ -37,3 +37,41 @@ describe("SAFE-22 złośliwe pliki o największym rozmiarze", () => {
       expect(ms).toBeLessThan(1000);
     }, 120_000);
 });
+
+test("SAFE-15 SYNC-09 konto z 5000 zadań w 100 listach: 95% zapisów poniżej 50 ms", async () => {
+  let n = 0;
+  const device = new Device("A", () => `n${++n}`);
+  const base = env.ACCOUNT.getByName("obciążenie");
+  const lists = Object.fromEntries(Array.from({ length: 100 }, (_, i) => [`lista-${i}.md`, `# Lista ${i}\n\n${Array.from({ length: 50 }, (_, j) => `- [ ] Zadanie ${i}-${j} 📅 2026-12-30\n    opis zadania\n`).join("")}`]));
+  const send = async () => {
+    const body = JSON.stringify({ epoch: device.epoch, v: device.base, sentAt: Date.now(), changes: device.queue.map(({ dev: _, ...c }) => c) });
+    const start = performance.now();
+    const r = (await base.sync("A", body)) as SyncAnswer;
+    const ms = performance.now() - start;
+    if (!r.ok) throw new Error(r.reason);
+    return { r, ms };
+  };
+  const first = await send();
+  device.lists.epoch = first.r.epoch;
+  for (const [path, content] of Object.entries(lists)) device.save({ ...device.contents, [path]: content }, Date.now());
+  for (let left = device.queue.splice(0); left.length; left = left.slice(50)) {
+    device.queue.push(...left.slice(0, 50));
+    await send();
+    device.queue.splice(0);
+  }
+  const { r } = await send();
+  device.lists.base = r.v;
+  const times: number[] = [];
+  for (let i = 0; i < 100; i++) {
+    const path = `lista-${i}.md`;
+    device.save({ ...device.contents, [path]: device.contents[path]!.replace(`Zadanie ${i}-7 `, `Zmienione ${i} `) }, Date.now());
+    const x = await send();
+    times.push(x.ms);
+    expect(x.r.refused).toEqual([]);
+    device.queue.splice(0);
+    device.lists.base = x.r.v;
+  }
+  times.sort((a, b) => a - b);
+  console.log("5000 zadań", `mediana ${times[50]!.toFixed(1)} ms`, `95% ${times[94]!.toFixed(1)} ms`);
+  expect(times[94]).toBeLessThan(50);
+}, 120_000);

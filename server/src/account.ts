@@ -1,11 +1,16 @@
 /** Baza jednego konta. Zmiany wykonują się po kolei, bo obiekt działa w jednym wątku. */
 import { DurableObject } from "cloudflare:workers";
-import { fileText } from "../../src/core/outline";
-import { PROTOCOL, type Change } from "../../src/core/change";
-import { Account, madeAt, type AccountData } from "../../src/core/sync";
+import { createHash } from "node:crypto";
+import { readMeta } from "../../src/core/meta";
+import { fileText, isTask, type TaskNode } from "../../src/core/outline";
+import { parseTask } from "../../src/core/task";
+import { PROTOCOL, type Change, type Op } from "../../src/core/change";
+import { Account, madeAt, WAIT_MS, type AccountData } from "../../src/core/sync";
+import { sumText } from "../../src/sync/wire";
 import { isRequest, type SyncRequest } from "./check";
 import { ACCOUNT_BYTES, FILE_BYTES, FILES, OPS_PER_CHANGE, REQUEST_BYTES } from "./limits";
 import { Store } from "./store";
+import { backupName, pack, unpack } from "./backup";
 
 export interface SyncReply {
   ok: true;
@@ -22,6 +27,8 @@ export interface SyncReply {
 }
 export type SyncAnswer = SyncReply | { ok: false; reason: "request" | "protocol" };
 
+const DAY = 86_400_000;
+export const TRASH_MS = 30 * DAY;
 const bytes = (s: string) => new TextEncoder().encode(s).length;
 
 export class AccountBase extends DurableObject<Env> {
@@ -31,7 +38,8 @@ export class AccountBase extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.store = new Store(ctx.storage.sql);
+    if (!env.MASTER_KEY) throw new Error("brak klucza głównego");
+    this.store = new Store(ctx.storage.sql, env.MASTER_KEY);
     this.open(this.store.load());
     if (!this.account.data.state.files.size && !this.account.data.state.v) this.start();
   }
@@ -59,10 +67,13 @@ export class AccountBase extends DurableObject<Env> {
     if (request.changes.some((c) => c.protocol > PROTOCOL)) return { ok: false, reason: "protocol" };
     const now = Date.now();
     const v = this.account.data.state.v;
+    // Ta sama wersja, a inna treść: kopia na urządzeniu jest uszkodzona. Dostaje pliki od nowa, kolejka zostaje (SAFE-19).
+    const damaged = request.sum !== undefined && request.epoch === this.account.data.epoch && request.v === v && request.sum !== this.digest();
+    if (damaged) this.ctx.waitUntil(this.problem("rozbieżność danych na urządzeniu", "suma kontrolna"));
     // Inna epoka: urządzenie najpierw musi się dowiedzieć o odtworzeniu z kopii i ułożyć kolejkę od nowa (SYNC-29).
     if (request.epoch === this.account.data.epoch) for (const c of request.changes) if (!this.receive(dev, c, request.sentAt, now)) break;
     if (this.account.data.state.v !== v) this.tell(dev);
-    return this.reply(dev, request);
+    return this.reply(dev, damaged ? { ...request, v: -1 } : request);
   }
 
   private receive(dev: string, sent: SyncRequest["changes"][number], sentAt: number, now: number): boolean {
@@ -84,11 +95,98 @@ export class AccountBase extends DurableObject<Env> {
     }
     try {
       this.ctx.storage.transactionSync(() => this.store.save(before, this.account.data, change, answer.lost, now));
+      this.wakeLater(this.account.data.waiting.length ? WAIT_MS + 1000 : DAY);
     } catch (e) {
       this.open(before); // nic się nie zapisało, więc pamięć też wraca
       throw e;
     }
     return true;
+  }
+
+  // ——— praca w tle: raz na dobę po zmianie ———
+  private wakeLater(ms: number): void {
+    this.ctx.waitUntil(this.ctx.storage.getAlarm().then((at) => (at === null || at > Date.now() + ms ? this.ctx.storage.setAlarm(Date.now() + ms) : undefined)));
+  }
+  override async alarm(): Promise<void> {
+    this.wakeLater(DAY); // najpierw następny raz: błąd niżej nie może zatrzymać sprzątania na zawsze
+    try {
+      await this.maintain(Date.now());
+    } catch (e) {
+      await this.problem("sprzątanie i kopia konta", e instanceof Error ? e.name : "błąd");
+    }
+  }
+  /** Trafia do właściciela przy najbliższej pracy w tle, bez danych użytkownika (SAFE-12). */
+  private async problem(name: string, what: string): Promise<void> {
+    await this.env.DB.prepare("INSERT INTO problems VALUES (?, ?, ?)").bind(Date.now(), name, what).run().catch(() => console.error(name, what));
+  }
+  /** Kosz, historia i kopia zapasowa. Osobna metoda z czasem, żeby dało się ją sprawdzić. */
+  async maintain(now: number): Promise<void> {
+    this.serverChange(this.emptyOldTrash(now), now);
+    this.ctx.storage.transactionSync(() => this.store.thin(now));
+    this.open(this.store.load()); // pamięć bez tego, co właśnie zniknęło z historii
+    await this.backup(now);
+    // Konto, na którym nic się nie zmienia, zasypia, gdy nie ma już czego sprzątać.
+    if (!this.store.busy(now)) await this.ctx.storage.deleteAlarm();
+  }
+  private serverChange(ops: Op[], now: number): void {
+    const { state, last } = this.account.data;
+    const waiting = this.account.data.waiting.length > 0;
+    if (!ops.length && !waiting) return;
+    this.take({ protocol: PROTOCOL, id: `server-${crypto.randomUUID()}`, dev: "server", seq: (last.get("server") ?? 0) + 1, base: state.v, at: now, ops: ops.slice(0, OPS_PER_CHANGE) }, now); // reszta jutro
+    this.tell("");
+  }
+  /** SYNC-17: 30 dni od przyjęcia usunięcia przez serwer. Data w pliku i zegar urządzenia nic nie znaczą. */
+  private emptyOldTrash(now: number): Op[] {
+    const { state } = this.account.data;
+    // Bez śladu, kto i kiedy usunął, nic nie znika. Zmiana starsza niż dziennik (90 dni) jest na pewno stara.
+    const old = (...keys: string[]) => { const r = keys.map((k) => state.regs.get(k)).find(Boolean); return !!r && (this.store.received(r.id) ?? 0) <= now - TRASH_MS; };
+    const ops: Op[] = [];
+    for (const f of state.files.values()) {
+      let kept = 0;
+      for (const top of f.parts.flatMap((p) => p.items.filter(isTask))) {
+        const gone = (t: TaskNode) => parseTask(t.line)?.status === "-" && old(`${t.num}.status`);
+        const all = gone(top);
+        for (const s of [...top.subs].reverse()) if (all || gone(s)) ops.push({ op: "task.purge", num: s.num });
+        if (all) ops.push({ op: "task.purge", num: top.num }); else kept++;
+      }
+      if (!kept && f.num !== "inbox" && readMeta(fileText(f)).deleted && old(`${f.num}.meta.deleted`, `${f.num}.self`)) ops.push({ op: "list.remove", num: f.num });
+    }
+    return ops;
+  }
+  /** Zaszyfrowana kopia poza bazą, tylko gdy coś się zmieniło (SAFE-09). */
+  private async backup(now: number): Promise<void> {
+    const v = this.account.data.state.v;
+    if (!this.env.BACKUPS || this.store.note("backup") === v) return;
+    await this.env.BACKUPS.put(backupName(this.ctx.id.toString(), now), await pack(this.store.dump()));
+    this.store.setNote("backup", v);
+  }
+  /** Odtwarza konto z kopii. Nowa epoka każe urządzeniom dosłać to, czego w kopii nie ma (SYNC-29). */
+  restoreDay(day: string): Promise<{ v: number; files: number }> {
+    return this.restore(backupName(this.ctx.id.toString(), Date.parse(day)));
+  }
+  async restore(name: string): Promise<{ v: number; files: number }> {
+    const copy = await this.env.BACKUPS?.get(name);
+    if (!copy) throw new Error("nie ma takiej kopii");
+    const dump = await unpack(await copy.arrayBuffer());
+    const v = Math.max(this.account.data.state.v, Date.now()) + 1;
+    this.ctx.storage.transactionSync(() => {
+      Store.fill(this.ctx.storage.sql, dump);
+      this.store = new Store(this.ctx.storage.sql, this.env.MASTER_KEY!);
+      this.store.setNote("v", v);
+      this.store.setNote("epoch", v);
+    });
+    this.open(this.store.load());
+    this.tell("");
+    return { v, files: this.account.data.state.files.size };
+  }
+  /** Suma kontrolna treści: porównuje ją próba odtworzenia. */
+  digest(): string {
+    return createHash("sha256").update(sumText([...this.account.data.state.files.values()].map((f) => ({ num: f.num, path: f.path, content: fileText(f) })))).digest("hex");
+  }
+  async erase(): Promise<void> {
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+    this.ctx.abort("konto usunięte");
   }
 
   private refuse(change: Change, reason: string, now: number): true {

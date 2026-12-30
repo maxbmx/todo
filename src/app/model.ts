@@ -1,3 +1,4 @@
+import { tokensOf, type ListFile } from "../core/outline";
 import { subtasksOf, tasksIn, titleOf, sectionsOf, type TaskRef } from "../core/document";
 import { readMeta, splitTags } from "../core/meta";
 
@@ -115,30 +116,35 @@ export function buildLists(files: Record<string, string>, inboxPath: string): Ui
 }
 
 /** Zadania ostatnio odczytanych plików: zmiana jednej listy nie czyta od nowa pozostałych (GEN-09). */
-const parsed = new Map<string, { content: string; tasks: UiTask[] }>();
+const parsed = new Map<string, { content: string; numbered?: ListFile; tasks: UiTask[] }>();
 
 /** Zadania najwyższego poziomu ze wszystkich plików; podzadania są w ich `subs`. */
-export function buildTasks(files: Record<string, string>): UiTask[] {
+export function buildTasks(files: Record<string, string>, numbered?: (path: string) => ListFile | undefined): UiTask[] {
   for (const path of parsed.keys()) if (!(path in files)) parsed.delete(path);
   return Object.keys(files).filter(isListFile).flatMap((path) => {
     const content = files[path] ?? "";
     const known = parsed.get(path);
-    if (known?.content === content) return known.tasks;
-    const tasks = tasksOfFile(path, content);
-    parsed.set(path, { content, tasks });
+    const file = numbered?.(path);
+    if (known?.content === content && known.numbered === file) return known.tasks;
+    const tasks = tasksOfFile(path, content, file);
+    parsed.set(path, { content, numbered: file, tasks });
     return tasks;
   });
 }
 
-function tasksOfFile(path: string, content: string): UiTask[] {
+function tasksOfFile(path: string, content: string, file?: ListFile): UiTask[] {
   const out: UiTask[] = [];
-  /** Id = miejsce (plik albo zadanie nadrzędne) + treść + które to wystąpienie tej treści. */
+  const nums = file && tokensOf(file).map((t) => t.num);
+  /**
+   * Id = miejsce (plik albo zadanie nadrzędne) + treść + które to wystąpienie tej treści.
+   * Na koncie zadanie ma stały numer (SYNC-05), więc cudza zmiana tytułu nie przerywa edycji ani zaznaczenia.
+   */
   const make = (ref: TaskRef, prefix: string, seen: Map<string, number>, parent: string | null): UiTask => {
     const key = ref.task.text;
     const n = seen.get(key) ?? 0;
     seen.set(key, n + 1);
     const { title, tags } = splitTags(key);
-    return { id: `${prefix}\u0000${key}\u0000${n}`, ref, path: ref.path, title: title || key, tags, notes: ref.notes, done: ref.task.done, section: ref.section, deleted: ref.task.status === "-", parent, subs: [] };
+    return { id: nums?.[ref.line] || `${prefix}\u0000${key}\u0000${n}`, ref, path: ref.path, title: title || key, tags, notes: ref.notes, done: ref.task.done, section: ref.section, deleted: ref.task.status === "-", parent, subs: [] };
   };
   const refs = tasksIn({ path, content });
   const subs = subtasksOf(content, refs);

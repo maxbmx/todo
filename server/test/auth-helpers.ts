@@ -72,8 +72,9 @@ export class Browser {
   }
 
   async begin(shared = false): Promise<void> {
-    const r = await this.api("/begin", { key: this.jwk, shared });
+    const r = await this.api("/begin", { key: this.jwk });
     this.flow = r.data.flow;
+    if (shared) await this.page("/shared", { shared });
   }
   async mailCode(email: string): Promise<Json> {
     await this.page("/code", { email, human: "ok" });

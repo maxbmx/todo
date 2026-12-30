@@ -16,6 +16,7 @@ import type { Task } from "../core/task";
 import { createKV } from "../platform/kv";
 import { platformKind, type PlatformKind } from "../platform/os";
 import { DemoVault, forgetBrowserVaults, pickVault, restoreVault, vaultSupport, type SavedVault, type Vault } from "../vault";
+import { account } from "./account.svelte";
 import { openCount, buildLists, buildTasks, clampSide, fold, isListFile, isPlainFile, LIST_COLORS, slug, type UiList, type UiTask } from "./model";
 
 /** Po tylu dniach usunięte zadania znikają z plików. */
@@ -118,6 +119,8 @@ class Store {
   menu = $state.raw<{ id: string; rect: { left: number; right: number; top: number; bottom: number }; cursor: boolean } | null>(null);
   /** Zadanie, które ma przejść do edycji w miejscu (Enter na zaznaczonym). */
   editing = $state<string | null>(null);
+  /** Zadanie edytowane w miejscu: zostaje na liście, nawet gdy ktoś odhaczy je na innym urządzeniu. */
+  typing = $state<string | null>(null);
   /** Nowe zadanie wpisywane w miejscu: wiersz na końcu sekcji ("sec:<nazwa>", "sec:" = bez sekcji) albo podzadań ("sub:<id zadania>"). */
   inline = $state<string | null>(null);
   confirm = $state<{ kind: "task"; id: string } | { kind: "list"; path: string } | { kind: "trash" } | null>(null);
@@ -146,13 +149,15 @@ class Store {
   sbPeek = $state(false);
 
   // ---- pochodne ----
-  inboxPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}inbox.md`);
+  /** Podfolder z listami; na koncie nie ma folderów (SYNC-32). */
+  folder = $derived(this.vault?.kind === "account" ? "" : this.settings.folder);
+  inboxPath = $derived(`${this.folder ? `${this.folder}/` : ""}inbox.md`);
   lists = $derived<UiList[]>(buildLists(this.files, this.inboxPath));
-  indexPath = $derived(`${this.settings.folder ? `${this.settings.folder}/` : ""}${INDEX_FILE}`);
+  indexPath = $derived(`${this.folder ? `${this.folder}/` : ""}${INDEX_FILE}`);
   listOrder = $derived(this.indexPath in this.files ? parseIndex(this.files[this.indexPath] ?? "") : (this.settings.listOrder?.map((p) => p.split("/").pop() ?? p) ?? DEFAULT_ORDER));
   userLists = $derived(orderLists(this.lists.filter((l) => !l.inbox && !l.deleted), this.listOrder));
   /** Wszystkie zadania najwyższego poziomu, także te w „Ostatnio usuniętych”; podzadania są w `subs`. */
-  allTasks = $derived<UiTask[]>(buildTasks(this.files));
+  allTasks = $derived<UiTask[]>(buildTasks(this.files, this.vault?.account && ((p) => this.vault?.account?.file(p))));
   tasks = $derived<UiTask[]>(this.allTasks.filter((t) => !t.deleted));
   /** Kosz: usunięte zadania (z podzadaniami w środku) i pojedyncze usunięte podzadania. */
   trash = $derived<UiTask[]>(this.allTasks.flatMap((t) => (t.deleted ? [t] : t.subs.filter((s) => s.deleted))));
@@ -164,8 +169,9 @@ class Store {
   /** „Pokaż wykonane” bieżącej listy (z pliku) albo odsłonięte na chwilę. */
   showDone = $derived(!!this.currentList()?.showCompleted || this.revealDone);
 
-  private history: { before: Snapshot; after: Snapshot }[] = [];
-  private redoStack: { before: Snapshot; after: Snapshot }[] = [];
+  /** `made`: zmiana trafiła do silnika synchronizacji (tryb konta), więc on ją cofa. */
+  private history: { before: Snapshot; after: Snapshot; made?: boolean }[] = [];
+  private redoStack: { before: Snapshot; after: Snapshot; made?: boolean }[] = [];
   private known: Record<string, string> = {}; // ostatnio zapisana/wczytana treść (baza do scalania)
   private stopWatch: (() => void) | null = null;
   private reloadBusy = false;
@@ -196,10 +202,15 @@ class Store {
       await this.open(demo, false);
       this.welcomeDone = true;
     } else {
-      const vault = await restoreVault(await kv.get<SavedVault>(KEY_VAULT));
-      if (vault) {
-        await this.open(vault, false);
-        this.welcomeDone = true;
+      const saved = await kv.get<SavedVault>(KEY_VAULT);
+      const vault = account.enabled ? ((await account.fromLogin()) ?? (saved?.kind === "account" ? await account.restore(saved) : null)) : null;
+      if (vault) await this.openAccount(vault);
+      else {
+        const folder = await restoreVault(saved);
+        if (folder) {
+          await this.open(folder, false);
+          this.welcomeDone = true;
+        }
       }
     }
     this.ready = true;
@@ -228,6 +239,26 @@ class Store {
     await this.saveSettings();
     await this.open(v, true);
     return true;
+  }
+
+  private async openAccount(vault: Vault): Promise<void> {
+    await this.open(vault, !account.shared); // z cudzego urządzenia nic nie zapamiętujemy (SYNC-15)
+    this.welcomeDone = true;
+  }
+
+  /** Po wylogowaniu: ekran startowy i nic na ekranie z poprzedniego konta. */
+  async closeAccount(): Promise<void> {
+    this.stopWatch?.();
+    this.vault = null;
+    this.files = {};
+    this.history = [];
+    this.redoStack = [];
+    this.selected = null;
+    this.settingsOpen = false;
+    this.welcomeDone = false;
+    this.view = "inbox";
+    this.phoneScreen = "home";
+    await kv.set(KEY_VAULT, undefined);
   }
 
   async openDemo(): Promise<void> {
@@ -266,6 +297,8 @@ class Store {
     this.error = "";
     if (remember && vault.kind !== "demo") {
       await kv.set(KEY_VAULT, vault.saved());
+    }
+    if (remember && vault.kind !== "demo" && vault.kind !== "account") {
       const recent = [vault.saved(), ...this.settings.recent.filter((r) => JSON.stringify(r) !== JSON.stringify(vault.saved()))].slice(0, 5);
       this.settings.recent = recent;
       await this.saveSettings();
@@ -281,7 +314,7 @@ class Store {
   private watch(): void {
     this.stopWatch?.();
     if (!this.vault) return;
-    this.stopWatch = this.vault.watch(this.settings.folder, () => void this.reload());
+    this.stopWatch = this.vault.watch(this.folder, () => void this.reload());
   }
 
   async setFolder(folder: string): Promise<void> {
@@ -301,7 +334,7 @@ class Store {
    */
   private async seedDefaults(): Promise<void> {
     if (!this.vault || this.vault.kind === "demo" || this.error || Object.keys(this.files).length) return;
-    const dir = this.settings.folder ? `${this.settings.folder}/` : "";
+    const dir = this.folder ? `${this.folder}/` : "";
     const lists: [string, string, string, string][] = [["dom", "Dom", "#ff9500", "home"], ["praca", "Praca", "#007aff", "briefcase"], ["hobby", "Hobby", "#af52de", "star"]];
     const files: Record<string, string> = {};
     for (const [file, name, color, icon] of lists) files[`${dir}${file}.md`] = writeMeta(newFileContent(name), { color, icon });
@@ -327,13 +360,20 @@ class Store {
    */
   async reload(force = false): Promise<void> {
     if (!this.vault) return;
+    if (this.vault.account) {
+      // Silnik ma zawsze aktualne pliki, także ze zmianami jeszcze niewysłanymi: nie ma czego scalać.
+      this.files = this.vault.account.contents();
+      this.error = "";
+      if (typeof this.view === "string" && this.view.endsWith(".md") && !(this.view in this.files)) this.view = "inbox";
+      return;
+    }
     if (this.reloadBusy) return void (this.reloadAgain = true); // zmiana w trakcie odczytu: sprawdzimy jeszcze raz
     this.reloadBusy = true;
     try {
       const files = this.files;
       const known = { ...this.known };
       const unsaved = (p: string) => p in files && known[p] !== files[p];
-      const listed = await this.vault.list(this.settings.folder);
+      const listed = await this.vault.list(this.folder);
       if (!force && !listed.length && Object.keys(known).length) throw new Error("folder z listami jest pusty albo niedostępny");
       const next: Record<string, string> = {};
       for (const f of listed) {
@@ -383,11 +423,44 @@ class Store {
     for (const p of Object.keys(after)) before[p] = p in this.files ? (this.files[p] ?? "") : null;
     this.history.push({ before, after });
     if (this.history.length > HISTORY) this.history.shift();
+    const entry = this.history[this.history.length - 1]!;
     this.histRev++;
     // Nowa zmiana: komunikat o poprzedniej znika, żeby jego „Cofnij” nie cofnęło czegoś innego niż opisuje.
     if (this.toast?.rev !== undefined) this.toast = null;
     this.redoStack = [];
+    const account = this.vault?.account;
+    if (account) {
+      entry.made = account.save(this.withChanges(after));
+      return this.keepAccount();
+    }
     await this.apply(after);
+  }
+
+  private withChanges(snap: Snapshot): Record<string, string> {
+    const files = { ...this.files };
+    for (const [p, c] of Object.entries(snap)) {
+      if (c === null) delete files[p];
+      else files[p] = c;
+    }
+    return files;
+  }
+
+  /** Tryb konta: ekran pokazuje to, co silnik, a zapis na urządzeniu jest jeden dla całej akcji. */
+  private keepAccount(): Promise<void> {
+    const account = this.vault?.account;
+    if (!account) return Promise.resolve();
+    this.files = account.contents();
+    this.saving = true;
+    return account.flush().then(
+      () => {
+        this.saveError = false;
+        this.failed = [];
+      },
+      () => {
+        this.saveError = true;
+        this.failed = Object.keys(this.files);
+      },
+    ).finally(() => (this.saving = false));
   }
 
   /**
@@ -406,12 +479,7 @@ class Store {
   private queue: Promise<void> = Promise.resolve();
 
   private apply(snap: Snapshot): Promise<void> {
-    const files = { ...this.files };
-    for (const [p, c] of Object.entries(snap)) {
-      if (c === null) delete files[p];
-      else files[p] = c;
-    }
-    this.files = files;
+    this.files = this.withChanges(snap);
     const paths = Object.keys(snap);
     // Zapisy po kolei; zawsze najnowsza treść (szybkie pisanie nie nadpisze nowszego starszym).
     this.queue = this.queue.then(() => this.persist(paths)).catch(() => undefined);
@@ -464,6 +532,7 @@ class Store {
 
   /** Ponawia zapis wszystkich plików, które różnią się od tego, co jest na dysku. */
   retrySave(): Promise<void> {
+    if (this.vault?.account) return this.keepAccount();
     const paths = [...new Set([...Object.keys(this.files), ...Object.keys(this.known)])].filter((p) => this.files[p] !== this.known[p]);
     this.queue = this.queue.then(() => this.persist(paths)).catch(() => undefined);
     return this.queue;
@@ -482,7 +551,9 @@ class Store {
     this.redoStack.push(h);
     this.histRev++;
     // Odwrotna kolejność plików niż przy zmianie: znów najpierw ten, do którego zadanie wraca.
-    const saving = this.apply(Object.fromEntries(Object.entries(h.before).reverse()));
+    const account = this.vault?.account;
+    if (account && h.made) account.undo();
+    const saving = account ? this.keepAccount() : this.apply(Object.fromEntries(Object.entries(h.before).reverse()));
     this.afterHistory(); // od razu, nie po zapisie – komunikat o cofniętej zmianie nie może cofnąć kolejnej
     await saving;
   }
@@ -492,7 +563,9 @@ class Store {
     if (!h) return;
     this.history.push(h);
     this.histRev++;
-    const saving = this.apply(h.after);
+    const account = this.vault?.account;
+    if (account && h.made) account.redo();
+    const saving = account ? this.keepAccount() : this.apply(h.after);
     this.afterHistory();
     await saving;
   }
@@ -521,7 +594,7 @@ class Store {
   /** Podzadania widoczne pod zadaniem: bez usuniętych; wykonane jak zadania (TASK-14). */
   subsOf(t: UiTask): UiTask[] {
     if (t.deleted || !this.isList) return [];
-    return t.subs.filter((s) => !s.deleted && (this.showDone || !s.done || s.id in this.recentDone));
+    return t.subs.filter((s) => !s.deleted && (this.showDone || !s.done || s.id in this.recentDone || s.id === this.typing));
   }
 
   /** Tekst zadania do wyszukiwania, liczony raz; zmiana pliku (także nazwy listy) tworzy nowe obiekty zadań. */
@@ -556,7 +629,7 @@ class Store {
     if (this.view === "trash") return this.trash;
     if (this.view === "search") return this.find(this.query);
     const f = this.inView(this.view);
-    return this.tasks.filter((t) => f(t) && (this.showDone || !t.done || t.id in this.recentDone));
+    return this.tasks.filter((t) => f(t) && (this.showDone || !t.done || t.id in this.recentDone || t.id === this.typing));
   }
 
   /** Sekcje w kolejności nagłówków w pliku (SEC-06); "" = zadania bez sekcji, zawsze pierwsze. */
@@ -920,7 +993,7 @@ class Store {
    * a usunięte listy, w których nic więcej nie zostało, są usuwane. Poza historią ⌘Z.
    */
   private async purgeTrash(): Promise<void> {
-    if (!this.vault || this.vault.kind === "demo" || this.error) return;
+    if (!this.vault || this.vault.kind === "demo" || this.vault.kind === "account" || this.error) return; // na koncie kosz czyści serwer (SYNC-17)
     const out: Snapshot = {};
     for (const [p, content] of Object.entries(this.files)) {
       if (!isListFile(p)) continue;
@@ -1026,7 +1099,7 @@ class Store {
 
   // ================= listy i sekcje =================
   async createList(o: { name: string; color: string; icon: string; view: "list" | "board"; sections: string[] }): Promise<void> {
-    const folder = this.settings.folder;
+    const folder = this.folder;
     const base = slug(o.name);
     const at = (n: number) => `${folder ? `${folder}/` : ""}${base}${n > 1 ? `-${n}` : ""}.md`;
     // Na Macu i Windows „Dom.md” i „dom.md” to ten sam plik; index.md trzyma kolejność list.

@@ -4,6 +4,7 @@
   import Icon from "./Icon.svelte";
   import ListRow from "./ListRow.svelte";
   import NewListRow from "./NewListRow.svelte";
+  import SyncLine from "./SyncLine.svelte";
 
   /** Ekran „Listy” na iPhonie – to samo co pasek boczny na Macu: Szukaj, Inbox, listy, Ostatnio usunięte. */
   /** Szukaj: ekran wyszukiwania z klawiaturą od razu (fokus w tym samym stuknięciu – inaczej iOS nie pokaże klawiatury). */
@@ -25,6 +26,7 @@
     <h1>Listy</h1>
     <button class="ibtn tall" aria-label="Ustawienia" onclick={() => (store.settingsOpen = true)}><Icon name="gear" size={20} /></button>
   </div>
+  <SyncLine phone />
   <div class="card">
     <button class="row" onclick={openSearch}>
       <span class="ico"><Icon name="search" size={24} /></span>

@@ -27,21 +27,23 @@
 
 ## Etap 1b – serwer i konto w przeglądarce
 
-- [ ] T020 (w toku) Szkielet `server/`: środowiska testowe i produkcyjne, testy w CI, przypięte wersje (SAFE-10)
-- [ ] T021 (w toku; zostaje przerzedzanie historii) Baza konta: pliki, numery, wersje, zmiany, historia (SYNC-02, SYNC-07, SYNC-11)
-- [ ] T022 Sprawdzanie kształtu czynności przed `accept` i protokół: kolejka, ponowienia, wersja protokołu, powiadomienia (SYNC-04, SYNC-08 do SYNC-10)
-- [ ] T023 Limity i ochrona przed nadużyciami, także liczby zadań w pliku i czynności w jednej zmianie: w zmianie najwyżej 10 000 czynności, w żądaniu 50 zmian i 8 MB (zrobione); urządzenie samo zatrzymuje zmianę ponad limit (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
-- [ ] T024 [P] (część serwera gotowa; zostają strony logowania i dostawca e-maili) Logowanie: kod e-mail, passkey, 2FA, kody i czas odzyskiwania, ponowne potwierdzenie, powiadomienia (ACC-01 do ACC-07, ACC-13, ACC-14, ACC-18, ACC-19, SAFE-06)
-- [ ] T025 [P] (część serwera gotowa) Sesja przypięta do urządzenia, lista urządzeń, wygasanie i wylogowanie (SAFE-05, ACC-08 do ACC-11, ACC-21)
-- [ ] T026 Izolacja kont, szyfrowanie treści, dane w UE, dziennik zdarzeń (SAFE-01, SAFE-02, SAFE-08, SAFE-17)
-- [ ] T027 (projekt gotowy, czeka na akceptację) Projekt ekranów: logowanie, stan synchronizacji, ustawienia konta – do akceptacji przed kodem (GEN-01, SYNC-13)
-- [ ] T028 Tryb konta: kopia lokalna i kolejka w jednej transakcji, zero połączeń bez konta, kosz czyszczony przez serwer (SYNC-01, SYNC-03, SYNC-14, SYNC-15, SYNC-17, SYNC-27, SYNC-28, SYNC-33, SYNC-34)
+- [ ] T020 (zostaje osobne środowisko testowe na Cloudflare) Szkielet `server/`: środowiska testowe i produkcyjne, testy w CI, przypięte wersje (SAFE-10)
+- [x] T021 Baza konta: pliki, numery, wersje, zmiany, historia (SYNC-02, SYNC-07, SYNC-11)
+- [x] T022 Sprawdzanie kształtu czynności przed `accept` i protokół: kolejka, ponowienia, wersja protokołu, powiadomienia (SYNC-04, SYNC-08 do SYNC-10)
+- [x] T023 Limity i ochrona przed nadużyciami, także liczby zadań w pliku i czynności w jednej zmianie: w zmianie najwyżej 10 000 czynności, w żądaniu 50 zmian i 8 MB (zrobione); urządzenie samo zatrzymuje zmianę ponad limit (SYNC-12, SAFE-07, SAFE-20, SAFE-21, ACC-20)
+- [x] T024 [P] Logowanie: kod e-mail, passkey, 2FA, kody i czas odzyskiwania, ponowne potwierdzenie, powiadomienia (ACC-01 do ACC-07, ACC-13, ACC-14, ACC-18, ACC-19, SAFE-06)
+- [x] T025 [P] Sesja przypięta do urządzenia, lista urządzeń, wygasanie i wylogowanie (SAFE-05, ACC-08 do ACC-11, ACC-21)
+- [x] T026 Izolacja kont, szyfrowanie treści, dane w UE, dziennik zdarzeń (SAFE-01, SAFE-02, SAFE-08, SAFE-17)
+- [x] T027 Projekt ekranów: logowanie, stan synchronizacji, ustawienia konta – do akceptacji przed kodem (GEN-01, SYNC-13)
+- [x] T028 Tryb konta: kopia lokalna i kolejka w jednej transakcji, zero połączeń bez konta, kosz czyszczony przez serwer (SYNC-01, SYNC-03, SYNC-14, SYNC-15, SYNC-17, SYNC-27, SYNC-28, SYNC-33, SYNC-34)
 - [ ] T029 Teksty nowych ekranów od razu w pliku językowym (SITE-08)
-- [ ] T030 Kopie zapasowe, próba odtworzenia, alarmy, wycofanie wdrożenia, sumy kontrolne (SAFE-09, SAFE-11, SAFE-12, SAFE-19)
-- [ ] T031 e2e: dwa urządzenia naraz, scenariusze 1–3 i 6, próby z `specs/010-sync/edge-cases.md`
-- [ ] T032 Test obciążeniowy konta z 5000 zadań w 100 listach (SYNC-09, SAFE-15)
-- [ ] T033 README, SECURITY.md i `specs/001-general/design/platforms.md` opisują tryb konta
-- [ ] T034 Osobne adresy, CSP, tabela ASVS (SAFE-03, SAFE-04, SAFE-13)
+- [ ] T030 (zrobione poza alarmami spoza Cloudflare i wdrożeniem na część ruchu) Kopie zapasowe, próba odtworzenia, alarmy, wycofanie wdrożenia, sumy kontrolne (SAFE-09, SAFE-11, SAFE-12, SAFE-19)
+- [ ] T031 (zrobione poza próbami ręcznymi i zmianą wersji aplikacji) e2e: dwa urządzenia naraz, scenariusze 1–3 i 6, próby z `specs/010-sync/edge-cases.md`
+- [x] T032 Test obciążeniowy konta z 5000 zadań w 100 listach (SYNC-09, SAFE-15)
+- [x] T033 README, SECURITY.md i `specs/001-general/design/platforms.md` opisują tryb konta
+- [ ] T034 (zostaje tabela ASVS) Osobne adresy, CSP, tabela ASVS (SAFE-03, SAFE-04, SAFE-13)
+- [ ] T035 Pierwsze wdrożenie: token, klucz główny i adres właściciela w GitHubie (`server/README.md`), próba na prawdziwym iPhonie
+- [ ] T036 Wysyłanie wersji sprzed konfliktu z długo nieużywanego urządzenia (SYNC-11), wymiana klucza głównego dla kont, które śpią (SAFE-02)
 
 **Bramka 1b:** wymagania etapu 1 mają testy. Właściciel używa konta tylko z listą testową.
 

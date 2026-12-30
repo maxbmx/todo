@@ -4,6 +4,7 @@
   import { hapticsSupported } from "../platform/haptics";
   import Icon from "./Icon.svelte";
   import Switch from "./Switch.svelte";
+  import AccountSettings, { type Page } from "./AccountSettings.svelte";
 
   /** Ustawienia: folder z listami jak w Obsidianie, stan zapisu, ostatnio otwierane foldery. */
   let { phone = false }: { phone?: boolean } = $props();
@@ -16,16 +17,23 @@
   /** SET-06: przełącznik tylko tam, gdzie wibracje działają. */
   const haptics = hapticsSupported();
   let page = $state<"main" | "vault">("main");
+  /** Konto zamiast folderu (010-sync): podstrony rysuje AccountSettings. */
+  const isAccount = $derived(store.vault?.kind === "account");
+  let part = $state<Page>("main");
+  const TITLES: Record<Page, string> = { main: "Ustawienia", security: "Zabezpieczenia", devices: "Urządzenia", confirm: "Potwierdź zmianę", totp: "Aplikacja z kodami", codes: "Kody odzyskiwania", email: "Adres e-mail", logout: "Wylogować?" };
+  const back = () => { if (page === "vault") page = "main"; else part = part === "security" || part === "devices" || part === "logout" ? "main" : "security"; };
 </script>
 
 <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
   <div class={["dialog set", { phone }]} role="dialog" aria-label="Ustawienia">
     <div class={["bar", { sheetbar: phone }]}>
-      {#if page === "vault"}<button class="btn link back" onclick={() => (page = "main")}><Icon name="back" size={20} />Wstecz</button>{:else}<span></span>{/if}
-      <strong>{page === "vault" ? "Otwórz folder" : "Ustawienia"}</strong>
+      {#if page === "vault" || part !== "main"}<button class="btn link back" onclick={back}><Icon name="back" size={20} />Wstecz</button>{:else}<span></span>{/if}
+      <strong>{page === "vault" ? "Otwórz folder" : TITLES[part]}</strong>
       <button class="btn link" onclick={close}>Gotowe</button>
     </div>
-    {#if page === "main"}
+    {#if isAccount}<AccountSettings bind:page={part} />{/if}
+    {#if page === "main" && part === "main"}
+      {#if !isAccount}
       <p class="caps sect">Folder z listami</p>
       <div class="card group">
         <div class="vault">
@@ -43,6 +51,7 @@
           <button class="item" onclick={() => (page = "vault")}>Otwórz inny folder<Icon name="chevron" size={16} stroke="var(--circle)" /></button>
         {/if}
       </div>
+      {/if}
       <p class="caps sect">Wygląd</p>
       <div class="card group">
         <div class="item plain">
@@ -61,9 +70,9 @@
           <div class="item plain"><span>Wibracje</span><Switch label="Wibracje" checked={store.settings.haptics !== false} onchange={(v) => store.setFeedback("haptics", v)} /></div>
         {/if}
       </div>
-      <p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>
+      {#if !isAccount}<p class="note">Aplikacja zapisuje zadania prosto w plikach .md w tym folderze, tak jak Obsidian. Format zadań jak w Obsidian Tasks, a zmiany z innych aplikacji pojawiają się od razu. Synchronizację między urządzeniami robi iCloud Drive (albo Obsidian Sync), nie aplikacja.</p>{/if}
       <p class="about">Autor: Maksymilian Śleziak, Ageno<br />Wersja {version}</p>
-    {:else}
+    {:else if page === "vault"}
       <p class="lead">Wybierz folder z listami zadań – na przykład folder todo w vaultcie Obsidiana. Każdy plik .md w tym folderze to jedna lista.</p>
       {#if store.settings.recent.length}
         <p class="caps sect">Ostatnio otwierane</p>
@@ -99,7 +108,7 @@
   .item.plain { color: var(--text); }
   .bad { color: var(--red); }
   .ok { display: flex; align-items: center; gap: 4px; color: var(--muted); }
-  .back { justify-self: start; display: flex; align-items: center; gap: 4px; padding: 0; }
+  .back { justify-self: start; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 2px; }
   .lead { margin: 4px; font-size: 17px; line-height: 24px; }
   .rec { min-height: 56px; }
   .mark { color: var(--blue); font-weight: 600; }

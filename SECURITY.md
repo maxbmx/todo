@@ -2,7 +2,7 @@
 
 ## Model zagrożeń
 
-Aplikacja czyta i zapisuje pliki Markdown w folderze wskazanym przez użytkownika. Nie ma serwera, kont ani tokenów. Treść plików może pochodzić od kogoś innego (wspólny folder, pobrana notatka), więc traktujemy ją jak obce dane. Najważniejsze ryzyka: wykonanie kodu z treści zadania, dostęp do plików spoza folderu, utrata danych przy równoczesnej pracy w innej aplikacji, podmieniona zależność.
+Aplikacja czyta i zapisuje pliki Markdown w folderze wskazanym przez użytkownika. W trybie folderu nie ma serwera, kont ani tokenów. Tryb konta (w budowie, `specs/011-account`, `specs/014-security`) opisuje osobna część niżej. Treść plików może pochodzić od kogoś innego (wspólny folder, pobrana notatka), więc traktujemy ją jak obce dane. Najważniejsze ryzyka: wykonanie kodu z treści zadania, dostęp do plików spoza folderu, utrata danych przy równoczesnej pracy w innej aplikacji, podmieniona zależność.
 
 ## Zabezpieczenia
 
@@ -16,6 +16,17 @@ Aplikacja czyta i zapisuje pliki Markdown w folderze wskazanym przez użytkownik
 | Dane lokalne | Tylko ustawienia i lista ostatnich folderów. Service worker przechowuje wyłącznie pliki aplikacji. |
 | Integralność danych | Przed zapisem i skasowaniem pliku aplikacja porównuje go z ostatnio wczytanym. Gdy zmienił się z zewnątrz, łączy obie wersje, a skasowania nie wykonuje. Brak dostępu do folderu to błąd, nie pusty folder. |
 | Zależności i publikacja | Wersje zapisane w plikach blokad, akcje GitHuba przypięte do SHA, zadania CI z najmniejszymi uprawnieniami. Przegląd: `npm audit`, `cargo audit`. |
+
+## Tryb konta
+
+Działa tylko w wersji zbudowanej z adresem serwera. Model zagrożeń: [specs/014-security/threat-model.md](specs/014-security/threat-model.md).
+
+| Obszar | Rozwiązanie |
+| --- | --- |
+| Logowanie | Bez haseł: klucz dostępu albo kod z e-maila i drugi składnik. Limity prób, Turnstile na stronie logowania. |
+| Sesja | Ciasteczko `__Host-`, `HttpOnly`, `SameSite=Strict`, a każde żądanie podpisuje klucz urządzenia, którego nie da się odczytać z przeglądarki. |
+| Osobne adresy | Strona główna, logowanie, aplikacja i API; każdy ma własne CSP. |
+| Dane | Jedna baza na konto, treść szyfrowana kluczem konta. |
 
 ## Znane ograniczenia
 

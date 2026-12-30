@@ -16,7 +16,7 @@ Tabela poniżej jest generowana z nazw testów (`node scripts/coverage.mjs --wri
 | AGT-09 | planowane |
 | AGT-10 | planowane |
 | AGT-11 | planowane |
-| AGT-12 | planowane |
+| AGT-12 | `server/test/account.test.ts`: SAFE-22 AGT-12 żądanie o złym kształcie jest odrzucane w całości |
 | AGT-13 | planowane |
 <!-- coverage:end -->
 

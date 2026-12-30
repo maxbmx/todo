@@ -66,6 +66,57 @@ jobs:
       - run: npm test
         working-directory: server
 
+  # Tryb konta w przeglądarce: prawdziwy serwer, aplikacja i strona logowania pod trzema adresami.
+  account:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: server
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:account -- --reporter=github,list
+        env:
+          CI: "1"
+
+  # Serwer i tryb konta na Cloudflare, tylko z main i po zielonych testach (SAFE-10). Bez tokenu nic nie robi. Opis: server/README.md.
+  deploy:
+    needs: [test, server, account]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - id: token
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then echo "ready=yes" >> "$GITHUB_OUTPUT"; else echo "::notice::Brak tokenu Cloudflare, wdrożenie pominięte."; fi
+      - if: steps.token.outputs.ready
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - if: steps.token.outputs.ready
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - if: steps.token.outputs.ready
+        run: npm ci && npm ci --prefix server
+        env:
+          CLOUDFLARE_API_TOKEN: ""
+      - if: steps.token.outputs.ready
+        run: node server/scripts/deploy.mjs
+        env:
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          RESEND_KEY: ${{ secrets.RESEND_KEY }}
+
   # Aplikacja na komputer: czy powłoka, uprawnienia i konfiguracja Tauri się budują (bez instalatora).
   desktop:
     runs-on: macos-latest

@@ -51,6 +51,8 @@ export interface Change {
   at: number;
   /** ⌘Z: działa tylko na to, czego nikt inny nie zmienił (SYNC-16); `base` jest wtedy wersją z cofanej zmiany. */
   undo?: boolean;
+  /** Zegar urządzenia cofnął się po tej zmianie, więc `at` nic nie mówi: liczy się chwila przyjęcia (SYNC-06). */
+  jumped?: boolean;
   ops: Op[];
 }
 export const PROTOCOL = 1;

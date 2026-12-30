@@ -6,3 +6,5 @@ src-tauri/gen/
 .env
 test-results/
 playwright-report/
+.wrangler/
+server/wrangler.production.json

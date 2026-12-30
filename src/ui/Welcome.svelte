@@ -1,5 +1,6 @@
 <script lang="ts">
   import { store } from "../app/store.svelte";
+  import { account } from "../app/account.svelte";
   import Icon from "./Icon.svelte";
 
   /** Start bez vaulta – jak w Obsidianie: wybierz folder z notatkami, potem folder z listami. */
@@ -7,6 +8,9 @@
   let folders = $state<string[]>([]);
   let busy = $state(false);
   const name = (r: (typeof store.settings.recent)[number]) => (r.kind === "desktop" ? (r.path.split(/[\\/]/).filter(Boolean).pop() ?? r.path) : r.kind === "browser" ? r.name : "Przykładowy vault");
+
+  /** SYNC-14: Safari i aplikacja z ekranu początkowego mają na iPhonie osobną pamięć, więc najpierw ekran początkowy. */
+  const addFirst = /iPhone|iPad/.test(navigator.userAgent) && !window.matchMedia("(display-mode: standalone)").matches;
 
   async function pick() {
     busy = true;
@@ -30,9 +34,14 @@
     <img src="./icon.svg" alt="" width="72" height="72" />
     {#if step === "vault"}
       <h1>Todo</h1>
-      <p class="muted">Listy zadań w zwykłych plikach Markdown. Wskaż folder z notatkami – na przykład vault Obsidiana w iCloud Drive. Aplikacja zapisuje zadania prosto w nim.</p>
+      <p class="muted">Listy zadań w zwykłych plikach Markdown. {account.enabled ? "Zaloguj się, żeby mieć je na każdym urządzeniu, albo wskaż" : "Wskaż"} folder z notatkami – na przykład vault Obsidiana w iCloud Drive. Aplikacja zapisuje zadania prosto w nim.</p>
+      {#if account.enabled}
+        {#if account.problem}<p class="warn" role="alert">{account.problem}</p>{/if}
+        <button class="btn primary big" onclick={() => account.login()}>Zaloguj się</button>
+        {#if addFirst}<p class="muted small">Najpierw dodaj Todo do ekranu początkowego: Udostępnij, potem „Do ekranu początkowego”. Tam zalogujesz się raz, a zadania zostaną na telefonie.</p>{/if}
+      {/if}
       {#if store.support !== "none"}
-        <button class="btn primary big" disabled={busy} onclick={pick}><Icon name="folder" size={18} />Otwórz folder vaulta…</button>
+        <button class={["btn big", { primary: !account.enabled }]} disabled={busy} onclick={pick}><Icon name="folder" size={18} />Otwórz folder vaulta…</button>
         {#if store.settings.recent.length}
           <div class="recent card">
             <span class="caps">Ostatnio otwierane</span>
@@ -41,7 +50,7 @@
             {/each}
           </div>
         {/if}
-      {:else}
+      {:else if !account.enabled}
         <p class="warn">Ta przeglądarka nie pozwala stronom otwierać folderów na dysku. Otwórz ją w aplikacji na Maca lub Windows albo w Chrome lub Edge na komputerze. Aplikacja na iPhone'a jest w przygotowaniu – tu możesz wypróbować przykładowy vault.</p>
       {/if}
       <button class="btn big" onclick={async () => { await store.openDemo(); store.welcomeDone = true; }}>Wypróbuj na przykładowym vaulcie</button>
@@ -65,6 +74,7 @@
   h1 { margin: 0; font-size: 28px; }
   p { margin: 0; line-height: 1.45; }
   .big { min-height: 44px; font-size: 15px; }
+  .small { font-size: 13px; }
   .warn { overflow-wrap: anywhere; padding: 12px; border-radius: var(--radius-m); background: color-mix(in srgb, var(--warning) 14%, var(--bg)); color: var(--text); font-size: 13px; text-align: left; }
   .recent { display: flex; flex-direction: column; text-align: left; overflow: hidden; }
   .recent .caps { padding: 10px 14px 4px; }

@@ -32,6 +32,7 @@
   import Self from "./TaskRow.svelte";
   import MoreIcon from "./MoreIcon.svelte";
   import { renderMarkdown } from "../core/markdown";
+  import { mergeText } from "../core/merge";
   import { openExternal } from "../platform/os";
 
   /**
@@ -45,6 +46,8 @@
   let inline = $state(false);
   let draft = $state("");
   let notesDraft = $state("");
+  /** Tekst z początku edycji: zapisujemy tylko to, co użytkownik naprawdę zmienił, a nie różnicę względem cudzej zmiany. */
+  let was = { title: "", notes: "" };
   let titleEl = $state<HTMLTextAreaElement | null>(null);
   let notesEl = $state<HTMLTextAreaElement | null>(null);
   let taskEl = $state<HTMLElement | null>(null);
@@ -90,7 +93,9 @@
     pressed = null;
     draft = t.title;
     notesDraft = t.notes ?? "";
+    was = { title: draft, notes: notesDraft };
     inline = true;
+    store.typing = t.id;
     editStarted = Date.now();
     // iOS pokazuje klawiaturę tylko przy fokusie w tym samym stuknięciu: najpierw pole w DOM, potem fokus od razu.
     if (fromEffect) queueMicrotask(focusTitle);
@@ -105,6 +110,15 @@
     titleEl?.setSelectionRange(n, n);
     grow();
   }
+  // Wiersz znika w trakcie pisania (np. ktoś przeniósł albo usunął zadanie): tekst zapisuje się w zadaniu.
+  // Dopiero po odświeżeniu ekranu: przy usuwaniu wiersza Svelte podaje jeszcze poprzednie wartości.
+  $effect(() => () => {
+    if (!inline) return;
+    inline = false;
+    const args = [t.id, draft, notesDraft, was] as const;
+    if (store.typing === t.id) store.typing = null;
+    setTimeout(() => void saveDraft(...args), 0);
+  });
   // Enter na zaznaczonym zadaniu (App) prosi o edycję tego wiersza.
   $effect(() => {
     if (store.editing !== t.id) return;
@@ -134,12 +148,21 @@
   async function closeInline(save = true): Promise<string> {
     if (!inline) return t.id;
     inline = false;
-    const title = draft.replace(/\s*\n\s*/g, " ").trim(); // tytuł to jedna linia w pliku
+    if (store.typing === t.id) store.typing = null;
+    return save ? saveDraft(t.id, draft, notesDraft, was) : t.id;
+  }
+  /** Porównuje z obecnym zadaniem, a nie z tym sprzed edycji: w tym czasie mogło się zmienić na innym urządzeniu. */
+  async function saveDraft(id: string, title: string, text: string, from: typeof was): Promise<string> {
+    const now = store.task(id);
+    if (!now) return id;
+    title = title.replace(/\s*\n\s*/g, " ").trim(); // tytuł to jedna linia w pliku
+    text = text.trim();
     const patch: { title?: string; notes?: string } = {};
-    if (title && title !== t.title) patch.title = title;
-    if (notesDraft.trim() !== (t.notes ?? "").trim()) patch.notes = notesDraft.trim();
-    if (!save || (patch.title === undefined && patch.notes === undefined)) return t.id;
-    const id = t.id;
+    if (title && title !== from.title && title !== now.title) patch.title = title;
+    const notes = (now.notes ?? "").trim();
+    // Opis zmieniony w tym czasie gdzie indziej: linie z obu wersji.
+    if (text !== from.notes.trim() && text !== notes) patch.notes = notes === from.notes.trim() ? text : mergeText(from.notes.trim(), text, notes).content;
+    if (patch.title === undefined && patch.notes === undefined) return id;
     return (await store.update(id, patch)) ?? id;
   }
   function editKey(e: KeyboardEvent, field: "title" | "notes") {

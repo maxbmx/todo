@@ -12,6 +12,7 @@ Każdy widok ma ten sam układ opisu (szablon: [_template.md](./_template.md)): 
 | Ostatnio usunięte | [trash.md](./trash.md) | `MainView.svelte`, `Groups.svelte` |
 | Ustawienia | [settings.md](./settings.md) | `Settings.svelte` |
 | Ekran startowy | [welcome.md](./welcome.md) | `Welcome.svelte` |
+| Logowanie i konto | [account.md](./account.md) | `Login.svelte`, `AccountSettings.svelte`, `SyncLine.svelte` |
 | Okna, menu i komunikaty | [overlays.md](./overlays.md) | `Overlays.svelte`, `LookPicker.svelte`, menu w `MainView.svelte` / `Groups.svelte` |
 
 ## Wspólne dla wszystkich widoków

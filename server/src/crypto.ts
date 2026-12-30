@@ -1,6 +1,6 @@
 /** Skróty, losowe tokeny i podpis urządzenia. Same standardowe algorytmy z WebCrypto. */
 const text = new TextEncoder();
-export const b64 = (b: ArrayBuffer | Uint8Array): string => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const b64 = (b: ArrayBuffer | Uint8Array): string => btoa(Array.from(b instanceof Uint8Array ? b : new Uint8Array(b), (c) => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 export const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 export const token = (bytes = 32): string => b64(crypto.getRandomValues(new Uint8Array(bytes)));
 export const sha = async (s: string): Promise<string> => b64(await crypto.subtle.digest("SHA-256", text.encode(s)));
@@ -17,11 +17,17 @@ const aesKey = (secret: string) => crypto.subtle.importKey("raw", unb64(secret),
 /** Szyfrowanie z przypisaniem do właściciela: wiersza nie da się podstawić innemu kontu. */
 export async function encrypt(secret: string, value: string, owner: string): Promise<string> {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  return `${b64(iv)}.${b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: text.encode(owner) }, await aesKey(secret), text.encode(value)))}`;
+  return `${b64(iv)}.${b64(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: text.encode(owner) }, await aesKey(secret.split(",")[0]!.trim()), text.encode(value)))}`;
 }
 export async function decrypt(secret: string, value: string, owner: string): Promise<string> {
   const [iv = "", data = ""] = value.split(".");
-  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv), additionalData: text.encode(owner) }, await aesKey(secret), unb64(data)));
+  // Kilka kluczy po przecinku: wymiana klucza głównego bez przerwy (SAFE-02).
+  for (const k of secret.split(",")) {
+    try {
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(iv), additionalData: text.encode(owner) }, await aesKey(k.trim()), unb64(data)));
+    } catch { /* następny */ }
+  }
+  throw new Error("nie da się odszyfrować");
 }
 
 /** Kod o równo rozłożonych cyfrach. */

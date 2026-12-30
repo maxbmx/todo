@@ -15,31 +15,31 @@ Todo dostaje opcjonalne konto. Serwer trzyma te same pliki `.md`, a przeglądark
 
 ## Wymagania – konto w przeglądarce (etap 1)
 
-- **SYNC-01** (planowane, etap 1) Konto jest opcjonalne. Bez konta aplikacja działa jak dotąd i nie wykonuje żadnego połączenia z serwerem.
+- **SYNC-01** Konto jest opcjonalne. Bez konta aplikacja działa jak dotąd i nie wykonuje żadnego połączenia z serwerem.
 - **SYNC-02** (planowane, etap 1) Serwer przechowuje każdy plik `.md` z folderu z listami bajt w bajt, także plik, którego aplikacja nie pokazuje (LIST-08). Plik, który nie jest poprawnym UTF-8, nie jest synchronizowany ani zmieniany, a aplikacja o tym mówi. Nowe konto dostaje pusty `inbox.md`.
-- **SYNC-03** (planowane, etap 1) Zmiana jest najpierw zapisana trwale na urządzeniu, w kolejce, a dopiero potem wysyłana. Interfejs nie czeka na sieć: reakcja do 100 ms, także offline.
-- **SYNC-04** (planowane, etap 1) Każda zmiana ma niepowtarzalny numer. Ponowiona wysyłka tej samej zmiany nie zmienia niczego drugi raz.
-- **SYNC-05** (planowane, etap 1) Każde zadanie i podzadanie ma niezmienny numer, którego nie ma w pliku. Zadanie dodane offline dostaje numer na urządzeniu.
-- **SYNC-06** (planowane, etap 1) Równoczesne zmiany z dwóch urządzeń dają wynik z tabeli „Równoczesne zmiany”, niezależnie od kolejności, w jakiej dotrą na serwer. „Wcześniejsza” i „późniejsza” odnoszą się do chwili, w której użytkownik zrobił zmianę, a nie ją wysłał, więc telefon po trzech tygodniach offline nie cofa nowszych zmian. Czas z urządzenia jest poprawiany o różnicę zegarów zmierzoną przy połączeniu i nigdy nie leży w przyszłości; tylko gdy zegar urządzenia skoczył i czasu nie da się ustalić, liczy się kolejność przyjęcia.
-- **SYNC-07** (planowane, etap 1) Zmiana dotycząca kilku plików (przeniesienie zadania, usunięcie listy) zapisuje się w całości albo wcale; żadne urządzenie nie widzi stanu pośredniego.
-- **SYNC-08** (planowane, etap 1) Po powrocie sieci urządzenie wysyła kolejkę w kolejności powstania i pobiera wszystko od ostatniej znanej wersji. Zmiana odrzucona przez serwer zostaje na urządzeniu i jest widoczna jako błąd (GEN-05).
-- **SYNC-09** (planowane, etap 1) Zmiana jest widoczna na drugim otwartym urządzeniu w mniej niż 1 s w 95% przypadków.
+- **SYNC-03** Zmiana jest najpierw zapisana trwale na urządzeniu, w kolejce, a dopiero potem wysyłana. Interfejs nie czeka na sieć: reakcja do 100 ms, także offline.
+- **SYNC-04** Każda zmiana ma niepowtarzalny numer. Ponowiona wysyłka tej samej zmiany nie zmienia niczego drugi raz.
+- **SYNC-05** Każde zadanie i podzadanie ma niezmienny numer, którego nie ma w pliku. Zadanie dodane offline dostaje numer na urządzeniu.
+- **SYNC-06** Równoczesne zmiany z dwóch urządzeń dają wynik z tabeli „Równoczesne zmiany”, niezależnie od kolejności, w jakiej dotrą na serwer. „Wcześniejsza” i „późniejsza” odnoszą się do chwili, w której użytkownik zrobił zmianę, a nie ją wysłał, więc telefon po trzech tygodniach offline nie cofa nowszych zmian. Czas z urządzenia jest poprawiany o różnicę zegarów zmierzoną przy połączeniu i nigdy nie leży w przyszłości; tylko gdy zegar urządzenia skoczył i czasu nie da się ustalić, liczy się kolejność przyjęcia.
+- **SYNC-07** Zmiana dotycząca kilku plików (przeniesienie zadania, usunięcie listy) zapisuje się w całości albo wcale; żadne urządzenie nie widzi stanu pośredniego.
+- **SYNC-08** Po powrocie sieci urządzenie wysyła kolejkę w kolejności powstania i pobiera wszystko od ostatniej znanej wersji. Zmiana odrzucona przez serwer zostaje na urządzeniu i jest widoczna jako błąd (GEN-05).
+- **SYNC-09** Zmiana jest widoczna na drugim otwartym urządzeniu w mniej niż 1 s w 95% przypadków.
 - **SYNC-10** (planowane, etap 1) Każda wysyłka podaje wersję protokołu. Serwer przyjmuje kolejkę ze starszej wersji aplikacji, zanim poprosi o aktualizację. Aktualizacja i wycofanie wersji aplikacji nie kasują kopii lokalnej ani kolejki.
 - **SYNC-11** (planowane, etap 1) Historia wersji plików jest trzymana 90 dni, coraz rzadziej: każda zmiana z ostatniej doby, potem jedna wersja na godzinę przez tydzień, dalej jedna na dobę. Wersja nadpisana przez konflikt zostaje zawsze całe 90 dni. Urządzenie, którego wspólna wersja jest starsza, wysyła ją razem ze zmianami, więc nie przepadają.
-- **SYNC-12** (planowane, etap 1) Limity konta: 1 MB na plik, 1000 plików, 10 MB łącznie. Historia nie wlicza się do limitu. Przekroczenie daje komunikat, a zmiana czeka na urządzeniu.
-- **SYNC-13** (planowane, etap 1) Stan synchronizacji jest widoczny w aplikacji: zsynchronizowano, liczba niewysłanych zmian, brak sieci, błąd z „Spróbuj ponownie”. Wygląd powstaje najpierw w `specs/001-general/design/`.
+- **SYNC-12** Limity konta: 1 MB na plik, 1000 plików, 10 MB łącznie. Historia nie wlicza się do limitu. Przekroczenie daje komunikat, a zmiana czeka na urządzeniu.
+- **SYNC-13** Stan synchronizacji jest widoczny w aplikacji: zsynchronizowano, liczba niewysłanych zmian, brak sieci, błąd z „Spróbuj ponownie”. Wygląd powstaje najpierw w `specs/001-general/design/`.
 - **SYNC-14** (planowane, etap 1) iPhone: aplikacja zachęca do dodania na ekran początkowy przed zalogowaniem, bo Safari i aplikacja z ekranu początkowego mają osobną pamięć i osobne logowanie. Karta w Safari z niewysłanymi zmianami mówi o nich. Aplikacja prosi o trwałą pamięć i wysyła kolejkę od razu po otwarciu oraz po powrocie sieci.
-- **SYNC-15** (planowane, etap 1) „To nie moje urządzenie”: zadania są tylko w pamięci karty, bez kolejki offline; wylogowanie i zamknięcie karty nic po sobie nie zostawiają.
-- **SYNC-16** (planowane, etap 1) ⌘Z cofa własną ostatnią zmianę na tym urządzeniu. Nowsze zmiany z innych urządzeń zostają, także w tym samym zadaniu: cofane jest tylko to, czego nikt później nie zmienił.
-- **SYNC-17** (planowane, etap 1) Z kontem „Ostatnio usunięte” czyści tylko serwer, po 30 dniach od przyjęcia usunięcia przez serwer. Data `❌` w pliku nie decyduje, więc zły zegar urządzenia niczego nie kasuje.
-- **SYNC-27** (planowane, etap 1) Kopia lokalna i kolejka należą do konkretnego konta. Zalogowanie innego konta na tym samym urządzeniu nie pokazuje ich i nie wysyła.
-- **SYNC-28** (planowane, etap 1) Kilka kart i okien na jednym urządzeniu ma wspólną kopię i kolejkę: zmiana z jednej jest od razu w drugiej, a wysyła tylko jedna.
-- **SYNC-29** (planowane, etap 1) Po odtworzeniu serwera z kopii urządzenia rozpoznają to i wysyłają jeszcze raz zmiany potwierdzone w ostatnich 7 dniach. Nie traktują braku nowszych danych na serwerze jak usunięcia.
-- **SYNC-30** (planowane, etap 1) Rozpoznawanie ponowień nie wygasa: serwer pamięta dla każdego urządzenia ostatnią przyjętą zmianę tak długo, jak urządzenie jest na liście.
-- **SYNC-31** (planowane, etap 1) Listy i sekcje też mają numery, więc zmiana ich nazwy nie zrywa zmian z innych urządzeń.
-- **SYNC-32** (planowane, etap 1) Nazwa pliku to jeden poziom, końcówka `.md`, zapis Unicode NFC, bez znaków i nazw zastrzeżonych w Windows, niepowtarzalna także bez rozróżniania wielkości liter. Sprawdza to serwer i osobno każde urządzenie przed zapisem; ścieżka z serwera nigdy nie wychodzi poza folder.
-- **SYNC-33** (planowane, etap 1) Gdy pamięć urządzenia jest pełna lub niedostępna, zmiana nie wygląda na zapisaną: aplikacja mówi o tym od razu i nie przyjmuje po cichu kolejnych.
-- **SYNC-34** (planowane, etap 1) Odpowiedź, która nie pochodzi od serwera Todo (strona logowania hotelowego Wi-Fi, błąd pośrednika), jest traktowana jak brak sieci. Nie zmienia kopii ani kolejki.
+- **SYNC-15** „To nie moje urządzenie”: zadania są tylko w pamięci karty, bez kolejki offline; wylogowanie i zamknięcie karty nic po sobie nie zostawiają.
+- **SYNC-16** ⌘Z cofa własną ostatnią zmianę na tym urządzeniu. Nowsze zmiany z innych urządzeń zostają, także w tym samym zadaniu: cofane jest tylko to, czego nikt później nie zmienił.
+- **SYNC-17** Z kontem „Ostatnio usunięte” czyści tylko serwer, po 30 dniach od przyjęcia usunięcia przez serwer. Data `❌` w pliku nie decyduje, więc zły zegar urządzenia niczego nie kasuje.
+- **SYNC-27** Kopia lokalna i kolejka należą do konkretnego konta. Zalogowanie innego konta na tym samym urządzeniu nie pokazuje ich i nie wysyła.
+- **SYNC-28** Kilka kart i okien na jednym urządzeniu ma wspólną kopię i kolejkę: zmiana z jednej jest od razu w drugiej, a wysyła tylko jedna.
+- **SYNC-29** Po odtworzeniu serwera z kopii urządzenia rozpoznają to i wysyłają jeszcze raz zmiany potwierdzone w ostatnich 7 dniach. Nie traktują braku nowszych danych na serwerze jak usunięcia.
+- **SYNC-30** Rozpoznawanie ponowień nie wygasa: serwer pamięta dla każdego urządzenia ostatnią przyjętą zmianę tak długo, jak urządzenie jest na liście.
+- **SYNC-31** Listy i sekcje też mają numery, więc zmiana ich nazwy nie zrywa zmian z innych urządzeń.
+- **SYNC-32** Nazwa pliku to jeden poziom, końcówka `.md`, zapis Unicode NFC, bez znaków i nazw zastrzeżonych w Windows, niepowtarzalna także bez rozróżniania wielkości liter. Sprawdza to serwer i osobno każde urządzenie przed zapisem; ścieżka z serwera nigdy nie wychodzi poza folder.
+- **SYNC-33** Gdy pamięć urządzenia jest pełna lub niedostępna, zmiana nie wygląda na zapisaną: aplikacja mówi o tym od razu i nie przyjmuje po cichu kolejnych.
+- **SYNC-34** Odpowiedź, która nie pochodzi od serwera Todo (strona logowania hotelowego Wi-Fi, błąd pośrednika), jest traktowana jak brak sieci. Nie zmienia kopii ani kolejki.
 
 ### Równoczesne zmiany
 

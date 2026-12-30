@@ -2,6 +2,7 @@
   "name": "todo",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"], // synchroniczne szyfrowanie w transakcji
   // Bez adresu workers.dev i podglądów: serwer jest dostępny tylko pod adresami z SAFE-04.
   "workers_dev": false,
   "preview_urls": false,
@@ -9,10 +10,16 @@
     "LOGIN_ORIGIN": "https://login.todo.sleziak.com",
     "APP_ORIGIN": "https://app.todo.sleziak.com",
     "API_ORIGIN": "https://api.todo.sleziak.com",
-    "RP_ID": "todo.sleziak.com"
+    "RP_ID": "todo.sleziak.com",
+    "MAIL_FROM": "todo@todo.sleziak.com"
   },
+  // Aplikacja i strona logowania z tego samego builda (npm run build:account); adres decyduje, którą widać.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true, "html_handling": "none", "not_found_handling": "none" },
   // Numer bazy wpisujemy przy jej tworzeniu (T007, jurysdykcja UE).
   "d1_databases": [{ "binding": "DB", "database_name": "todo", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "todo-backups", "jurisdiction": "eu" }],
+  "send_email": [{ "name": "EMAIL" }],
+  "observability": { "enabled": true },
   "triggers": { "crons": ["17 * * * *"] },
   "durable_objects": { "bindings": [{ "name": "ACCOUNT", "class_name": "AccountBase" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AccountBase"] }]

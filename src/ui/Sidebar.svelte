@@ -5,6 +5,7 @@
   import Icon from "./Icon.svelte";
   import ListRow from "./ListRow.svelte";
   import NewListRow from "./NewListRow.svelte";
+  import SyncLine from "./SyncLine.svelte";
 
   /**
    * Pasek boczny (Mac/Windows): szukaj, Inbox, własne listy (przeciąganie, zmiana nazwy w miejscu),
@@ -55,6 +56,7 @@
       <span class="count">{store.trash.length || ""}</span>
     </button>
   {/if}
+  <SyncLine />
   <div class="foot">
     <button class="btn link small" title="Nowa lista (⇧⌘N)" onclick={() => (store.newList = true)}><Icon name="plus" size={16} />Nowa lista</button>
     <span class="grow"></span>

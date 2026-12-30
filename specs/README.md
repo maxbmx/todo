@@ -13,7 +13,7 @@ Specyfikacja jest podzielona na obszary. Każdy obszar ma `spec.md` (wymagania i
 | [007-search](./007-search/spec.md) | Wyszukiwanie | `SRCH-` |
 | [008-notes](./008-notes/spec.md) | Notatki – wycofane | `NOTE-` |
 | [009-settings](./009-settings/spec.md) | Folder, motyw, pasek boczny | `SET-` |
-| [010-sync](./010-sync/spec.md) | Synchronizacja z serwerem i folder na Macu – planowane | `SYNC-` |
+| [010-sync](./010-sync/spec.md) | Synchronizacja z serwerem; folder na Macu – planowane | `SYNC-` |
 | [011-account](./011-account/spec.md) | Konto, logowanie, 2FA – planowane | `ACC-` |
 | [012-agents](./012-agents/spec.md) | MCP i API dla agentów AI – planowane | `AGT-` |
 | [013-site](./013-site/spec.md) | Strona główna i dwa języki – planowane | `SITE-` |

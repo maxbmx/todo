@@ -13,3 +13,6 @@ CREATE TABLE undo_email (token TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES u
 CREATE TABLE limits (key TEXT PRIMARY KEY, start INTEGER NOT NULL, n INTEGER NOT NULL) WITHOUT ROWID;
 CREATE TABLE events (at INTEGER NOT NULL, user TEXT, kind TEXT NOT NULL, dev TEXT, country TEXT);
 CREATE INDEX events_user ON events (user, at);
+-- Praca w tle: błędy do zgłoszenia właścicielowi i zlecenia odtworzenia konta z kopii (wpisuje je właściciel w panelu bazy).
+CREATE TABLE problems (at INTEGER NOT NULL, name TEXT NOT NULL, problem TEXT NOT NULL);
+CREATE TABLE restores (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, result TEXT);

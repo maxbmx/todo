@@ -14,6 +14,7 @@ Wskazanie folderu z listami przy pierwszym uruchomieniu albo wypróbowanie aplik
   - PrimaryButton „Otwórz folder vaulta…”
   - Recent – „Ostatnio otwierane” ×n
   - Warning – przeglądarka bez dostępu do folderów
+  - „Zaloguj się” – tylko w wersji z kontem; na iPhonie w Safari najpierw prośba o dodanie do ekranu początkowego (SYNC-14, [account.md](./account.md))
   - SecondaryButton „Wypróbuj na przykładowym vaulcie”
   - Krok 2 „Folder z listami”: wybór folderu w vaulcie albo „Cały vault”
 

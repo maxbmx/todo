@@ -79,15 +79,21 @@ export class Auth {
   private kick = async (user: string, dev: string): Promise<void> => void (await this.c.base(user).kick(dev));
 
   // ——— początek: aplikacja pokazuje swój klucz ———
-  async begin(key: DeviceKey, shared: boolean, who: Visitor): Promise<{ flow: string; login: string }> {
+  async begin(key: DeviceKey, who: Visitor): Promise<{ flow: string; login: string }> {
     if (!(await this.limit(`begin:${who.ip}`, 60, 60 * MIN))) no("wait");
     const flow = token();
-    await this.q("INSERT INTO flows (id, jwk, dev, shared, stage, agent, country, until) VALUES (?, ?, ?, ?, 'start', ?, ?, ?)", await sha(flow), JSON.stringify(key), await deviceId(key), shared ? 1 : 0, who.name, who.country, this.c.now() + FLOW_MS).run();
+    await this.q("INSERT INTO flows (id, jwk, dev, shared, stage, agent, country, until) VALUES (?, ?, ?, ?, 'start', ?, ?, ?)", await sha(flow), JSON.stringify(key), await deviceId(key), 0, who.name, who.country, this.c.now() + FLOW_MS).run();
     return { flow, login: `${this.c.login}/#${flow}` };
   }
   private async flow(id: unknown, ...stages: Flow["stage"][]): Promise<Flow> {
     const f = typeof id === "string" ? await this.one<Flow>("SELECT * FROM flows WHERE id = ? AND until > ?", await sha(id), this.c.now()) : null;
     return f && stages.includes(f.stage) ? f : no("flow");
+  }
+
+  /** „To nie moje urządzenie”, zaznaczane na stronie logowania (ACC-10). */
+  async setShared(id: unknown, shared: unknown): Promise<void> {
+    const f = await this.flow(id, "start", "code", "second", "setup", "codes");
+    await this.q("UPDATE flows SET shared = ? WHERE id = ?", shared === true ? 1 : 0, f.id).run();
   }
 
   // ——— kod z e-maila (ACC-01, ACC-05) ———
@@ -317,7 +323,7 @@ export class Auth {
     await this.q("UPDATE flows SET stage = 'done', user = ?, handoff = ?, handoff_until = ?, tries = ? WHERE id = ?", f.user, await sha(code), this.c.now() + HANDOFF_MS, confirmed ? 1 : 0, f.id).run();
     return { next: "app", to: `${this.c.app}/#login=${code}` };
   }
-  async exchange(code: unknown, proof: string | null, url: string, body: string, who: Visitor): Promise<{ cookie: string; shared: boolean }> {
+  async exchange(code: unknown, proof: string | null, url: string, body: string, who: Visitor): Promise<{ cookie: string; shared: boolean; account: string; email: string }> {
     const now = this.c.now();
     const hash = typeof code === "string" ? await sha(code) : no("flow");
     const f = await this.one<Flow>("SELECT * FROM flows WHERE handoff = ? AND handoff_until > ?", hash, now);
@@ -329,7 +335,7 @@ export class Auth {
     await this.event("login", f.user, f.dev, who.country);
     const u = await this.one<{ email: string }>("SELECT email FROM users WHERE id = ?", f.user);
     if (!known) this.c.later(this.c.send(letters.device(u!.email, who.name, who.country, this.c.login)));
-    return { cookie, shared: !!f.shared };
+    return { cookie, shared: !!f.shared, account: f.user, email: u!.email };
   }
 
   // ——— sesja ———
